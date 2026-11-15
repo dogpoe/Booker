@@ -504,7 +504,9 @@ async function getBookText(){
 
 /* ============ text engine ============ */
 function textEngine(){
-  let paras=null,geo=null,colsA=null,colsB=null,viewA=null,viewB=null,folioA=null,folioB=null,starts=[];
+  let paras=null,geo=null,colsA=null,colsB=null,viewA=null,viewB=null,folioA=null,folioB=null,starts=[],tops=[];
+  function paraEl(i){const p=paras[i];const el=document.createElement("p");const h=p.c==="h";
+    el.className=(p.c||"")+(!h&&i>0&&paras[i-1].c==="h"?" ni":"");el.textContent=p.t;return el}
   const E={total:1,page:1,
     async init(){
       const a=stageArea();
@@ -526,38 +528,48 @@ function textEngine(){
       const padX=Math.max(18,Math.round(w*.07)),padT=Math.max(22,Math.round(h*.045)),padB=padT+16;
       const cw=w-2*padX,ch=h-padT-padB,gap=2*padX;
       geo={w,h,padX,padT,cw,ch,gap,step:cw+gap};
-      for(const c of[colsA,colsB]){Object.assign(c.style,{left:padX+"px",top:padT+"px",width:cw+"px",height:ch+"px",columnWidth:cw+"px",columnGap:gap+"px",fontSize:fontPx+"px",textAlign:cw/fontPx<21?"left":"justify"})}
-      if(!colsA.firstChild){const frag=document.createDocumentFragment();let prevH=false;
-        for(const p of paras){const el=document.createElement("p");const h=p.c==="h";el.className=(p.c||"")+(!h&&prevH?" ni":"");prevH=h;el.textContent=p.t;frag.append(el)}
-        colsA.append(frag)}
-      // let the "busy" note paint before the long layout
-      // (frames do not run while the app is in the background, so a timer also lets it continue)
-      await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r()}};requestAnimationFrame(()=>requestAnimationFrame(f));setTimeout(f,120)});
-      const els=colsA.children;starts=new Array(els.length);
-      for(let i=0;i<els.length;i++)starts[i]=Math.floor((els[i].offsetLeft+1)/geo.step)+1;
-      E.total=Math.max(1,Math.ceil((colsA.scrollWidth+gap)/geo.step));
-      if(starts.length)E.total=Math.max(E.total,starts[starts.length-1]);
+      const align=cw/fontPx<21?"left":"justify";
+      const colStyle={left:padX+"px",top:padT+"px",width:cw+"px",height:ch+"px",columnWidth:cw+"px",columnGap:gap+"px",fontSize:fontPx+"px",textAlign:align};
+      for(const c of[colsA,colsB])Object.assign(c.style,colStyle);
+      // The whole book is laid out once, off screen, only to learn where each paragraph falls
+      // (page and height in its column). Then it is thrown away: the screen only ever holds
+      // the paragraphs of one page, so turning pages, night mode etc. stay light on a phone.
+      // The result is remembered per book and size, so the next opening skips this step.
+      const gkey="geo:"+cur.key,vkey=[TEXT_VERSION,fontPx,cw,ch,gap,align,paras.length].join(",");
+      const saved=LS.get(gkey,null);const hit=saved&&saved[vkey];
+      if(hit){starts=hit.s;tops=hit.t;E.total=hit.T}
+      else{
+        const b=document.createElement("div");b.className="busy";b.textContent="Yazı diziliyor…";base.append(b);
+        // let the note paint first (frames stop in the background, so a timer also continues)
+        await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r()}};requestAnimationFrame(()=>requestAnimationFrame(f));setTimeout(f,120)});
+        const m=document.createElement("div");m.className="tcols";Object.assign(m.style,colStyle,{visibility:"hidden"});
+        const frag=document.createDocumentFragment();for(let i=0;i<paras.length;i++)frag.append(paraEl(i));m.append(frag);viewA.view.append(m);
+        const els=m.children;starts=new Array(els.length);tops=new Array(els.length);
+        for(let i=0;i<els.length;i++){starts[i]=Math.floor((els[i].offsetLeft+1)/geo.step)+1;tops[i]=els[i].offsetTop}
+        E.total=Math.max(1,Math.ceil((m.scrollWidth+gap)/geo.step));
+        if(starts.length)E.total=Math.max(E.total,starts[starts.length-1]);
+        m.remove();b.remove();
+        const keep={};if(saved)for(const k of Object.keys(saved).slice(-3))keep[k]=saved[k];
+        keep[vkey]={s:starts,t:tops,T:E.total};LS.set(gkey,keep)}
       // find page for remembered position
       let pi=cur.para;
       if(pi==null||pi>=paras.length){pi=paras.findIndex(p=>p.p>=cur.pdfPage);if(pi<0)pi=paras.length-1}
       E.page=Math.min(starts[pi]||1,E.total);
-      E.place(colsA,folioA,E.page);
+      E.setBase(E.page);
       updateUI();
     },
-    place(cols,folio,n){cols.style.transform="translateX("+(-(n-1)*geo.step)+"px)";folio.textContent=n+" / "+E.total},
-    // The turning leaf gets only the few paragraphs on page n, not the whole book.
-    // A spacer as tall as the first paragraph's offset in its column keeps line and column breaks identical.
-    face(n){const els=colsA.children;
-      let lo=0,hi=starts.length;while(lo<hi){const m=(lo+hi)>>1;if(starts[m]<n)lo=m+1;else hi=m}
-      const i0=Math.max(0,lo-1);let i1=lo;while(i1<els.length&&starts[i1]<=n)i1++;i1=Math.min(els.length,i1+4);// a few extra so "keep heading with next" decides the same way
-      const k=starts[i0]||1;const sp=document.createElement("div");sp.style.height=(els[i0]?els[i0].offsetTop:0)+"px";
-      const nodes=[sp];for(let i=i0;i<i1;i++){const c=els[i].cloneNode(true);if(i===i0)c.style.marginTop="0";nodes.push(c)}
-      colsB.replaceChildren(...nodes);
-      colsB.style.transform="translateX("+(-(n-k)*geo.step)+"px)";folioB.textContent=n+" / "+E.total;
-      return Promise.resolve(viewB.view)},
-    setBase(n){E.place(colsA,folioA,n);return Promise.resolve()},
-    async relayout(){const keep=cur.para;const b=document.createElement("div");b.className="busy";b.textContent="Yazı diziliyor…";base.append(b);
-      try{await E.layout()}finally{b.remove()}cur.para=keep},
+    // Page n is drawn from the few paragraphs that touch it. A spacer as tall as the first
+    // paragraph's offset in its column keeps line and column breaks identical to the full layout.
+    render(cols,folio,n){const N=starts.length;
+      let lo=0,hi=N;while(lo<hi){const m=(lo+hi)>>1;if(starts[m]<n)lo=m+1;else hi=m}
+      const i0=Math.max(0,lo-1);let i1=lo;while(i1<N&&starts[i1]<=n)i1++;i1=Math.min(N,i1+4);// a few extra so "keep heading with next" decides the same way
+      const k=starts[i0]||1;const sp=document.createElement("div");sp.style.height=(tops[i0]||0)+"px";
+      const nodes=[sp];for(let i=i0;i<i1;i++){const c=paraEl(i);if(i===i0)c.style.marginTop="0";nodes.push(c)}
+      cols.replaceChildren(...nodes);
+      cols.style.transform=n>k?"translateX("+(-(n-k)*geo.step)+"px)":"";folio.textContent=n+" / "+E.total},
+    face(n){E.render(colsB,folioB,n);return Promise.resolve(viewB.view)},
+    setBase(n){E.render(colsA,folioA,n);return Promise.resolve()},
+    async relayout(){const keep=cur.para;await E.layout();cur.para=keep},
     destroy(){}};
   function mkView(){const view=document.createElement("div");view.className="tview";const cols=document.createElement("div");cols.className="tcols";const folio=document.createElement("div");folio.className="tfolio";view.append(cols,folio);return{view,cols,folio}}
   function paraAt(n){let lo=0,hi=starts.length-1,ans=0;while(lo<=hi){const m=(lo+hi)>>1;if(starts[m]<=n){ans=m;lo=m+1}else hi=m-1}
