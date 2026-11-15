@@ -19,12 +19,15 @@
 <link rel="apple-touch-icon" sizes="152x152" href="simge/apple-touch-icon-152.png">
 <link rel="apple-touch-icon" sizes="120x120" href="simge/apple-touch-icon-120.png">
 <style>
-/* Layout: library shelf, then an immersive reading stage; bars float over the page and hide while reading. */
+/* Layout: library shelf, then an immersive reading stage; bars float over the page and hide while reading.
+   Two views: "Sayfa" shows the PDF page itself, "Yazı" reflows the book's text at the reader's chosen size. */
 :root{
   --desk:#E4E8EA; --desk-2:#D6DCDF; --ink:#1B2328; --ink-soft:#56636B; --rule:#C3CCD1;
   --accent:#2C5D63; --accent-ink:#FFFFFF; --paper:#FFFFFF; --shadow:rgba(20,32,38,.28); --danger:#A3372B;
-  --veil:rgba(228,232,234,.94);
+  --veil:rgba(228,232,234,.95);
+  --text-paper:#FBFAF6; --text-ink:#22201C; --text-soft:#7A766D;
   --f-display:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --f-book:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
   --f-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
   --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
@@ -32,7 +35,7 @@
 @media (prefers-color-scheme: dark){:root{
   --desk:#15191C; --desk-2:#1E2428; --ink:#E3E8EA; --ink-soft:#97A4AB; --rule:#2F383D;
   --accent:#7FB5BA; --accent-ink:#0E1A1C; --paper:#F4F4F1; --shadow:rgba(0,0,0,.55); --danger:#E0796C;
-  --veil:rgba(21,25,28,.94); color-scheme:dark}}
+  --veil:rgba(21,25,28,.95); color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--desk);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -44,13 +47,33 @@ button{font:inherit;color:inherit}
 .bar{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--st)) max(12px,var(--sr)) 6px max(12px,var(--sl));border-bottom:1px solid var(--rule);min-height:52px;background:var(--desk)}
 .brand{font-family:var(--f-display);font-weight:600;font-size:20px;white-space:nowrap;padding-left:4px}
 .bar .title{flex:1;min-width:0;font-family:var(--f-display);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spacer{flex:1}
 .icon-btn{border:1px solid transparent;background:transparent;border-radius:10px;height:42px;min-width:42px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--ink)}
 .icon-btn:hover{background:var(--desk-2)}
-.icon-btn[aria-pressed="true"]{background:var(--desk-2);border-color:var(--rule);color:var(--accent)}
-.icon-btn:focus-visible,.btn:focus-visible,.book:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.icon-btn[aria-pressed="true"],.icon-btn[aria-expanded="true"]{background:var(--desk-2);border-color:var(--rule);color:var(--accent)}
+.icon-btn:focus-visible,.btn:focus-visible,.book:focus-visible,input:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .icon-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.aa{font-family:var(--f-display);font-size:19px;letter-spacing:-.5px}
+.aa small{font-size:13px}
 @media (max-width:560px){.lbl{display:none}}
+
+/* settings panel */
+.panel{position:fixed;z-index:9;top:calc(58px + var(--st));right:max(10px,var(--sr));width:min(330px,calc(100vw - 20px));background:var(--desk);border:1px solid var(--rule);border-radius:14px;padding:14px;display:grid;gap:14px;box-shadow:0 14px 34px -12px var(--shadow)}
+.panel h3{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--desk-2);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;border-radius:8px;background:transparent;padding:9px 6px;cursor:pointer;color:var(--ink-soft);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--desk);color:var(--ink);box-shadow:0 1px 2px var(--shadow)}
+.sizer{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px}
+.sizer button{height:46px;border-radius:10px;border:1px solid var(--rule);background:transparent;cursor:pointer;font-family:var(--f-display)}
+.sizer button:disabled{opacity:.35;cursor:default}
+.sizer .minus{font-size:15px}.sizer .plus{font-size:24px}
+.sizer output{text-align:center;font-family:var(--f-book);color:var(--ink);line-height:1.2}
+.sizer output span{display:block;font-family:var(--f-ui);font-size:12px;color:var(--ink-soft)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row label{flex:1}
+.switch{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:var(--rule);position:relative;cursor:pointer;flex:none;margin:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.switch:checked{background:var(--accent)}.switch:checked::after{left:21px}
+.note{font-size:12.5px;color:var(--ink-soft);margin:0}
 
 /* library */
 .library{flex:1;overflow:auto;padding:28px max(16px,var(--sr)) calc(40px + var(--sb)) max(16px,var(--sl))}
@@ -82,7 +105,7 @@ button{font:inherit;color:inherit}
 .tips{font-size:13px;color:var(--ink-soft);display:grid;gap:5px}
 .tips b{color:var(--ink);font-weight:600}
 
-/* reader: immersive */
+/* reader */
 .reader{flex:1;min-height:0;position:relative;display:flex}
 .app.reading .bar{position:fixed;inset:0 0 auto 0;z-index:8;background:var(--veil);transition:transform .25s ease,opacity .25s ease;border-bottom-color:transparent}
 .app.reading:not(.ui) .bar{transform:translateY(-100%);opacity:0;pointer-events:none}
@@ -91,14 +114,29 @@ button{font:inherit;color:inherit}
 .stage{position:relative;perspective:2200px;background:var(--paper);box-shadow:0 1px 2px var(--shadow),0 12px 30px -10px var(--shadow)}
 .stage canvas{display:block;width:100%;height:100%}
 .base{position:absolute;inset:0}
-.base::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.10),rgba(0,0,0,0) 4%)}
+.base::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(0,0,0,0) 4%)}
 .leaf{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;will-change:transform;z-index:3}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);overflow:hidden}
 .back{transform:rotateY(180deg);background:linear-gradient(90deg,#E9E9E4,#FBFBF8 60%,#EDEDE8)}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 70%);opacity:0;z-index:2}
+
+/* text view page */
+.text-mode .stage,.text-mode .face{background:var(--text-paper)}
+.tview{position:absolute;inset:0;overflow:hidden;background:var(--text-paper);color:var(--text-ink)}
+.tcols{position:absolute;font-family:var(--f-book);line-height:1.58;text-align:justify;hyphens:auto;-webkit-hyphens:auto;column-fill:auto;will-change:transform}
+.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}
+.tcols p.d{text-indent:1.4em}
+.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}
+.tcols p.h + p{text-indent:0}
+.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 var(--f-ui);color:var(--text-soft);font-variant-numeric:tabular-nums;pointer-events:none}
+.busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-soft);font-size:14px;background:var(--text-paper);z-index:4}
+
 .night .stage canvas{filter:invert(.9) hue-rotate(180deg)}
 .night .stage,.night .face{background:#1A1A1A}
 .night .back{background:linear-gradient(90deg,#202020,#2A2A2A 60%,#222)}
+.night.text-mode .stage,.night.text-mode .face,.night .tview,.night .busy{background:#1B1B1A}
+.night .tview{color:#D9D6CE}.night .tfolio{color:#8A867D}
+
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:10px;border:1px solid var(--rule);background:var(--desk);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;opacity:.85}
 .nav:hover{opacity:1}.nav:disabled{opacity:.3;cursor:default}
 .nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
@@ -110,9 +148,9 @@ button{font:inherit;color:inherit}
 .foot input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:28px}
 .pageno{font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink-soft);white-space:nowrap;display:flex;align-items:center;gap:4px}
 .pageno input{width:4.2em;font:inherit;color:var(--ink);background:var(--desk-2);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;text-align:right}
-.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--veil);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:14px;z-index:6;max-width:min(320px,80%);text-align:center;pointer-events:none;transition:opacity .4s}
+.hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--veil);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:14px;z-index:6;max-width:min(320px,80%);text-align:center;pointer-events:none}
 .toast{position:fixed;left:50%;bottom:calc(76px + var(--sb));transform:translateX(-50%);background:var(--ink);color:var(--desk);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:calc(100% - 32px);box-shadow:0 8px 24px -8px var(--shadow)}
-@media (prefers-reduced-motion:reduce){.bar,.foot{transition:none}}
+@media (prefers-reduced-motion:reduce){.bar,.foot,.switch::after{transition:none}}
 </style>
 </head>
 <body>
@@ -123,9 +161,7 @@ button{font:inherit;color:inherit}
     </button>
     <div class="brand" id="brand">Sayfa Sayfa</div>
     <div class="title" id="bookTitle"></div>
-    <button class="icon-btn" id="btnCrop" aria-pressed="true" aria-label="Kenar boşluklarını kırp" title="Kenar boşluklarını kırp" hidden>
-      <svg viewBox="0 0 24 24"><path d="M6 2v16h16M2 6h16v16"/></svg>
-    </button>
+    <button class="icon-btn" id="btnAa" aria-expanded="false" aria-controls="panel" aria-label="Görünüm ve yazı boyutu" title="Görünüm ve yazı boyutu" hidden><span class="aa"><small>A</small>A</span></button>
     <button class="icon-btn" id="btnNight" aria-pressed="false" aria-label="Gece sayfası" title="Gece sayfası" hidden>
       <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     </button>
@@ -133,6 +169,29 @@ button{font:inherit;color:inherit}
       <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
   </header>
+
+  <div class="panel" id="panel" hidden role="dialog" aria-label="Görünüm ayarları">
+    <div>
+      <h3>Görünüm</h3>
+      <div class="seg" role="group" aria-label="Görünüm">
+        <button id="modeSayfa" aria-pressed="true">Sayfa</button>
+        <button id="modeYazi" aria-pressed="false">Yazı</button>
+      </div>
+    </div>
+    <div>
+      <h3>Yazı boyutu</h3>
+      <div class="sizer">
+        <button class="minus" id="fontDown" aria-label="Yazıyı küçült">A</button>
+        <output id="fontOut">18<span>punto</span></output>
+        <button class="plus" id="fontUp" aria-label="Yazıyı büyüt">A</button>
+      </div>
+    </div>
+    <div class="row" id="cropRow">
+      <label for="cropSw">Kenar boşluklarını kırp</label>
+      <input type="checkbox" class="switch" id="cropSw">
+    </div>
+    <p class="note" id="panelNote">Yazı boyutu Yazı görünümünde değişir. Sayfa görünümü PDF'in kendisini gösterir.</p>
+  </div>
 
   <main class="library" id="library">
     <div class="lib-inner">
@@ -155,8 +214,8 @@ button{font:inherit;color:inherit}
       </section>
       <div class="tips">
         <div><b>Sayfa çevirmek:</b> sağa ya da sola kaydır, ekranın sağ ya da sol kenarına dokun, klavyede ok tuşları.</div>
-        <div><b>Menü:</b> okurken ekranın ortasına dokun; menü ve sayfa çubuğu açılır, yine dokununca kapanır.</div>
-        <div><b>Kenarları kırp:</b> sayfanın beyaz kenarlarını keser, yazı telefonda büyür.</div>
+        <div><b>Menü:</b> okurken ekranın ortasına dokun; menü ve sayfa çubuğu açılır.</div>
+        <div><b>Yazı boyutu:</b> menüdeki Aa düğmesi. Yazı görünümünde metin seçtiğin boyutta yeniden dizilir.</div>
         <div><b>Gece:</b> ay simgesi sayfayı koyulaştırır.</div>
       </div>
     </div>
@@ -188,8 +247,10 @@ if(pdfjs){pdfjs.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const coarse=matchMedia("(pointer:coarse)").matches;
 const app=$("app");
+const TEXT_VERSION=2;
+const FONT_MIN=13,FONT_MAX=32;
 
-/* service worker: works offline after first open */
+/* service worker */
 if("serviceWorker" in navigator&&location.protocol!=="file:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 
 /* install prompt */
@@ -209,6 +270,11 @@ const books={all:()=>tx("readonly",s=>s.getAll()).then(r=>r||[]).catch(()=>[]),g
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 const posKey=k=>"pos:"+k;
 const localPos=k=>LS.get(posKey(k),{page:1,updatedAt:0});
+
+/* settings */
+let mode=LS.get("mod","sayfa");          // "sayfa" | "yazi"
+let fontPx=LS.get("punto",coarse||innerWidth<700?18:19);
+let cropOn=LS.get("kirp",coarse||innerWidth<700);
 
 /* library */
 const shelf=$("shelf");
@@ -249,21 +315,27 @@ async function addFile(f){
   toast("Kitap hazırlanıyor…");
   try{const buf=await f.arrayBuffer();const doc=await loadDoc(buf);
     const key=(doc.fingerprints&&doc.fingerprints[0])||(f.name+"-"+f.size);
-    const rec={key,name:f.name.replace(/\.pdf$/i,""),pages:doc.numPages,data:buf,addedAt:Date.now()};
+    const old=await books.get(key);
+    const rec={key,name:f.name.replace(/\.pdf$/i,""),pages:doc.numPages,data:buf,addedAt:old?old.addedAt:Date.now(),text:old&&old.text,textV:old&&old.textV};
     await books.put(rec);openBook(key,{doc,rec});
   }catch{toast("PDF açılamadı. Dosya bozuk ya da parola korumalı olabilir.")}
 }
 
-/* reader */
-let cur=null;
+/* ============ reader shell ============ */
+let cur=null;     // {key,name,doc,rec,pdfTotal,pdfPage,para,crop}
+let eng=null;     // active engine
 const lib=$("library"),reader=$("reader"),stage=$("stage"),base=$("base"),shade=$("shade"),wrap=$("wrap");
 const slider=$("slider"),pageInput=$("pageInput"),pageTotal=$("pageTotal");
-const cache=new Map();let fit=null,busy=false,queued=null;
-let cropOn=LS.get("kirp",coarse||innerWidth<700);
+let busy=false,queued=null;
 
-function setUI(on){app.classList.toggle("ui",on)}
+function setUI(on){app.classList.toggle("ui",on);if(!on)closePanel()}
 let uiTimer=null;
-function flashUI(ms){setUI(true);clearTimeout(uiTimer);uiTimer=setTimeout(()=>setUI(false),ms||2500)}
+function flashUI(ms){setUI(true);clearTimeout(uiTimer);uiTimer=setTimeout(()=>{if($("panel").hidden)setUI(false)},ms||2500)}
+
+function stageArea(){
+  const cs=getComputedStyle(wrap);
+  return{w:wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(innerWidth>760&&!coarse?120:0),
+         h:wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}}
 
 async function openBook(key,pre){
   let rec=pre&&pre.rec,doc=pre&&pre.doc;
@@ -271,28 +343,90 @@ async function openBook(key,pre){
   if(!rec){toast("Kitap bu cihazda bulunamadı. PDF'i yeniden ekle.");renderShelf();return}
   try{if(!doc)doc=await loadDoc(rec.data)}catch{toast("PDF açılamadı.");return}
   if(cur&&cur.doc!==doc){try{cur.doc.destroy()}catch{}}
-  cache.clear();
-  const p=Math.min(Math.max(1,localPos(key).page||1),doc.numPages);
-  cur={key,name:rec.name,doc,total:doc.numPages,page:p,crop:LS.get("kirpkutu:"+key,null)};
+  const pos=localPos(key);
+  cur={key,name:rec.name,doc,rec,pdfTotal:doc.numPages,pdfPage:Math.min(Math.max(1,pos.page||1),doc.numPages),para:pos.para,crop:LS.get("kirpkutu:"+key,null)};
   lib.hidden=true;reader.hidden=false;app.classList.add("reading");
-  $("btnLib").hidden=false;$("btnNight").hidden=false;$("btnCrop").hidden=false;$("brand").hidden=true;
+  for(const id of["btnLib","btnNight","btnAa"])$(id).hidden=false;$("brand").hidden=true;
   $("btnFull").hidden=standalone||!document.documentElement.requestFullscreen;
-  $("bookTitle").textContent=rec.name;slider.max=cur.total;pageTotal.textContent=cur.total;
+  $("bookTitle").textContent=rec.name;
   LS.set("son",key);
-  if(cropOn&&!cur.crop)await measureCrop();
-  await layout();await show(cur.page);
+  await startEngine();
   wakeLock();
   if(!LS.get("ipucu",false)){const h=$("hint");h.hidden=false;setTimeout(()=>{h.hidden=true},3500);LS.set("ipucu",true)}
   flashUI(2500);
 }
-function closeBook(){app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;
-  for(const id of["btnLib","btnNight","btnCrop","btnFull"])$(id).hidden=true;$("brand").hidden=false;$("bookTitle").textContent="";
-  LS.set("son",null);if(cur){try{cur.doc.destroy()}catch{}}cur=null;cache.clear();base.textContent="";renderShelf();releaseWake()}
+function closeBook(){closePanel();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;
+  for(const id of["btnLib","btnNight","btnAa","btnFull"])$(id).hidden=true;$("brand").hidden=false;$("bookTitle").textContent="";
+  LS.set("son",null);if(eng)eng.destroy();eng=null;if(cur){try{cur.doc.destroy()}catch{}}cur=null;base.textContent="";renderShelf();releaseWake()}
 $("btnLib").addEventListener("click",closeBook);
 
-/* margin crop: one box for the whole book, measured on a few inner pages */
+async function startEngine(){
+  if(eng)eng.destroy();
+  base.textContent="";queued=null;
+  reader.classList.toggle("text-mode",mode==="yazi");
+  eng=mode==="yazi"?textEngine():pdfEngine();
+  await eng.init();
+  slider.max=eng.total;pageTotal.textContent=eng.total;
+  syncPanel();
+}
+
+function savePos(){if(!cur)return;LS.set(posKey(cur.key),{page:cur.pdfPage,para:cur.para,updatedAt:Date.now()})}
+function updateUI(){if(!eng)return;slider.max=eng.total;pageTotal.textContent=eng.total;slider.value=eng.page;pageInput.value=eng.page;$("navPrev").disabled=eng.page<=1;$("navNext").disabled=eng.page>=eng.total}
+
+function go(n,opt){opt=opt||{};if(!eng)return;n=Math.min(Math.max(1,Math.round(n)),eng.total);
+  if(n===eng.page&&!opt.force){updateUI();return}
+  if(busy){queued=[n,opt];return}
+  const from=eng.page;eng.page=n;eng.track();savePos();
+  const stepAnim=Math.abs(n-from)===1&&!opt.instant&&!reduce;
+  busy=true;(stepAnim?flip(from,n):eng.setBase(n).then(updateUI)).catch(()=>{}).finally(()=>{busy=false;drain()});
+}
+function step(d){if(!eng)return;go((queued?queued[0]:eng.page)+d)}
+function drain(){if(queued){const q=queued;queued=null;go(q[0],q[1])}}
+function makeLeaf(fc){const l=document.createElement("div");l.className="leaf";const f=document.createElement("div");f.className="face front";const b=document.createElement("div");b.className="face back";if(fc)f.append(fc);l.append(f,b);return l}
+function anim(el,frames,ms){return new Promise(res=>{if(!el.animate||document.visibilityState!=="visible"){res();return}
+  let done=false;const fin=()=>{if(!done){done=true;res()}};
+  const a=el.animate(frames,{duration:ms,easing:"cubic-bezier(.45,.05,.3,1)",fill:"forwards"});a.onfinish=fin;a.oncancel=fin;setTimeout(fin,ms+200)})}
+async function flip(from,to){
+  const fwd=to>from;
+  if(fwd){const front=await eng.face(from);await eng.setBase(to);const leaf=makeLeaf(front);stage.append(leaf);
+    await Promise.all([anim(leaf,[{transform:"rotateY(0deg)"},{transform:"rotateY(-180deg)"}],600),anim(shade,[{opacity:0},{opacity:1,offset:.45},{opacity:0}],600)]);leaf.remove();
+  }else{const front=await eng.face(to);const leaf=makeLeaf(front);stage.append(leaf);
+    await Promise.all([anim(leaf,[{transform:"rotateY(-180deg)"},{transform:"rotateY(0deg)"}],600),anim(shade,[{opacity:0},{opacity:1,offset:.55},{opacity:0}],600)]);leaf.remove();await eng.setBase(to)}
+  if(shade.getAnimations)shade.getAnimations().forEach(a=>a.cancel());
+  updateUI();eng.prefetch&&eng.prefetch(to);
+}
+
+/* ============ PDF page engine ============ */
+function pdfEngine(){
+  const cache=new Map();let fit=null;
+  const cropBox=()=>cropOn&&cur.crop?cur.crop:{x0:0,y0:0,x1:1,y1:1};
+  const E={total:cur.pdfTotal,page:cur.pdfPage,
+    async init(){if(cropOn&&!cur.crop)await measureCrop();await E.layout();await E.setBase(E.page);updateUI();E.prefetch(E.page)},
+    track(){cur.pdfPage=E.page;cur.para=null},
+    async layout(){
+      const pg=await cur.doc.getPage(Math.min(E.page,E.total));const vp=pg.getViewport({scale:1});
+      const cb=cropBox(),pw=vp.width*(cb.x1-cb.x0),ph=vp.height*(cb.y1-cb.y0),a=stageArea();
+      const s=Math.max(.1,Math.min(a.w/pw,a.h/ph));
+      fit={w:Math.floor(pw*s),h:Math.floor(ph*s),dpr:Math.min(devicePixelRatio||1,3),cb};
+      stage.style.width=fit.w+"px";stage.style.height=fit.h+"px";cache.clear()},
+    render(n){const id=n+"@"+fit.w+"x"+fit.h;if(cache.has(id))return cache.get(id);
+      const job=(async()=>{const pg=await cur.doc.getPage(n);const v1=pg.getViewport({scale:1});const cb=fit.cb;
+        const vp=pg.getViewport({scale:fit.w/(v1.width*(cb.x1-cb.x0))*fit.dpr});
+        const c=document.createElement("canvas");c.width=Math.round(fit.w*fit.dpr);c.height=Math.round(fit.h*fit.dpr);
+        const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+        await pg.render({canvasContext:ctx,viewport:vp,transform:[1,0,0,1,-cb.x0*vp.width,-cb.y0*vp.height]}).promise;return c})();
+      cache.set(id,job);job.catch(()=>cache.delete(id));
+      if(cache.size>8){for(const k of cache.keys()){if(Math.abs(+k.split("@")[0]-E.page)>3)cache.delete(k);if(cache.size<=8)break}}
+      return job},
+    face(n){return E.render(n)},
+    async setBase(n){const c=await E.render(n);base.textContent="";base.append(c)},
+    prefetch(n){for(const d of[1,-1,2]){const p=n+d;if(p>=1&&p<=E.total)E.render(p).catch(()=>{})}},
+    async relayout(){const o=fit&&fit.w+"x"+fit.h;await E.layout();if(fit.w+"x"+fit.h!==o||true){await E.setBase(E.page)}},
+    destroy(){cache.clear()}};
+  return E;
+}
 async function measureCrop(){
-  const n=cur.total,picks=[...new Set([Math.round(n*.3),Math.round(n*.5),Math.round(n*.7)].map(x=>Math.min(Math.max(1,x),n)))];
+  const n=cur.pdfTotal,picks=[...new Set([Math.round(n*.3),Math.round(n*.5),Math.round(n*.7)].map(x=>Math.min(Math.max(1,x),n)))];
   let box=null;
   for(const pn of picks){try{
     const pg=await cur.doc.getPage(pn);const vp=pg.getViewport({scale:300/pg.getViewport({scale:1}).width});
@@ -306,105 +440,183 @@ async function measureCrop(){
     box=box?{x0:Math.min(box.x0,b.x0),y0:Math.min(box.y0,b.y0),x1:Math.max(box.x1,b.x1),y1:Math.max(box.y1,b.y1)}:b;
   }catch{}}
   if(!box||(box.x1-box.x0)<.3||(box.y1-box.y0)<.3){cur.crop={x0:0,y0:0,x1:1,y1:1};return}
-  const px=.025,py=.02;
-  cur.crop={x0:Math.max(0,box.x0-px),y0:Math.max(0,box.y0-py),x1:Math.min(1,box.x1+px),y1:Math.min(1,box.y1+py)};
+  cur.crop={x0:Math.max(0,box.x0-.025),y0:Math.max(0,box.y0-.02),x1:Math.min(1,box.x1+.025),y1:Math.min(1,box.y1+.02)};
   LS.set("kirpkutu:"+cur.key,cur.crop);
 }
-const cropBox=()=>cropOn&&cur.crop?cur.crop:{x0:0,y0:0,x1:1,y1:1};
 
-async function layout(){
-  if(!cur)return;
-  const pg=await cur.doc.getPage(Math.min(cur.page,cur.total));const vp=pg.getViewport({scale:1});
-  const cb=cropBox();const pw=vp.width*(cb.x1-cb.x0),ph=vp.height*(cb.y1-cb.y0);
-  const cs=getComputedStyle(wrap);
-  const aw=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(innerWidth>760&&!coarse?120:0);
-  const ah=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  const s=Math.max(.1,Math.min(aw/pw,ah/ph));
-  fit={s,w:Math.floor(pw*s),h:Math.floor(ph*s),dpr:Math.min(devicePixelRatio||1,3),cb};
-  stage.style.width=fit.w+"px";stage.style.height=fit.h+"px";
+/* ============ text extraction (reflow) ============ */
+async function getBookText(){
+  if(cur.rec.text&&cur.rec.textV===TEXT_VERSION)return cur.rec.text;
+  const doc=cur.doc,N=doc.numPages,pages=[];
+  for(let i=1;i<=N;i++){
+    const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
+    const items=[];for(const it of tc.items){if(!it.str||!it.str.trim())continue;const t=it.transform;const sz=Math.hypot(t[2],t[3])||it.height||10;items.push({s:it.str,x:t[4],y:t[5],w:it.width,sz})}
+    items.sort((a,b)=>(b.y-a.y)||(a.x-b.x));
+    const lines=[];for(const it of items){const L=lines[lines.length-1];
+      if(L&&Math.abs(L.y-it.y)<Math.max(L.sz,it.sz)*.5){L.items.push(it);L.sz=Math.max(L.sz,it.sz)}else lines.push({y:it.y,sz:it.sz,items:[it]})}
+    for(const L of lines){L.items.sort((a,b)=>a.x-b.x);L.x=L.items[0].x;const last=L.items[L.items.length-1];L.x1=last.x+last.w}
+    pages.push({w:vp.width,h:vp.height,lines});
+  }
+  // typical body size
+  const sizes=[];for(const p of pages)for(const L of p.lines)for(const it of L.items)sizes.push(Math.round(it.sz*2)/2);
+  const freq={};for(const s of sizes)freq[s]=(freq[s]||0)+1;
+  const body=+Object.keys(freq).sort((a,b)=>freq[b]-freq[a])[0]||10;
+  // repeated running headers
+  const norm=s=>s.replace(/\d+/g,"").replace(/\s+/g," ").trim().toLowerCase();
+  const rep={};for(const p of pages){const seen=new Set();for(const L of p.lines.slice(0,2).concat(p.lines.slice(-2))){const k=norm(L.items.map(i=>i.s).join(" "));if(k&&!seen.has(k)){seen.add(k);rep[k]=(rep[k]||0)+1}}}
+  const isRunning=L=>{const k=norm(L.items.map(i=>i.s).join(" "));return k.length>0&&k.length<70&&rep[k]>Math.max(3,pages.length*.15)};
+  const paras=[];let curP=null;
+  const push=(t,pg,cls)=>{curP={t,p:pg,c:cls||""};paras.push(curP)};
+  pages.forEach((p,pi)=>{
+    const pgNo=pi+1;
+    let ls=p.lines.filter(L=>!isRunning(L));
+    // drop page number (last line, digits only) and footnotes (small type at the bottom)
+    if(ls.length&&/^\d{1,4}$/.test(ls[ls.length-1].items.map(i=>i.s).join("").trim()))ls=ls.slice(0,-1);
+    let cut=ls.length;for(let i=ls.length-1;i>=0;i--){if(ls[i].sz<body*.88)cut=i;else break}
+    ls=ls.slice(0,cut);
+    if(!ls.length)return;
+    const bodyLines=ls.filter(L=>Math.abs(L.sz-body)<body*.15);
+    const left=bodyLines.length?Math.min(...bodyLines.map(L=>L.x)):Math.min(...ls.map(L=>L.x));
+    const right=bodyLines.length?Math.max(...bodyLines.map(L=>L.x1)):p.w;
+    let prevY=null;
+    ls.forEach((L,li)=>{
+      const words=L.items.filter(it=>!(it.sz<body*.8&&/^\d{1,2}$/.test(it.s.trim())));
+      let txt="";for(let k=0;k<words.length;k++){const it=words[k];const prev=words[k-1];
+        if(prev&&it.x-(prev.x+prev.w)>it.sz*.15&&!/\s$/.test(txt)&&!/^\s/.test(it.s))txt+=" ";txt+=it.s}
+      txt=txt.replace(/\s+/g," ").trim();if(!txt)return;
+      const indent=L.x-left;const width=L.x1-L.x;
+      const centered=Math.abs((L.x+L.x1)/2-(left+right)/2)<body*1.2&&width<(right-left)*.7&&indent>body*2;
+      const big=L.sz>body*1.18;
+      const gap=prevY!=null&&(prevY-L.y)>L.sz*2.1;prevY=L.y;
+      if(centered||big){
+        if(curP&&curP.c==="h"&&curP.p===pgNo&&!gap)curP.t+=" "+txt;else push(txt,pgNo,"h");return}
+      const startsNew=indent>body*.9||/^[—–-]\s/.test(txt)&&indent>body*.3||gap||!curP||curP.c==="h";
+      if(startsNew){push(txt,pgNo,/^[—–]/.test(txt)?"d":"")}
+      else{ if(/[a-zçğıöşüâîû]\s?[-‐­]$/i.test(curP.t)&&/^[a-zçğıöşüâîû]/.test(txt))curP.t=curP.t.replace(/\s?[-‐­]$/,"")+txt;else curP.t+=" "+txt}
+    });
+  });
+  const out=paras.filter(p=>p.t.trim());
+  cur.rec.text=out;cur.rec.textV=TEXT_VERSION;books.put(cur.rec);
+  return out;
 }
-async function render(n){
-  const id=n+"@"+fit.w+"x"+fit.h;
-  if(cache.has(id))return cache.get(id);
-  const job=(async()=>{const pg=await cur.doc.getPage(n);const v1=pg.getViewport({scale:1});const cb=fit.cb;
-    const sc=fit.w/(v1.width*(cb.x1-cb.x0))*fit.dpr;const vp=pg.getViewport({scale:sc});
-    const c=document.createElement("canvas");c.width=Math.round(fit.w*fit.dpr);c.height=Math.round(fit.h*fit.dpr);
-    const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
-    await pg.render({canvasContext:ctx,viewport:vp,transform:[1,0,0,1,-cb.x0*vp.width,-cb.y0*vp.height]}).promise;return c})();
-  cache.set(id,job);job.catch(()=>cache.delete(id));
-  if(cache.size>8){for(const k of cache.keys()){if(Math.abs(+k.split("@")[0]-cur.page)>3)cache.delete(k);if(cache.size<=8)break}}
-  return job;
-}
-function prefetch(n){for(const d of[1,-1,2]){const p=n+d;if(p>=1&&p<=cur.total)render(p).catch(()=>{})}}
-async function show(n){const c=await render(n);base.textContent="";base.append(c);updateUI();prefetch(n)}
-function updateUI(){slider.value=cur.page;pageInput.value=cur.page;$("navPrev").disabled=cur.page<=1;$("navNext").disabled=cur.page>=cur.total}
-function savePos(){if(cur)LS.set(posKey(cur.key),{page:cur.page,updatedAt:Date.now()})}
 
-function go(n,opt){opt=opt||{};if(!cur)return;n=Math.min(Math.max(1,Math.round(n)),cur.total);
-  if(n===cur.page&&!opt.force){updateUI();return}
-  if(busy){queued=[n,opt];return}
-  const from=cur.page;cur.page=n;savePos();
-  const stepAnim=Math.abs(n-from)===1&&!opt.instant&&!reduce;
-  busy=true;(stepAnim?flip(from,n):show(n)).finally(()=>{busy=false;drain()});
-}
-function step(d){if(!cur)return;go((queued?queued[0]:cur.page)+d)}
-function drain(){if(queued){const q=queued;queued=null;go(q[0],q[1])}}
-function makeLeaf(fc){const l=document.createElement("div");l.className="leaf";const f=document.createElement("div");f.className="face front";const b=document.createElement("div");b.className="face back";if(fc)f.append(fc);l.append(f,b);return l}
-function anim(el,frames,ms){return new Promise(res=>{if(!el.animate||document.visibilityState!=="visible"){res();return}
-  let done=false;const fin=()=>{if(!done){done=true;res()}};
-  const a=el.animate(frames,{duration:ms,easing:"cubic-bezier(.45,.05,.3,1)",fill:"forwards"});a.onfinish=fin;a.oncancel=fin;setTimeout(fin,ms+200)})}
-async function flip(from,to){
-  const fwd=to>from,newC=await render(to),oldC=base.firstChild;
-  if(fwd){base.textContent="";base.append(newC);const leaf=makeLeaf(oldC);stage.append(leaf);
-    await Promise.all([anim(leaf,[{transform:"rotateY(0deg)"},{transform:"rotateY(-180deg)"}],600),anim(shade,[{opacity:0},{opacity:1,offset:.45},{opacity:0}],600)]);leaf.remove();
-  }else{const leaf=makeLeaf(newC);stage.append(leaf);
-    await Promise.all([anim(leaf,[{transform:"rotateY(-180deg)"},{transform:"rotateY(0deg)"}],600),anim(shade,[{opacity:0},{opacity:1,offset:.55},{opacity:0}],600)]);leaf.remove();base.textContent="";base.append(newC)}
-  if(shade.getAnimations)shade.getAnimations().forEach(a=>a.cancel());
-  updateUI();prefetch(to);
+/* ============ text engine ============ */
+function textEngine(){
+  let paras=null,geo=null,colsA=null,colsB=null,viewA=null,viewB=null,folioA=null,folioB=null,starts=[];
+  const E={total:1,page:1,
+    async init(){
+      const a=stageArea();
+      const w=Math.min(a.w,coarse||innerWidth<700?a.w:Math.min(a.w,a.h*.72,720));
+      stage.style.width=Math.floor(w)+"px";stage.style.height=Math.floor(a.h)+"px";
+      const busyEl=document.createElement("div");busyEl.className="busy";busyEl.textContent="Metin hazırlanıyor…";base.append(busyEl);
+      try{paras=await getBookText()}catch{paras=[]}
+      busyEl.remove();
+      if(!paras.length){toast("Bu PDF'te okunabilir metin yok (taranmış olabilir). Sayfa görünümüne dönüldü.");mode="sayfa";LS.set("mod",mode);await startEngine();return}
+      viewA=mkView();base.append(viewA.view);colsA=viewA.cols;folioA=viewA.folio;
+      viewB=mkView(true);colsB=viewB.cols;folioB=viewB.folio;
+      await E.layout(true);
+    },
+    track(){const pi=paraAt(E.page);cur.para=pi;cur.pdfPage=paras[pi]?paras[pi].p:cur.pdfPage},
+    async layout(first){
+      const a=stageArea();
+      const w=Math.floor(Math.min(a.w,coarse||innerWidth<700?a.w:Math.min(a.w,a.h*.72,720))),h=Math.floor(a.h);
+      stage.style.width=w+"px";stage.style.height=h+"px";
+      const padX=Math.max(18,Math.round(w*.07)),padT=Math.max(22,Math.round(h*.045)),padB=padT+16;
+      const cw=w-2*padX,ch=h-padT-padB,gap=2*padX;
+      geo={w,h,padX,padT,cw,ch,gap,step:cw+gap};
+      for(const c of[colsA,colsB]){Object.assign(c.style,{left:padX+"px",top:padT+"px",width:cw+"px",height:ch+"px",columnWidth:cw+"px",columnGap:gap+"px",fontSize:fontPx+"px",textAlign:cw/fontPx<15?"left":"justify"})}
+      if(!colsA.firstChild){const frag=document.createDocumentFragment();
+        for(const p of paras){const el=document.createElement("p");if(p.c)el.className=p.c;el.textContent=p.t;frag.append(el)}
+        colsA.append(frag);colsB.append(...colsA.cloneNode(true).childNodes)}
+      await new Promise(r=>requestAnimationFrame(()=>r()));
+      const els=colsA.children;starts=new Array(els.length);
+      for(let i=0;i<els.length;i++)starts[i]=Math.floor((els[i].offsetLeft+1)/geo.step)+1;
+      E.total=Math.max(1,Math.ceil((colsA.scrollWidth+gap)/geo.step));
+      if(starts.length)E.total=Math.max(E.total,starts[starts.length-1]);
+      // find page for remembered position
+      let pi=cur.para;
+      if(pi==null||pi>=paras.length){pi=paras.findIndex(p=>p.p>=cur.pdfPage);if(pi<0)pi=paras.length-1}
+      E.page=Math.min(starts[pi]||1,E.total);
+      E.place(colsA,folioA,E.page);
+      updateUI();
+    },
+    place(cols,folio,n){cols.style.transform="translateX("+(-(n-1)*geo.step)+"px)";folio.textContent=n+" / "+E.total},
+    face(n){E.place(colsB,folioB,n);return Promise.resolve(viewB.view)},
+    setBase(n){E.place(colsA,folioA,n);return Promise.resolve()},
+    async relayout(){const keep=cur.para;await E.layout();cur.para=keep},
+    destroy(){}};
+  function mkView(){const view=document.createElement("div");view.className="tview";const cols=document.createElement("div");cols.className="tcols";const folio=document.createElement("div");folio.className="tfolio";view.append(cols,folio);return{view,cols,folio}}
+  function paraAt(n){let lo=0,hi=starts.length-1,ans=0;while(lo<=hi){const m=(lo+hi)>>1;if(starts[m]<=n){ans=m;lo=m+1}else hi=m-1}
+    // first paragraph that begins on this page, otherwise the one running into it
+    let i=ans;while(i>0&&starts[i-1]===n)i--;return starts[i]===n?i:ans}
+  return E;
 }
 
-/* controls */
+/* ============ controls ============ */
 $("navPrev").addEventListener("click",()=>step(-1));
 $("navNext").addEventListener("click",()=>step(1));
 slider.addEventListener("input",()=>{pageInput.value=slider.value;clearTimeout(uiTimer)});
 slider.addEventListener("change",()=>{go(+slider.value,{instant:true});flashUI(2500)});
 pageInput.addEventListener("focus",()=>clearTimeout(uiTimer));
-pageInput.addEventListener("keydown",e=>{if(e.key==="Enter"){const v=parseInt(pageInput.value,10);if(v)go(v,{instant:Math.abs(v-cur.page)!==1});pageInput.blur();flashUI(1500)}});
-pageInput.addEventListener("blur",()=>{if(cur)pageInput.value=cur.page});
-document.addEventListener("keydown",e=>{if(!cur||reader.hidden||e.target===pageInput)return;
+pageInput.addEventListener("keydown",e=>{if(e.key==="Enter"){const v=parseInt(pageInput.value,10);if(v)go(v,{instant:Math.abs(v-eng.page)!==1});pageInput.blur();flashUI(1500)}});
+pageInput.addEventListener("blur",()=>{if(eng)pageInput.value=eng.page});
+document.addEventListener("keydown",e=>{if(!eng||reader.hidden||e.target===pageInput)return;
   if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();step(1)}
   else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();step(-1)}
-  else if(e.key==="Home")go(1,{instant:true});else if(e.key==="End")go(cur.total,{instant:true});
+  else if(e.key==="Home")go(1,{instant:true});else if(e.key==="End")go(eng.total,{instant:true});
+  else if(e.key==="+"||e.key==="=")setFont(fontPx+1);else if(e.key==="-")setFont(fontPx-1);
   else if(e.key==="Escape")setUI(!app.classList.contains("ui"))});
 let px=null,py=0,pt=0;
 wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav"))return;px=e.clientX;py=e.clientY;pt=Date.now()});
-wrap.addEventListener("pointerup",e=>{if(px==null||!cur)return;const dx=e.clientX-px,dy=e.clientY-py;px=null;
+wrap.addEventListener("pointerup",e=>{if(px==null||!eng)return;const dx=e.clientX-px,dy=e.clientY-py;px=null;
+  if(!$("panel").hidden){closePanel();return}
   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){setUI(false);step(dx<0?1:-1);return}
   if(Math.abs(dx)<12&&Math.abs(dy)<12&&Date.now()-pt<500){const r=wrap.getBoundingClientRect();const x=(e.clientX-r.left)/r.width;
     if(x>.66){setUI(false);step(1)}else if(x<.34){setUI(false);step(-1)}else{clearTimeout(uiTimer);setUI(!app.classList.contains("ui"))}}});
 wrap.addEventListener("pointercancel",()=>{px=null});
 
-/* toggles */
-const btnNight=$("btnNight"),btnCrop=$("btnCrop");
+/* settings panel */
+const panel=$("panel"),btnAa=$("btnAa");
+function openPanel(){panel.hidden=false;btnAa.setAttribute("aria-expanded","true");clearTimeout(uiTimer);syncPanel()}
+function closePanel(){panel.hidden=true;btnAa.setAttribute("aria-expanded","false")}
+btnAa.addEventListener("click",()=>{panel.hidden?openPanel():closePanel()});
+function syncPanel(){
+  $("modeSayfa").setAttribute("aria-pressed",String(mode==="sayfa"));$("modeYazi").setAttribute("aria-pressed",String(mode==="yazi"));
+  $("fontOut").firstChild.nodeValue=String(fontPx);
+  $("fontDown").disabled=fontPx<=FONT_MIN;$("fontUp").disabled=fontPx>=FONT_MAX;
+  $("cropRow").hidden=mode!=="sayfa";$("cropSw").checked=!!cropOn;
+  $("panelNote").textContent=mode==="sayfa"?"Yazı boyutunu değiştirince Yazı görünümüne geçilir; metin seçtiğin boyutta yeniden dizilir.":"Sayfa görünümü PDF'in kendisini gösterir. Yazı görünümünde resimler ve sayfa düzeni yer almaz.";
+}
+async function setMode(m){if(m===mode||!cur)return;if(eng)eng.track&&eng.track();mode=m;LS.set("mod",mode);await startEngine();savePos()}
+$("modeSayfa").addEventListener("click",()=>setMode("sayfa"));
+$("modeYazi").addEventListener("click",()=>setMode("yazi"));
+let fontTimer=null;
+function setFont(px){px=Math.min(FONT_MAX,Math.max(FONT_MIN,px));if(px===fontPx&&mode==="yazi")return;fontPx=px;LS.set("punto",fontPx);syncPanel();
+  if(mode!=="yazi"){setMode("yazi");return}
+  clearTimeout(fontTimer);fontTimer=setTimeout(async()=>{if(eng&&eng.relayout){busy=true;try{await eng.relayout()}finally{busy=false}}},120)}
+$("fontDown").addEventListener("click",()=>setFont(fontPx-1));
+$("fontUp").addEventListener("click",()=>setFont(fontPx+1));
+$("cropSw").addEventListener("change",async e=>{cropOn=e.target.checked;LS.set("kirp",cropOn);
+  if(!cur||mode!=="sayfa")return;if(cropOn&&!cur.crop)await measureCrop();await eng.relayout();updateUI()});
+
+const btnNight=$("btnNight");
 function setNight(on){reader.classList.toggle("night",on);btnNight.setAttribute("aria-pressed",String(on));LS.set("gece",on)}
 btnNight.addEventListener("click",()=>setNight(!reader.classList.contains("night")));
 setNight(!!LS.get("gece",false));
-btnCrop.setAttribute("aria-pressed",String(cropOn));
-btnCrop.addEventListener("click",async()=>{cropOn=!cropOn;LS.set("kirp",cropOn);btnCrop.setAttribute("aria-pressed",String(cropOn));
-  if(!cur)return;if(cropOn&&!cur.crop)await measureCrop();cache.clear();await layout();await show(cur.page);toast(cropOn?"Kenar boşlukları kırpıldı.":"Sayfa tam gösteriliyor.")});
 $("btnFull").addEventListener("click",()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}catch{}});
 
-/* keep screen on while reading */
+/* keep screen on */
 let wl=null;
 async function wakeLock(){try{if(navigator.wakeLock&&document.visibilityState==="visible")wl=await navigator.wakeLock.request("screen")}catch{}}
 function releaseWake(){try{wl&&wl.release()}catch{}wl=null}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cur)wakeLock()});
 
 /* rotate / resize */
-let rt=null;
-addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(async()=>{if(!cur)return;const o=fit&&fit.w+"x"+fit.h;await layout();if(fit.w+"x"+fit.h!==o){cache.clear();show(cur.page)}},180)});
+let rt=null,lastSize=innerWidth+"x"+innerHeight;
+addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(async()=>{const s=innerWidth+"x"+innerHeight;if(!eng||s===lastSize)return;lastSize=s;
+  if(eng.track)eng.track();busy=true;try{await eng.relayout()}finally{busy=false}updateUI()},200)});
 
-let tt=null;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)}
+let tt=null;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 
 (async()=>{await openIDB();await renderShelf();const last=LS.get("son",null);if(last&&await books.get(last))openBook(last)})();
 })();
