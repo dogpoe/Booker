@@ -1,5 +1,5 @@
 // Booker: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v18";
+const SURUM = "sayfa-sayfa-v19";
 const DOSYALAR = [
   "./",
   "index.html",
@@ -48,7 +48,8 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req).then(r => {
+      // ask the server every time (not the browser's 10-minute copy), so a new version shows at once
+      fetch(req, { cache: "no-cache" }).then(r => {
         const kopya = r.clone();
         caches.open(SURUM).then(c => c.put("index.html", kopya));
         return r;
