@@ -115,7 +115,7 @@ button{font:inherit;color:inherit}
 .pct{height:calc(var(--row) - var(--line) - 2px);display:flex;align-items:center;font-size:11px;color:var(--ink-soft);opacity:.75;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .rib{position:absolute;left:calc(50% - 3px);top:calc(var(--line) - var(--h) - 12px);width:6px;height:16px;background:var(--accent);border-radius:1px;opacity:.9}
 .vol.moving{opacity:.25}
-.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-90%) rotate(-4deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+.carry{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-90%) rotate(-4deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
 .ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--desk-2);font-size:14px}
 .ask span{flex:1 1 180px}
 .empty{color:var(--ink-soft);padding:16px;border:1px solid var(--rule);border-radius:12px}
@@ -207,7 +207,8 @@ button{font:inherit;color:inherit}
 .app:not(.ui):not(.pen) .tools{opacity:0;pointer-events:none;transform:translate(10px,-50%)}
 /* while reading with a pen, only the chosen pen stays, small and see-through, so it hides little of the page */
 .app.pen:not(.ui) .tools{opacity:.8;padding:3px}
-.app.pen:not(.ui) .tools .swatches,.app.pen:not(.ui) .tools .tool[aria-pressed="false"]{display:none}
+.app.pen:not(.ui) .tools .swatches,.app.pen:not(.ui) .tools .tool[aria-pressed="false"]:not(.keep),.app.pen:not(.ui) .tools .ui-only{display:none!important}
+.tools .penonly{display:none}.app.pen .tools .penonly{display:flex}
 .tool{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;color:var(--ink)}
 .tool[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .tool .dot{position:absolute;right:6px;bottom:6px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--veil)}
@@ -226,6 +227,25 @@ button{font:inherit;color:inherit}
 .ntabs{display:flex;gap:6px;overflow-x:auto;padding:8px max(12px,var(--sl));flex:none}
 .ntab{flex:none;min-width:40px;height:36px;border:1px solid var(--rule);background:transparent;border-radius:999px;padding:0 12px;cursor:pointer;font-variant-numeric:tabular-nums}
 .ntab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.nswitch{padding:8px max(12px,var(--sl)) 0;flex:none}
+.nswitch .seg{max-width:360px}
+.quotes{max-width:760px;margin:0 auto 12px;display:flex;flex-direction:column;gap:8px}
+.quote{display:grid;grid-template-columns:4px 1fr auto;gap:12px;align-items:center;padding:10px 6px 10px 0;border-radius:10px;background:var(--desk-2);cursor:pointer;text-align:left;border:0;width:100%;color:var(--ink)}
+.quote .qc{align-self:stretch;border-radius:2px}
+.quote .qt{font:15px/1.45 var(--f-book);overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.quote .qp{display:block;font:12.5px var(--f-ui);color:var(--accent);margin-top:4px;font-weight:600}
+.quote .icon-btn{height:36px;min-width:36px;color:var(--ink-soft)}
+.mlist{max-width:760px;margin:0 auto;display:flex;flex-direction:column}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 10px;color:var(--ink-soft);font-size:13.5px}
+.mrow{display:grid;grid-template-columns:4px 1fr auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.mrow .qc{align-self:stretch;border-radius:2px}
+.mrow .qt{font:15px/1.45 var(--f-book);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.mrow .qp{font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+.mrow .icon-btn{height:38px;min-width:38px;color:var(--ink-soft)}
+.mrow .icon-btn[aria-pressed="true"]{color:var(--accent)}
+.toast button{margin-left:12px;border:0;background:transparent;color:var(--accent);font-weight:700;padding:4px 2px;cursor:pointer}
+@media (prefers-color-scheme: dark){.toast button{color:#2C5D63}}
+.tool.keep{display:flex}
 .ntools{display:flex;gap:8px;align-items:center;padding:0 max(12px,var(--sl)) 8px;flex-wrap:wrap;flex:none}
 .ntools .seg{min-width:170px}
 .nink{display:flex;gap:6px;align-items:center}
@@ -345,7 +365,13 @@ button{font:inherit;color:inherit}
       <svg viewBox="0 0 24 24"><path d="M7 4v6a5 5 0 0 0 10 0V4"/><path d="M4 20h16"/></svg><i class="dot" id="dotUl"></i>
     </button>
     <div class="swatches" id="swatches" hidden></div>
-    <button class="tool" id="toolNotes" aria-label="Notlar" title="Notlar">
+    <button class="tool penonly keep" id="toolUndo" aria-label="Son çizgiyi geri al" title="Son çizgiyi geri al">
+      <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+    </button>
+    <button class="tool penonly ui-only" id="toolClear" aria-label="Bu sayfadaki çizgileri sil" title="Bu sayfadaki çizgileri sil">
+      <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9.5 11.5l5 5M14.5 11.5l-5 5"/></svg>
+    </button>
+    <button class="tool ui-only" id="toolNotes" aria-label="Notlar" title="Notlar">
       <svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5M10 16h3"/></svg>
     </button>
   </div>
@@ -357,16 +383,21 @@ button{font:inherit;color:inherit}
       <h2>Notlar</h2>
       <button class="icon-btn" id="nDel" aria-label="Bu not sayfasını sil" title="Bu not sayfasını sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
     </header>
+    <div class="nswitch"><div class="seg two" role="group" aria-label="Notlar bölümü">
+      <button id="nShowNotes" aria-pressed="true">Notlarım</button>
+      <button id="nShowMarks" aria-pressed="false">Çizgiler</button>
+    </div></div>
     <div class="ntabs" id="nTabs"></div>
-    <div class="ntools">
+    <div class="ntools" id="nTools">
       <div class="seg two" role="group" aria-label="Yazma ya da çizme">
         <button id="nWrite" aria-pressed="true">Klavye</button>
         <button id="nDraw" aria-pressed="false">Kalem</button>
       </div>
       <div class="nink" id="nInk" hidden></div>
-      <button class="btn ghost small" id="nAddMarks">Çizdiğim satırları ekle</button>
     </div>
     <div class="nbody" id="nBody">
+      <div class="quotes" id="nQuotes"></div>
+      <div class="mlist" id="nMarks" hidden></div>
       <div class="npaper write" id="nPaper"><textarea id="nText" placeholder="Buraya yaz…" aria-label="Not"></textarea><canvas id="nCanvas"></canvas></div>
     </div>
   </div>
@@ -492,7 +523,7 @@ function bindVol(v,b){let timer=null,sx=0,sy=0;
   v.addEventListener("pointercancel",()=>{clearTimeout(timer);timer=null});
   v.addEventListener("contextmenu",e=>e.preventDefault());
   v.addEventListener("click",e=>{if(v.dataset.skip){delete v.dataset.skip;e.preventDefault();return}ask.hidden=true;openBook(b.key)})}
-function startDrag(v,b,id,x,y){ask.hidden=true;const g=v.querySelector(".spine").cloneNode(true);g.classList.add("ghost");g.style.setProperty("--w",v.style.getPropertyValue("--w"));
+function startDrag(v,b,id,x,y){ask.hidden=true;const g=v.querySelector(".spine").cloneNode(true);g.classList.add("carry");g.style.setProperty("--w",v.style.getPropertyValue("--w"));
   g.style.setProperty("--h",v.style.getPropertyValue("--h"));g.style.setProperty("--c",v.style.getPropertyValue("--c"));g.style.setProperty("--fg",v.style.getPropertyValue("--fg"));
   g.style.left=x+"px";g.style.top=y+"px";document.body.append(g);v.classList.add("moving");v.dataset.skip="1";
   try{v.setPointerCapture(id)}catch{}drag={v,b,g,x0:x,y0:y,moved:false};if(navigator.vibrate)try{navigator.vibrate(12)}catch{}}
@@ -995,7 +1026,7 @@ function fontCSS(f){if(fontData[f])return fontData[f];
 function textEngine(){
   let paras=null,geo=null,colsA=null,colsB=null,viewA=null,viewB=null,folioA=null,folioB=null,starts=[],tops=[];
   let idx=new Map();
-  let imgCache=new Map(),mver=0,pfTimer=null;
+  let imgCache=new Map(),mver=0,pfTimer=null,prevSegs=[];
   function buildIdx(extra){if(!extra)mver++;idx=new Map();const list=ek?ek.marks.filter(m=>m.v==="yazi"):[];if(extra)list.push(extra);
     for(const m of list)for(const[i,s,e]of m.segs){if(!idx.has(i))idx.set(i,[]);idx.get(i).push({s,e,m})}}
   function paraEl(i){const p=paras[i];const el=document.createElement("p");const h=p.c==="h";
@@ -1084,8 +1115,15 @@ function textEngine(){
           const c=document.createElement("canvas");c.width=Math.round(g.w*dpr);c.height=Math.round(g.h*dpr);const ctx=c.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);return c}
         finally{URL.revokeObjectURL(url)}})();
       imgCache.set(key,job);job.catch(()=>imgCache.delete(key));while(imgCache.size>6)imgCache.delete(imgCache.keys().next().value);return job},
-    preview(_n,extra){buildIdx(extra);E.render(colsA,folioA,E.page)},
-    refresh(){buildIdx();E.render(colsA,folioA,E.page)},
+    // while drawing a mark only the paragraphs it touches are rebuilt, not the whole page
+    preview(_n,extra){const was=prevSegs;buildIdx(extra);prevSegs=extra?extra.segs:[];
+      const touched=new Set([...was.map(x=>x[0]),...prevSegs.map(x=>x[0])]);
+      for(const i of touched){const old=colsA.querySelector('p[data-i="'+i+'"]');if(!old)continue;const nw=paraEl(i);nw.style.marginTop=old.style.marginTop;old.replaceWith(nw)}},
+    pageOfPara(i){return Math.min(E.total,Math.max(1,starts[i]||1))},
+    pageOfPdf(p){let i=paras.findIndex(x=>x.p>=p);if(i<0)i=paras.length-1;return E.pageOfPara(i)},
+    visibleMarkIds(){const r=stage.getBoundingClientRect(),ids=new Set();
+      for(const el of colsA.querySelectorAll("[data-m]")){const b=el.getBoundingClientRect();if(b.right>r.left&&b.left<r.right&&b.bottom>r.top&&b.top<r.bottom)ids.add(el.dataset.m)}return ids},
+    refresh(){prevSegs=[];buildIdx();E.render(colsA,folioA,E.page)},
     repaint(){E.refresh()},
     // where in the book's text a screen point falls: paragraph and character
     caret(x,y){let node=null,off=0;
@@ -1102,7 +1140,9 @@ function textEngine(){
         if(e>s){segs.push([i,s,e]);parts.push(t.slice(s,e))}}
       return{segs,s:parts.join(" "),p:segs.length?paras[segs[0][0]].p:cur.pdfPage}},
     markAt(x,y){const el=document.elementFromPoint(x,y);const s=el&&el.closest&&el.closest("[data-m]");if(!s||!ek)return null;return ek.marks.find(m=>m.id===s.dataset.m)||null},
-    prefetch(n){clearTimeout(pfTimer);pfTimer=setTimeout(()=>{for(const d of[1,-1]){const p=n+d;if(p>=1&&p<=E.total)E.image(p).catch(()=>{})}},200)},
+    // pictures of the neighbouring pages are made when the reader is idle, one at a time
+    prefetch(n){clearTimeout(pfTimer);pfTimer=setTimeout(async()=>{for(const d of[1,-1]){const p=n+d;if(p<1||p>E.total||E.page!==n||ptr||busy||tool)continue;
+        await new Promise(r=>(window.requestIdleCallback?requestIdleCallback(r,{timeout:1500}):setTimeout(r,50)));if(E.page!==n||ptr)return;try{await E.image(p)}catch{}}},700)},
     async relayout(){const keep=cur.para;imgCache.clear();await E.layout();cur.para=keep},
     destroy(){}};
   function mkView(){const view=document.createElement("div");view.className="tview";const cols=document.createElement("div");cols.className="tcols";const folio=document.createElement("div");folio.className="tfolio";view.append(cols,folio);return{view,cols,folio}}
@@ -1122,7 +1162,7 @@ function renderSwatches(){$("dotHl").style.background=colors.hl;$("dotUl").style
     b.addEventListener("click",()=>{colors[tool]=c;LS.set("renk:"+tool,c);renderSwatches()});swatches.append(b)}}
 $("toolHl").addEventListener("click",()=>setTool("hl"));
 $("toolUl").addEventListener("click",()=>setTool("ul"));
-$("toolNotes").addEventListener("click",()=>openNotes());
+$("toolNotes").addEventListener("click",()=>openNotes("notes"));
 renderSwatches();
 
 function penMove(p,e){
@@ -1137,18 +1177,34 @@ function penMove(p,e){
     const v=p.s.v,hh=tool==="hl"?.012:.009,x0=Math.min(p.s.u,q.u),x1=Math.max(p.s.u,q.u);
     if(x1-x0>.01)m={v:"pdf",t:tool,c:colors[tool],p:p.s.n,r:[[x0,v-hh,x1,v+hh]],s:""}}
   p.mark=m;eng.preview(p.s.n,m)}
-function penEnd(p,e){const m=p.mark;
+function penEnd(p,e){if(p.raf){cancelAnimationFrame(p.raf);p.raf=0}penMove(p,e);const m=p.mark;
   if(!m){if(eng.preview)eng.preview(p.s?p.s.n:eng.page,null);tapAt(e,p);return}
-  m.id=uid();m.at=Date.now();ek.marks.push(m);saveEk();
+  m.id=uid();m.at=Date.now();if(m.v==="yazi")m.para=m.segs[0][0];ek.marks.push(m);saveEk();
   if(eng.kind==="text")eng.refresh();else eng.refresh(m.p);
   showPop(m,e.clientX,e.clientY)}
+
+/* removing marks: one, the last one, all on this page, or all; each can be brought back from the message */
+function refreshMarks(){if(!eng)return;if(eng.kind==="text")eng.refresh();else if(eng.kind==="flat")eng.refresh();else eng.repaint();if(!notesEl.hidden&&notesTab==="marks")renderMarkList()}
+function removeMarks(list,msg){if(!list.length){toast("Silinecek çizgi yok.");return}
+  const gone=new Set(list),before=ek.marks.slice();ek.marks=ek.marks.filter(m=>!gone.has(m));saveEk();refreshMarks();hidePop();
+  toast(msg,{label:"Geri getir",fn:()=>{ek.marks=before;saveEk();refreshMarks()}})}
+function marksOnScreen(){if(!eng||!ek)return[];
+  if(eng.kind==="text"){const ids=eng.visibleMarkIds();return ek.marks.filter(m=>ids.has(m.id))}
+  return ek.marks.filter(m=>m.v==="pdf"&&m.p===eng.page)}
+$("toolUndo").addEventListener("click",()=>{if(!ek||!ek.marks.length){toast("Geri alınacak çizgi yok.");return}
+  const last=ek.marks.reduce((a,b)=>(b.at||0)>(a.at||0)?b:a);removeMarks([last],"Son çizgi geri alındı.")});
+$("toolClear").addEventListener("click",()=>{const l=marksOnScreen();removeMarks(l,l.length===1?"Bu sayfadaki çizgi silindi.":"Bu sayfadaki "+l.length+" çizgi silindi.")});
+// go to the place in the book where a mark (or a quote copied from it) is
+function jumpTo(q){closeNotes();if(!eng)return;let n;
+  if(eng.kind==="text")n=q.v==="yazi"&&q.para!=null?eng.pageOfPara(q.para):eng.pageOfPdf(q.p);else n=q.p;
+  if(n)go(n,{instant:true})}
 
 /* tapping a mark: add it to notes or remove it */
 const pop=$("pop");let popMark=null;
 function showPop(m,x,y){popMark=m;pop.textContent="";
   const mk=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",ev=>{ev.stopPropagation();fn()});pop.append(b)};
   mk(m.inNote?"Notlarda ✓":"Notlara ekle",()=>{addMarksToNotes([m]);hidePop()});
-  mk("Sil",()=>{ek.marks=ek.marks.filter(z=>z!==m);saveEk();if(eng.kind==="text")eng.refresh();else eng.refresh(m.p);hidePop();toast("Çizgi silindi.")});
+  mk("Sil",()=>removeMarks([m],"Çizgi silindi."));
   pop.hidden=false;const w=pop.offsetWidth,h=pop.offsetHeight;
   const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2));let top=y-h-28;if(top<8+parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--st")||0))top=y+28;
   pop.style.left=left+"px";pop.style.top=Math.min(innerHeight-h-8,top)+"px"}
@@ -1172,7 +1228,7 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav")||!e.isPrimar
 wrap.addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id||ptr.closePanel)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;
   const now=Date.now(),dt=now-ptr.lt;if(dt>0){const w=Math.exp(-dt/60);ptr.vx=w*ptr.vx+(1-w)*((e.clientX-ptr.lx)/dt)};ptr.lx=e.clientX;ptr.lt=now;
   if(ptr.pen){if(!ptr.mode&&Math.hypot(dx,dy)>6){ptr.mode="pen";try{wrap.setPointerCapture(e.pointerId)}catch{}}
-    if(ptr.mode==="pen")penMove(ptr.pen,e);return}
+    if(ptr.mode==="pen"){const pp=ptr.pen;pp.ev={clientX:e.clientX,clientY:e.clientY};if(!pp.raf)pp.raf=requestAnimationFrame(()=>{pp.raf=0;if(pp.ev&&eng)penMove(pp,pp.ev)})}return}
   if(ptr.mode==="turn"){if(turn){turn.P={x:turn.P0.x+dx*2,y:turn.P0.y+dy*.8};drawTurn()}return}
   if(!ptr.mode&&eng&&(eng.kind==="flat"||eng.kind==="text")&&!busy&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){
     const dir=dx<0?1:-1,to=eng.page+dir;if(to<1||to>eng.total){ptr.mode="none";return}
@@ -1199,7 +1255,40 @@ const notesEl=$("notes"),nPaper=$("nPaper"),nText=$("nText"),nCanvas=$("nCanvas"
 let noteIdx=0,noteDraw=false,penColor=LS.get("notrenk",NOTE_COLORS[0]),eraser=false,paperW=0,paperH=0,committed=null;
 const newNote=()=>({id:uid(),text:"",strokes:[],at:Date.now()});
 function curNote(){if(!ek.notes.length)ek.notes.push(newNote());noteIdx=Math.min(Math.max(0,noteIdx),ek.notes.length-1);return ek.notes[noteIdx]}
-function openNotes(){if(!ek)return;hidePop();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;setNoteMode(noteDraw);renderTabs();sizePaper(true);loadNote()}
+let notesTab="notes";
+function openNotes(tab){if(!ek)return;hidePop();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;setNoteMode(noteDraw);renderTabs();showNotesTab(tab||"notes")}
+function showNotesTab(t){notesTab=t;$("nShowNotes").setAttribute("aria-pressed",String(t==="notes"));$("nShowMarks").setAttribute("aria-pressed",String(t==="marks"));
+  const isN=t==="notes";$("nTabs").hidden=!isN;$("nTools").hidden=!isN;nPaper.hidden=!isN;$("nQuotes").hidden=!isN;$("nMarks").hidden=isN;$("nDel").hidden=!isN;
+  $("nShowMarks").textContent="Çizgiler"+(ek&&ek.marks.length?" ("+ek.marks.length+")":"");
+  if(isN){sizePaper(true);loadNote()}else renderMarkList()}
+$("nShowNotes").addEventListener("click",()=>showNotesTab("notes"));
+$("nShowMarks").addEventListener("click",()=>showNotesTab("marks"));
+// quotes copied into a note page: tap one to open the book at that place
+function renderQuotes(){const box=$("nQuotes");box.textContent="";const n=curNote();
+  for(const q of n.quotes||[]){const b=document.createElement("div");b.className="quote";b.setAttribute("role","button");b.tabIndex=0;
+    b.innerHTML='<i class="qc"></i><div><div class="qt"></div><span class="qp"></span></div><button class="icon-btn" aria-label="Alıntıyı nottan çıkar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    b.querySelector(".qc").style.background=q.c||"var(--accent)";b.querySelector(".qt").textContent=q.s?"“"+q.s+"”":"Metinsiz işaret";b.querySelector(".qp").textContent="Sayfa "+q.p+" ›";
+    b.addEventListener("click",e=>{if(e.target.closest(".icon-btn"))return;jumpTo(q)});
+    b.querySelector(".icon-btn").addEventListener("click",e=>{e.stopPropagation();n.quotes=n.quotes.filter(x=>x!==q);const m=ek.marks.find(x=>x.id===q.id);if(m)m.inNote=false;saveEk();renderQuotes()});
+    box.append(b)}}
+// every mark in the book, by page: tap to go there, copy to the open note page, or delete
+function renderMarkList(){const box=$("nMarks");box.textContent="";const list=ek.marks.slice().sort((a,b)=>(a.p-b.p)||((a.at||0)-(b.at||0)));
+  $("nShowMarks").textContent="Çizgiler"+(list.length?" ("+list.length+")":"");
+  const head=document.createElement("div");head.className="mhead";
+  head.innerHTML='<span></span>';head.firstChild.textContent=list.length?"Altını çizdiğin ve boyadığın yerler. Dokununca o sayfaya gider.":"Henüz çizgi yok. Kitapta sağdaki kalemlerle çizebilirsin.";
+  if(list.length){const all=document.createElement("button");all.className="btn ghost small";all.textContent="Tümünü sil";
+    all.addEventListener("click",()=>{if(!confirm("Bu kitaptaki "+list.length+" çizginin hepsi silinsin mi?"))return;removeMarks(ek.marks.slice(),"Tüm çizgiler silindi.")});head.append(all)}
+  box.append(head);
+  for(const m of list){const r=document.createElement("div");r.className="mrow";
+    r.innerHTML='<i class="qc"></i><div style="min-width:0"><div class="qt"></div><div class="qp"></div></div><button class="icon-btn add"></button><button class="icon-btn del" aria-label="Çizgiyi sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
+    r.querySelector(".qc").style.background=m.c;r.querySelector(".qt").textContent=m.s?"“"+m.s+"”":"Metinsiz işaret";
+    r.querySelector(".qp").textContent="Sayfa "+m.p+" · "+(m.t==="hl"?"Fosforlu":"Altı çizili");
+    const add=r.querySelector(".add");add.setAttribute("aria-pressed",String(!!m.inNote));add.setAttribute("aria-label",m.inNote?"Notlarda":"Açık not sayfasına ekle");add.title=add.getAttribute("aria-label");
+    add.innerHTML=m.inNote?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+    add.addEventListener("click",e=>{e.stopPropagation();if(!m.inNote){addMarksToNotes([m]);toast("Notlara eklendi (not sayfası "+(noteIdx+1)+").");renderMarkList()}});
+    r.querySelector(".del").addEventListener("click",e=>{e.stopPropagation();removeMarks([m],"Çizgi silindi.")});
+    r.addEventListener("click",()=>jumpTo({v:m.v,p:m.p,para:m.para!=null?m.para:(m.segs?m.segs[0][0]:null)}));
+    box.append(r)}}
 function closeNotes(){if(notesEl.hidden)return;nText.blur();notesEl.hidden=true;flushEk()}
 $("nClose").addEventListener("click",closeNotes);
 function renderTabs(){const t=$("nTabs");t.textContent="";
@@ -1207,7 +1296,7 @@ function renderTabs(){const t=$("nTabs");t.textContent="";
     b.addEventListener("click",()=>{noteIdx=i;LS.set("notsayfa:"+cur.key,i);renderTabs();loadNote()});t.append(b)});
   const add=document.createElement("button");add.className="ntab";add.textContent="+ Yeni sayfa";
   add.addEventListener("click",()=>{ek.notes.push(newNote());noteIdx=ek.notes.length-1;LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();loadNote()});t.append(add)}
-function loadNote(){const n=curNote();nText.value=n.text||"";drawNote()}
+function loadNote(){const n=curNote();nText.value=n.text||"";renderQuotes();drawNote()}
 nText.addEventListener("input",()=>{curNote().text=nText.value;saveEk()});
 $("nDel").addEventListener("click",()=>{const n=curNote();if((n.text||"").trim()||n.strokes.length){if(!confirm("Not sayfası "+(noteIdx+1)+" silinsin mi?"))return}
   ek.notes.splice(noteIdx,1);if(!ek.notes.length)ek.notes.push(newNote());noteIdx=Math.min(noteIdx,ek.notes.length-1);LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();loadNote();toast("Not sayfası silindi.")});
@@ -1252,13 +1341,11 @@ nCanvas.addEventListener("pointermove",e=>{if(!ns||e.pointerId!==ns.id)return;
 function endStroke(e){if(!ns||e.pointerId!==ns.id)return;if(!ns.erase){const q=npt(e),l=ns.s.p[ns.s.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>.002)ns.s.p.push(q);curNote().strokes.push(ns.s);saveEk()}ns=null;drawNote()}
 nCanvas.addEventListener("pointerup",endStroke);nCanvas.addEventListener("pointercancel",endStroke);
 
-function markLine(m){return(m.s?"“"+m.s+"”":"(metinsiz işaret)")+" — s. "+m.p}
-function addMarksToNotes(list){if(!list.length)return 0;const n=curNote();let t=n.text||"";
-  for(const m of list){if(t&&!t.endsWith("\n"))t+="\n";t+=markLine(m)+"\n";m.inNote=true}
-  n.text=t;saveEk();if(!notesEl.hidden)nText.value=t;
-  if(notesEl.hidden)toast(list.length===1?"Notlara eklendi (not sayfası "+(noteIdx+1)+").":list.length+" satır notlara eklendi.");return list.length}
-$("nAddMarks").addEventListener("click",()=>{const list=ek.marks.filter(m=>!m.inNote).sort((a,b)=>a.p-b.p||a.at-b.at);
-  if(!list.length){toast("Notlara eklenmemiş çizgi yok.");return}addMarksToNotes(list);toast(list.length+" satır bu not sayfasına eklendi.")});
+// a mark copied to a note page becomes a quote card that leads back to the page
+function addMarksToNotes(list){if(!list.length)return 0;const n=curNote();n.quotes=n.quotes||[];
+  for(const m of list){if(n.quotes.some(q=>q.id===m.id))continue;n.quotes.push({id:m.id,s:m.s,p:m.p,v:m.v,para:m.para!=null?m.para:(m.segs?m.segs[0][0]:null),c:m.c,t:m.t});m.inNote=true}
+  saveEk();if(!notesEl.hidden)renderQuotes();
+  if(notesEl.hidden)toast("Notlara eklendi (not sayfası "+(noteIdx+1)+").",{label:"Notları aç",fn:()=>openNotes("notes")});return list.length}
 
 /* ============ controls ============ */
 $("navPrev").addEventListener("click",()=>step(-1));
@@ -1302,7 +1389,8 @@ function setBookFont(f){if(!FONTS[f])return;const same=f===bookFont;bookFont=f;L
 let fontTimer=null;
 function setFont(px){px=Math.min(FONT_MAX,Math.max(FONT_MIN,px));if(px===fontPx&&mode==="yazi")return;fontPx=px;LS.set("punto",fontPx);syncPanel();
   if(mode!=="yazi"){setMode("yazi");return}
-  clearTimeout(fontTimer);fontTimer=setTimeout(async()=>{if(eng&&eng.relayout){busy=true;try{await eng.relayout()}finally{busy=false}}},400)}
+  clearTimeout(fontTimer);const run=async()=>{if(!eng||!eng.relayout)return;if(busy){fontTimer=setTimeout(run,250);return}
+    busy=true;try{if(eng.track)eng.track();await eng.relayout()}finally{busy=false}updateUI()};fontTimer=setTimeout(run,500)}
 $("fontDown").addEventListener("click",()=>setFont(fontPx-1));
 $("fontUp").addEventListener("click",()=>setFont(fontPx+1));
 $("cropSw").addEventListener("change",async e=>{cropOn=e.target.checked;LS.set("kirp",cropOn);
@@ -1330,7 +1418,9 @@ addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(async()=>{placeFoo
   const [lw,lh]=lastSize.split("x").map(Number);if((coarse||innerWidth<700)&&innerWidth===lw&&innerHeight<lh&&innerHeight>lh*.4&&document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))return;lastSize=s;
   if(busy)return;if(eng.track)eng.track();busy=true;try{await eng.relayout()}finally{busy=false}updateUI()},200)});
 
-let tt=null;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+let tt=null;function toast(m,act){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);
+  if(act){const b=document.createElement("button");b.textContent=act.label;b.addEventListener("click",()=>{t.hidden=true;act.fn()});t.append(b)}
+  tt=setTimeout(()=>t.hidden=true,act?6000:3200)}
 
 (async()=>{await openIDB();await renderShelf();const last=LS.get("son",null);if(last&&await books.get(last))openBook(last)})();
 })();
