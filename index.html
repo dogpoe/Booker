@@ -11,13 +11,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Booker">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="simge/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="simge/simge-192.png">
-<link rel="apple-touch-icon" href="simge/apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="simge/apple-touch-icon.png">
-<link rel="apple-touch-icon" sizes="167x167" href="simge/apple-touch-icon-167.png">
-<link rel="apple-touch-icon" sizes="152x152" href="simge/apple-touch-icon-152.png">
-<link rel="apple-touch-icon" sizes="120x120" href="simge/apple-touch-icon-120.png">
+<link rel="stylesheet" href="yazi/fonts.css">
+<link rel="icon" type="image/png" sizes="32x32" href="simge/b-favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="simge/b-simge-192.png">
+<link rel="apple-touch-icon" href="simge/b-apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="simge/b-apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="167x167" href="simge/b-apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="simge/b-apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="simge/b-apple-touch-icon-120.png">
 <style>
 /* Layout: library shelf, then an immersive reading stage; bars float over the page and hide while reading.
    Three views: "Sayfa" turns PDF pages like paper, "Kaydır" stacks them vertically, "Yazı" reflows the text.
@@ -146,6 +147,10 @@ button{font:inherit;color:inherit}
 .tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 var(--f-ui);color:var(--text-soft);font-variant-numeric:tabular-nums;pointer-events:none}
 .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-soft);font-size:14px;background:var(--text-paper);z-index:4}
 
+.kitap .stage,.kitap .face,.kitap .spage{background:#F5ECD6}
+.kitap .back{background:linear-gradient(90deg,#E6DABD,#F7EFDC 60%,#EADFC4)}
+.kitap.text-mode .stage,.kitap.text-mode .face,.kitap .tview,.kitap .busy{background:#F5ECD6}
+.kitap .tview{color:#1F1A14}.kitap .tfolio{color:#8A7F6A}
 .night .stage,.night .face{background:#1A1A1A}
 .night .back{background:linear-gradient(90deg,#202020,#2A2A2A 60%,#222)}
 .night.text-mode .stage,.night.text-mode .face,.night .tview,.night .busy{background:#1B1B1A}
@@ -157,10 +162,17 @@ button{font:inherit;color:inherit}
 .nav.prev{left:max(12px,var(--sl))}.nav.next{right:max(12px,var(--sr))}
 @media (max-width:760px),(pointer:coarse){.nav{display:none}}
 /* page bar: just under the top menu */
-.foot{position:fixed;top:calc(54px + var(--st));left:0;right:0;z-index:8;display:flex;align-items:center;gap:12px;background:var(--veil);
+.foot{position:fixed;top:calc(54px + var(--st));left:0;right:0;z-index:8;display:flex;flex-direction:column;gap:8px;background:var(--veil);
   padding:6px max(16px,var(--sr)) 10px max(16px,var(--sl));transition:transform .25s ease,opacity .25s ease;box-shadow:0 8px 16px -12px var(--shadow)}
 .app:not(.ui) .foot{transform:translateY(-12px);opacity:0;pointer-events:none}
 .foot.kb{top:0!important;z-index:12;padding-top:calc(10px + var(--st));transition:none;transform:none!important;opacity:1!important;pointer-events:auto!important}
+.frow{display:flex;align-items:center;gap:12px}
+.views{max-width:520px;width:100%;margin:0 auto}
+.views button{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 6px}
+.views svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.views button[aria-pressed="true"]{color:var(--accent);font-weight:600}
+.foot.kb .views{display:none}
+.fonts button{font-size:16px}
 .foot input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:28px}
 .pageno{font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink-soft);white-space:nowrap;display:flex;align-items:center;gap:4px}
 .pageno input{width:4.2em;font:inherit;color:var(--ink);background:var(--desk-2);border:1px solid var(--rule);border-radius:6px;padding:4px 6px;text-align:right}
@@ -227,11 +239,19 @@ button{font:inherit;color:inherit}
 
   <div class="panel" id="panel" hidden role="dialog" aria-label="Görünüm ayarları">
     <div>
-      <h3>Görünüm</h3>
-      <div class="seg" role="group" aria-label="Görünüm">
-        <button id="modeSayfa" aria-pressed="true">Sayfa</button>
-        <button id="modeKaydir" aria-pressed="false">Kaydır</button>
-        <button id="modeYazi" aria-pressed="false">Yazı</button>
+      <h3>Sayfa rengi</h3>
+      <div class="seg" role="group" aria-label="Sayfa rengi">
+        <button data-tone="beyaz">Beyaz</button>
+        <button data-tone="kitap">Kitap</button>
+        <button data-tone="gece">Gece</button>
+      </div>
+    </div>
+    <div>
+      <h3>Yazı tipi <span style="text-transform:none;letter-spacing:0;font-weight:400">(Yazı görünümünde)</span></h3>
+      <div class="seg fonts" role="group" aria-label="Yazı tipi">
+        <button data-font="literata" style="font-family:'B Literata',Georgia,serif">Literata</button>
+        <button data-font="lora" style="font-family:'B Lora',Georgia,serif">Lora</button>
+        <button data-font="nunito" style="font-family:'B Nunito',system-ui,sans-serif">Nunito</button>
       </div>
     </div>
     <div>
@@ -273,7 +293,8 @@ button{font:inherit;color:inherit}
         <div><b>Menü:</b> okurken ekranın ortasına dokun; menü, sayfa çubuğu ve kalemler açılır.</div>
         <div><b>Kalemler:</b> sağdaki fosforlu kalemi ya da altını çizme kalemini seç, parmağını satırın üstünde kaydır. Çizgi satıra kendiliğinden oturur.</div>
         <div><b>Notlar:</b> sağdaki defter simgesi. Klavyeyle yazabilir ya da parmağınla çizebilirsin.</div>
-        <div><b>Dikey okuma:</b> menüdeki Aa düğmesinden "Kaydır" görünümünü seç.</div>
+        <div><b>Okuma biçimi:</b> menünün altındaki <b>Sayfa</b> (kâğıt gibi çevir), <b>Kaydır</b> (alt alta, dikey) ve <b>Yazı</b> (yazı tipi ve boyutu seçilir) düğmeleri.</div>
+        <div><b>Sayfa rengi ve yazı tipi:</b> menüdeki Aa düğmesi. "Kitap" rengi sayfayı sarımtırak, harfleri siyah yapar.</div>
       </div>
     </div>
   </main>
@@ -284,11 +305,18 @@ button{font:inherit;color:inherit}
       <div class="stage" id="stage"><div class="base" id="base"></div><div class="shade" id="shade"></div></div>
       <canvas class="curl" id="curl" hidden></canvas>
       <button class="nav next" id="navNext" aria-label="Sonraki sayfa"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      <div class="hint" id="hint" hidden>Sayfayı parmağınla tutup çevir ya da kenara dokun. Menü için ortaya dokun.</div>
+      <div class="hint" id="hint" hidden>Sayfayı parmağınla tutup çevir ya da kenara dokun. Ortaya dokununca menü açılır; altında Sayfa, Kaydır ve Yazı seçimi var.</div>
     </div>
     <div class="foot" id="foot">
-      <input type="range" id="slider" min="1" max="1" value="1" aria-label="Sayfa">
-      <label class="pageno" for="pageInput"><input id="pageInput" inputmode="numeric" value="1" aria-label="Sayfa numarası"> / <span id="pageTotal">1</span></label>
+      <div class="frow">
+        <input type="range" id="slider" min="1" max="1" value="1" aria-label="Sayfa">
+        <label class="pageno" for="pageInput"><input id="pageInput" inputmode="numeric" value="1" aria-label="Sayfa numarası"> / <span id="pageTotal">1</span></label>
+      </div>
+      <div class="seg views" role="group" aria-label="Okuma biçimi">
+        <button data-mode="sayfa"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></svg>Sayfa</button>
+        <button data-mode="kaydir"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>Kaydır</button>
+        <button data-mode="yazi"><svg viewBox="0 0 24 24"><path d="M4 18l4.5-12L13 18M5.7 14h5.6M15 13.5c.5-1 1.5-1.5 2.7-1.5 1.6 0 2.3 1 2.3 2.4V18M20 15.6c-3.5-.3-5.3.5-5.3 1.4 0 .8.7 1.1 1.6 1.1 1.8 0 3.7-1 3.7-2.5"/></svg>Yazı</button>
+      </div>
     </div>
   </section>
 
@@ -377,7 +405,10 @@ let mode=LS.get("mod","sayfa");          // "sayfa" | "kaydir" | "yazi"
 if(!["sayfa","kaydir","yazi"].includes(mode))mode="sayfa";
 let fontPx=LS.get("punto",coarse||innerWidth<700?18:19);
 let cropOn=LS.get("kirp",coarse||innerWidth<700);
-let night=false;
+let tone=LS.get("ton",null)||(LS.get("gece",false)?"gece":"kitap");   // "beyaz" | "kitap" | "gece"
+let night=tone==="gece";
+const FONTS={literata:'"B Literata",Georgia,serif',lora:'"B Lora",Georgia,serif',nunito:'"B Nunito",system-ui,sans-serif'};
+let bookFont=LS.get("yazitipi","literata");if(!FONTS[bookFont])bookFont="literata";
 let tool=null;                            // null | "hl" (fosforlu) | "ul" (altını çiz)
 const colors={hl:LS.get("renk:hl",HL_COLORS[0]),ul:LS.get("renk:ul",UL_COLORS[0])};
 
@@ -467,7 +498,7 @@ async function openBook(key,pre){
   LS.set("son",key);
   await startEngine();
   wakeLock();
-  if(!LS.get("ipucu2",false)){const h=$("hint");h.hidden=false;setTimeout(()=>{h.hidden=true},4000);LS.set("ipucu2",true)}
+  if(!LS.get("ipucu3",false)){const h=$("hint");h.hidden=false;setTimeout(()=>{h.hidden=true},4000);LS.set("ipucu3",true)}
   flashUI(2500);
 }
 function closeBook(){closePanel();hidePop();closeNotes();setTool(null,true);flushEk();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;$("tools").hidden=true;
@@ -526,7 +557,7 @@ async function flip(from,to){
 let turn=null,turnRelease=null;
 function curlSetup(){const wr=wrap.getBoundingClientRect(),sr=stage.getBoundingClientRect();const dpr=Math.min(devicePixelRatio||1,2);
   const cw=Math.round(wr.width*dpr),ch=Math.round(wr.height*dpr);if(curlC.width!==cw||curlC.height!==ch){curlC.width=cw;curlC.height=ch}
-  return{ctx:curlC.getContext("2d"),ox:sr.left-wr.left,oy:sr.top-wr.top,W:sr.width,H:sr.height,dpr,paper:night?"#2B2B29":"#F3F1EA"}}
+  return{ctx:curlC.getContext("2d"),ox:sr.left-wr.left,oy:sr.top-wr.top,W:sr.width,H:sr.height,dpr,paper:night?"#2B2B29":tone==="kitap"?"#EDE2C6":"#F3F1EA"}}
 function clipPoly(poly,f){const out=[];for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],fa=f(A),fb=f(B);
   if(fa>=0)out.push(A);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);out.push({x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t})}}return out}
 function polyPath(ctx,p){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath()}
@@ -598,20 +629,25 @@ async function autoTurn(dir){const t=await beginTurn(dir,false);if(!t){busy=fals
 /* ============ PDF pages: drawing, night, marks ============ */
 const rasters=new Map();
 function cropBox(){return cropOn&&cur.crop?cur.crop:{x0:0,y0:0,x1:1,y1:1}}
-function raster(n,w,h,cb,dpr){const id=n+"@"+w+"x"+h+"|"+[cb.x0,cb.y0,cb.x1,cb.y1].map(v=>v.toFixed(4)).join(",")+(night?"n":"");
+function raster(n,w,h,cb,dpr){const id=n+"@"+w+"x"+h+"|"+[cb.x0,cb.y0,cb.x1,cb.y1].map(v=>v.toFixed(4)).join(",")+tone[0];
   if(rasters.has(id)){const j=rasters.get(id);rasters.delete(id);rasters.set(id,j);return j}
   const job=(async()=>{const pg=await cur.doc.getPage(n);const v1=pg.getViewport({scale:1});
     const vp=pg.getViewport({scale:w/(v1.width*(cb.x1-cb.x0))*dpr});
     const c=document.createElement("canvas");c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
     const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
     await pg.render({canvasContext:ctx,viewport:vp,transform:[1,0,0,1,-cb.x0*vp.width,-cb.y0*vp.height]}).promise;
-    if(night)darken(c);return c})();
+    if(night)darken(c);else if(tone==="kitap")bookPaper(c);return c})();
   rasters.set(id,job);job.catch(()=>rasters.delete(id));
   while(rasters.size>12)rasters.delete(rasters.keys().next().value);
   return job}
 // night page: lightness turned over, colours kept (marks are drawn afterwards, in their own colours)
 function darken(c){const ctx=c.getContext("2d");const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
   for(let i=0;i<d.length;i+=4){const L=.299*d[i]+.587*d[i+1]+.114*d[i+2],s=229.5-1.8*L;d[i]+=s;d[i+1]+=s;d[i+2]+=s}
+  ctx.putImageData(im,0,0)}
+// book paper: white becomes warm cream, black stays black ink
+function bookPaper(c){const ctx=c.getContext("2d");const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
+  const P=[245,236,214],K=[31,26,20];
+  for(let i=0;i<d.length;i+=4){d[i]=K[0]+(P[0]-K[0])*d[i]/255;d[i+1]=K[1]+(P[1]-K[1])*d[i+1]/255;d[i+2]=K[2]+(P[2]-K[2])*d[i+2]/255}
   ctx.putImageData(im,0,0)}
 function rrect(ctx,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function paintMarks(ctx,n,cw,ch,cb,dpr,extra){if(!ek)return;const list=ek.marks.filter(m=>m.v==="pdf"&&m.p===n);if(extra&&extra.p===n)list.push(extra);
@@ -850,12 +886,14 @@ function textEngine(){
       const cw=w-2*padX,ch=h-padT-padB,gap=2*padX;
       geo={w,h,padX,padT,cw,ch,gap,step:cw+gap};
       const align=cw/fontPx<21?"left":"justify";
-      const colStyle={left:padX+"px",top:padT+"px",width:cw+"px",height:ch+"px",columnWidth:cw+"px",columnGap:gap+"px",fontSize:fontPx+"px",textAlign:align};
+      const colStyle={left:padX+"px",top:padT+"px",width:cw+"px",height:ch+"px",columnWidth:cw+"px",columnGap:gap+"px",fontSize:fontPx+"px",textAlign:align,fontFamily:FONTS[bookFont]};
+      // the typeface must be loaded before the book is measured, or pages would break in the wrong places
+      try{const fam=FONTS[bookFont].split(",")[0];await Promise.race([Promise.all([document.fonts.load(fontPx+"px "+fam,"Aa ğşİıçöü"),document.fonts.load("600 "+fontPx+"px "+fam,"Aa ğş")]),new Promise(r=>setTimeout(r,3000))])}catch{}
       for(const c of[colsA,colsB])Object.assign(c.style,colStyle);
       // The whole book is laid out once, off screen, only to learn where each paragraph falls
       // (page and height in its column). The screen then only ever holds one page's paragraphs.
       // The result is remembered per book and size, so the next opening skips this step.
-      const gkey="geo:"+cur.key,vkey=[TEXT_VERSION,fontPx,cw,ch,gap,align,paras.length].join(",");
+      const gkey="geo:"+cur.key,vkey=[TEXT_VERSION,fontPx,bookFont,cw,ch,gap,align,paras.length].join(",");
       const saved=LS.get(gkey,null);const hit=saved&&saved[vkey];
       if(hit){starts=hit.s;tops=hit.t;E.total=hit.T}
       else{
@@ -1086,20 +1124,25 @@ const panel=$("panel"),btnAa=$("btnAa");
 function openPanel(){panel.hidden=false;btnAa.setAttribute("aria-expanded","true");clearTimeout(uiTimer);syncPanel()}
 function closePanel(){panel.hidden=true;btnAa.setAttribute("aria-expanded","false")}
 btnAa.addEventListener("click",()=>{panel.hidden?openPanel():closePanel()});
-const NOTES={sayfa:"Sayfa görünümü PDF'i kâğıt gibi çevirir. Yazı boyutunu değiştirince Yazı görünümüne geçilir.",
-  kaydir:"Kaydır görünümünde sayfalar alt alta dizilir; parmağınla yukarı aşağı kaydırarak okursun.",
+const NOTES={sayfa:"Sayfa görünümü PDF'in kendi harflerini gösterir. Yazı tipi ya da boyutu seçince Yazı görünümüne geçilir.",
+  kaydir:"Kaydır görünümü PDF'in kendi harflerini gösterir. Yazı tipi ya da boyutu seçince Yazı görünümüne geçilir.",
   yazi:"Yazı görünümünde metin seçtiğin boyutta yeniden dizilir; resimler ve sayfa düzeni yer almaz."};
 function syncPanel(){
-  for(const[id,m]of[["modeSayfa","sayfa"],["modeKaydir","kaydir"],["modeYazi","yazi"]])$(id).setAttribute("aria-pressed",String(mode===m));
+  for(const b of document.querySelectorAll("[data-mode]"))b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
+  for(const b of document.querySelectorAll("[data-tone]"))b.setAttribute("aria-pressed",String(b.dataset.tone===tone));
+  for(const b of document.querySelectorAll("[data-font]"))b.setAttribute("aria-pressed",String(b.dataset.font===bookFont));
   $("fontOut").firstChild.nodeValue=String(fontPx);
   $("fontDown").disabled=fontPx<=FONT_MIN;$("fontUp").disabled=fontPx>=FONT_MAX;
   $("cropRow").hidden=mode==="yazi";$("cropSw").checked=!!cropOn;
   $("panelNote").textContent=NOTES[mode];
 }
 async function setMode(m){if(m===mode||!cur)return;if(eng)eng.track&&eng.track();mode=m;LS.set("mod",mode);await startEngine();savePos()}
-$("modeSayfa").addEventListener("click",()=>setMode("sayfa"));
-$("modeKaydir").addEventListener("click",()=>setMode("kaydir"));
-$("modeYazi").addEventListener("click",()=>setMode("yazi"));
+for(const b of document.querySelectorAll("[data-mode]"))b.addEventListener("click",()=>{clearTimeout(uiTimer);setMode(b.dataset.mode)});
+for(const b of document.querySelectorAll("[data-tone]"))b.addEventListener("click",()=>setTone(b.dataset.tone));
+for(const b of document.querySelectorAll("[data-font]"))b.addEventListener("click",()=>setBookFont(b.dataset.font));
+function setBookFont(f){if(!FONTS[f])return;const same=f===bookFont;bookFont=f;LS.set("yazitipi",f);syncPanel();
+  if(mode!=="yazi"){setMode("yazi");return}
+  if(same||!eng||!eng.relayout)return;(async()=>{busy=true;try{if(eng.track)eng.track();await eng.relayout()}finally{busy=false}updateUI()})()}
 let fontTimer=null;
 function setFont(px){px=Math.min(FONT_MAX,Math.max(FONT_MIN,px));if(px===fontPx&&mode==="yazi")return;fontPx=px;LS.set("punto",fontPx);syncPanel();
   if(mode!=="yazi"){setMode("yazi");return}
@@ -1110,9 +1153,11 @@ $("cropSw").addEventListener("change",async e=>{cropOn=e.target.checked;LS.set("
   if(!cur||mode==="yazi")return;if(cropOn&&!cur.crop)await measureCrop();await eng.relayout();updateUI()});
 
 const btnNight=$("btnNight");
-function setNight(on){night=on;reader.classList.toggle("night",on);btnNight.setAttribute("aria-pressed",String(on));LS.set("gece",on);rasters.clear();if(eng&&eng.repaint)eng.repaint()}
-btnNight.addEventListener("click",()=>setNight(!night));
-setNight(!!LS.get("gece",false));
+function setTone(t){if(!["beyaz","kitap","gece"].includes(t))t="kitap";tone=t;night=t==="gece";if(!night)LS.set("gunduz",t);LS.set("ton",t);
+  reader.classList.toggle("night",night);reader.classList.toggle("kitap",t==="kitap");btnNight.setAttribute("aria-pressed",String(night));
+  rasters.clear();syncPanel();if(eng&&eng.repaint)eng.repaint()}
+btnNight.addEventListener("click",()=>setTone(night?LS.get("gunduz","kitap"):"gece"));
+setTone(tone);
 $("btnFull").addEventListener("click",()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}catch{}});
 
 /* keep screen on */

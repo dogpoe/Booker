@@ -1,20 +1,33 @@
 // Booker: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v6";
+const SURUM = "sayfa-sayfa-v7";
 const DOSYALAR = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "lib/pdf.min.js",
   "lib/pdf.worker.min.js",
-  "simge/simge-192.png",
-  "simge/simge-512.png",
-  "simge/simge-maskable-512.png",
-  "simge/simge-1024.png",
-  "simge/favicon-32.png",
-  "simge/apple-touch-icon.png",
-  "simge/apple-touch-icon-167.png",
-  "simge/apple-touch-icon-152.png",
-  "simge/apple-touch-icon-120.png"
+  "simge/b-apple-touch-icon-120.png",
+  "simge/b-apple-touch-icon-152.png",
+  "simge/b-apple-touch-icon-167.png",
+  "simge/b-apple-touch-icon.png",
+  "simge/b-favicon-32.png",
+  "simge/b-simge-1024.png",
+  "simge/b-simge-192.png",
+  "simge/b-simge-512.png",
+  "simge/b-simge-maskable-512.png",
+  "yazi/fonts.css",
+  "yazi/literata-italic-latin-ext.woff2",
+  "yazi/literata-italic-latin.woff2",
+  "yazi/literata-normal-latin-ext.woff2",
+  "yazi/literata-normal-latin.woff2",
+  "yazi/lora-italic-latin-ext.woff2",
+  "yazi/lora-italic-latin.woff2",
+  "yazi/lora-normal-latin-ext.woff2",
+  "yazi/lora-normal-latin.woff2",
+  "yazi/nunito-italic-latin-ext.woff2",
+  "yazi/nunito-italic-latin.woff2",
+  "yazi/nunito-normal-latin-ext.woff2",
+  "yazi/nunito-normal-latin.woff2"
 ];
 
 self.addEventListener("install", e => {
