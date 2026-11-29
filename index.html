@@ -251,7 +251,7 @@ button{font:inherit;color:inherit}
 .tool{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;color:var(--ink)}
 .tool[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .tool .dot{position:absolute;right:6px;bottom:6px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--veil)}
-.swatches{display:flex;flex-direction:column;gap:6px;padding:6px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:2px 0}
+.swatches{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--veil);border:1px solid var(--rule);border-radius:16px;box-shadow:0 10px 26px -12px var(--shadow)}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .sw[aria-pressed="true"]{border-color:var(--ink)}
 
@@ -288,6 +288,9 @@ button{font:inherit;color:inherit}
 .ntools .seg{min-width:170px}
 .nink{display:flex;gap:6px;align-items:center}
 .nink .sw{width:28px;height:28px}
+.nink .esz{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.nink .esz i{display:block;border-radius:50%;background:var(--ink-soft)}
+.nink .esz[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
 .nink .icon-btn{height:36px;min-width:36px;padding:0 8px}
 .nbody{flex:1;min-height:0;overflow:auto;padding:4px 12px calc(20px + var(--sb))}
 .npaper{position:relative;margin:0 auto;background:var(--note-paper);border-radius:6px;box-shadow:0 1px 2px var(--shadow),0 10px 26px -14px var(--shadow);
@@ -315,6 +318,7 @@ button{font:inherit;color:inherit}
 .tcol p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em}
 .tcol p.h + p,.tcol p.ni{text-indent:0}
 .tcol .m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tcol .m-ul,.tcols .m-ul{text-decoration-skip-ink:none}
 .tcol .m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}
 @media (orientation:landscape) and (max-height:560px){
   .panel{width:min(640px,calc(100vw - 20px));grid-template-columns:1fr 1fr;column-gap:18px;row-gap:10px;top:calc(52px + var(--st));max-height:calc(100% - 60px)}
@@ -429,6 +433,12 @@ button{font:inherit;color:inherit}
     </button>
     <button class="tool" id="toolUl" aria-pressed="false" aria-label="Altını çizme kalemi" title="Altını çizme kalemi">
       <svg viewBox="0 0 24 24"><path d="M7 4v6a5 5 0 0 0 10 0V4"/><path d="M4 20h16"/></svg><i class="dot" id="dotUl"></i>
+    </button>
+    <button class="tool" id="toolSt" aria-pressed="false" aria-label="Üstünü çizme kalemi" title="Üstünü çizme kalemi">
+      <svg viewBox="0 0 24 24"><path d="M16.5 6.5C15.6 5 14 4.3 12 4.3c-2.6 0-4.3 1.4-4.3 3.3 0 1.4.9 2.4 2.6 3"/><path d="M4 12h16"/><path d="M15.5 14.5c.6.6.9 1.3.9 2.1 0 2-1.8 3.3-4.4 3.3-2.1 0-3.8-.8-4.6-2.3"/></svg><i class="dot" id="dotSt"></i>
+    </button>
+    <button class="tool" id="toolPen" aria-pressed="false" aria-label="Serbest kalem: sayfaya yaz, çiz" title="Serbest kalem: sayfaya yaz, çiz">
+      <svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg><i class="dot" id="dotPen"></i>
     </button>
     <div class="swatches" id="swatches" hidden></div>
     <button class="tool penonly keep" id="toolUndo" aria-label="Son çizgiyi geri al" title="Son çizgiyi geri al">
@@ -565,14 +575,15 @@ let land=LS.get("yatay",isTablet?"cift":"tek");
 const landOn=()=>landQ.matches&&innerHeight<innerWidth;
 const pdfBook=()=>{try{return!cur||!cur.kind||cur.kind==="pdf"}catch{return true}};   // (cur is declared further down)
 const faceNow=()=>!pdfBook()&&face==="orijinal"?bookFont:face;   // Word, EPUB … have no printed page to show
-const modeFor=()=>{const face=faceNow();if(face!=="orijinal")return reading==="kaydir"?"yazikaydir":"yazi";
+const modeFor=()=>{const face=faceNow();if(face!=="orijinal")return reading==="kaydir"?"yazikaydir":(landOn()&&land==="cift"?"yazispread":"yazi");
   if(reading==="kaydir")return sizeOrig>0?"reflowkaydir":"kaydir";
   if(sizeOrig>0)return"reflow";
   if(landOn())return land==="cift"?"spread":"reflow";   // landscape, printed size: page to full width, or two pages
   return"sayfa"};
 mode=modeFor();
 let tool=null;                            // null | "hl" (fosforlu) | "ul" (altını çiz)
-const colors={hl:LS.get("renk:hl",HL_COLORS[0]),ul:LS.get("renk:ul",UL_COLORS[0])};
+const colors={hl:LS.get("renk:hl",HL_COLORS[0]),ul:LS.get("renk:ul",UL_COLORS[0]),st:LS.get("renk:st",UL_COLORS[0]),pen:LS.get("renk:pen",NOTE_COLORS[1])};
+const TOOL_COLORS={hl:HL_COLORS,ul:UL_COLORS,st:UL_COLORS,pen:NOTE_COLORS};
 
 /* marks and notes of the open book */
 let ek=null;   // {key, marks:[...], notes:[{id,text,strokes}]}
@@ -867,18 +878,18 @@ async function startEngine(){
   mode=modeFor();
   if(eng)eng.destroy();
   base.textContent="";queued=null;hidePop();
-  reader.classList.toggle("text-mode",mode==="yazi"||mode==="yazikaydir");
+  reader.classList.toggle("text-mode",mode==="yazi"||mode==="yazikaydir"||mode==="yazispread");
   reader.classList.toggle("scroll-mode",mode==="kaydir"||mode==="yazikaydir");
   reader.classList.toggle("scroll-mode",mode==="kaydir"||mode==="yazikaydir"||mode==="reflowkaydir");
-  eng=mode==="yazi"?textEngine():mode==="yazikaydir"?textScrollEngine():mode==="kaydir"?scrollEngine():mode==="reflow"?reflowEngine():mode==="spread"?spreadEngine():mode==="reflowkaydir"?reflowScrollEngine():flatEngine();
+  eng=mode==="yazi"?textEngine():mode==="yazispread"?textEngine(true):mode==="yazikaydir"?textScrollEngine():mode==="kaydir"?scrollEngine():mode==="reflow"?reflowEngine():mode==="spread"?spreadEngine():mode==="reflowkaydir"?reflowScrollEngine():flatEngine();
   await eng.init();
   slider.max=eng.total;pageTotal.textContent=eng.total;
-  updateUI();syncPanel();
+  updateUI();syncPanel();syncPenTool();
 }
 
 function savePos(){if(!cur)return;LS.set(posKey(cur.key),{page:cur.pdfPage,para:cur.para,updatedAt:Date.now()});
   // the last page reached: the book moves to "Bitenler" and a rating is offered once
-  const end=eng&&(eng.kind==="text"&&!eng.scroll?eng.page>=eng.total:eng.ids?cur.pdfPage>=cur.pdfTotal&&eng.atEnd():cur.pdfPage>=cur.pdfTotal);
+  const end=eng&&(eng.kind==="text"&&!eng.scroll?(eng.atEnd?eng.atEnd():eng.page>=eng.total):eng.ids?cur.pdfPage>=cur.pdfTotal&&eng.atEnd():cur.pdfPage>=cur.pdfTotal);
   const m=cur.meta;if(end&&m&&!m.finishedAt){m.finishedAt=Date.now();delete m.state;metas.put(m);
     if(m.rating==null)toast("Kitabı bitirdin.",{label:"Puan ver",fn:()=>openNotes("notes",true)})}
   else if(!end&&m&&m.state==="sirada"){delete m.state;metas.put(m)}}
@@ -1050,7 +1061,8 @@ async function decideTurn(vx,cancel){const t=turn;if(!t)return;t.P=constrain(t.P
   const target=(complete===(t.dir>0))?{x:-t.g.W,y:t.C.y}:{x:t.C.x,y:t.C.y};
   const dist=Math.hypot(target.x-P.x,target.y-P.y);
   await animTurn(target,false,Math.max(160,Math.min(420,dist/t.g.W*260)));await endTurn(complete)}
-async function autoTurn(dir){const t=await beginTurn(dir,false);if(!t){busy=false;drain();return}
+async function autoTurn(dir){const t=await beginTurn(dir,false);
+  if(!t){if(eng&&eng.ids){try{const id=await eng.neighbor(eng.page,dir);if(id!=null){eng.page=id;eng.track();savePos();await eng.setBase(id);updateUI()}}catch{}}busy=false;drain();return}
   await animTurn(dir>0?{x:-t.g.W,y:t.C.y}:{x:t.C.x,y:t.C.y},true,700);await endTurn(true)}
 
 /* ============ PDF pages: drawing, night, marks ============ */
@@ -1084,22 +1096,27 @@ function bookPaper(c){const ctx=c.getContext("2d");const im=ctx.getImageData(0,0
 function rrect(ctx,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function paintMarks(ctx,n,cw,ch,cb,dpr,extra){if(!ek)return;const list=ek.marks.filter(m=>m.v==="pdf"&&m.p===n);if(extra&&extra.p===n)list.push(extra);
   const sx=cw/(cb.x1-cb.x0),sy=ch/(cb.y1-cb.y0);
-  for(const m of list)for(const r of m.r){const x0=(r[0]-cb.x0)*sx,x1=(r[2]-cb.x0)*sx,y0=(r[1]-cb.y0)*sy,y1=(r[3]-cb.y0)*sy,lh=y1-y0;
+  for(const m of list)for(const r of m.r||[]){const x0=(r[0]-cb.x0)*sx,x1=(r[2]-cb.x0)*sx,y0=(r[1]-cb.y0)*sy,y1=(r[3]-cb.y0)*sy,lh=y1-y0;
     ctx.save();
     if(m.t==="hl"){ctx.globalCompositeOperation=night?"source-over":"multiply";ctx.fillStyle=hexA(m.c,night?.36:.55);const pad=lh*.1;rrect(ctx,x0-pad,y0,x1-x0+2*pad,lh,lh*.22);ctx.fill()}
-    else{ctx.strokeStyle=night?lighten(m.c):m.c;ctx.lineWidth=Math.max(1.6*dpr,lh*.08);ctx.lineCap="round";const y=y1-lh*.04;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()}
-    ctx.restore()}}
+    else{ctx.strokeStyle=night?lighten(m.c):m.c;ctx.lineWidth=Math.max(1.6*dpr,lh*.08);ctx.lineCap="round";const y=m.t==="st"?y0+lh*.55:y1-lh*.04;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()}
+    ctx.restore()}
+  for(const m of list)if(m.t==="pen"&&m.pts&&m.pts.length){const P=m.pts.map(q=>[(q[0]-cb.x0)*sx,(q[1]-cb.y0)*sy]);
+    ctx.save();ctx.strokeStyle=night?lighten(m.c):m.c;ctx.lineWidth=Math.max(1.4*dpr,m.w*sx);ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);
+    if(P.length<3){for(const q of P)ctx.lineTo(q[0],q[1]);ctx.lineTo(P[0][0]+.1,P[0][1])}else{for(let i=1;i<P.length-1;i++)ctx.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);ctx.lineTo(P[P.length-1][0],P[P.length-1][1])}
+    ctx.stroke();ctx.restore()}}
 function composeInto(target,r,n,cb,dpr,extra){const c=target||document.createElement("canvas");if(c.width!==r.width||c.height!==r.height){c.width=r.width;c.height=r.height}
   const ctx=c.getContext("2d");ctx.drawImage(r,0,0);paintMarks(ctx,n,c.width,c.height,cb,dpr,extra);return c}
 function pdfMarkAt(h){if(!h||!ek)return null;const ms=ek.marks.filter(m=>m.v==="pdf"&&m.p===h.n);
-  for(let i=ms.length-1;i>=0;i--)for(const r of ms[i].r){const lh=r[3]-r[1];if(h.u>=r[0]-.01&&h.u<=r[2]+.01&&h.v>=r[1]-lh*.3&&h.v<=r[3]+lh*.5)return ms[i]}return null}
+  for(let i=ms.length-1;i>=0;i--)if(ms[i].t==="pen"&&ms[i].pts&&ms[i].pts.some(q=>Math.hypot(q[0]-h.u,q[1]-h.v)<.02))return ms[i];
+  for(let i=ms.length-1;i>=0;i--)for(const r of ms[i].r||[]){const lh=r[3]-r[1];if(h.u>=r[0]-.01&&h.u<=r[2]+.01&&h.v>=r[1]-lh*.3&&h.v<=r[3]+lh*.5)return ms[i]}return null}
 
 /* ============ Sayfa view ============ */
 /* two printed pages side by side, like an open book; pages go in pairs 1–2, 3–4 … */
 function spreadEngine(){
   let fit=null;const disp=document.createElement("canvas");
   const odd=n=>Math.max(1,n%2?n:n-1);
-  const E={kind:"flat",ids:true,spread:true,total:cur.pdfTotal,page:odd(cur.pdfPage),
+  const E={kind:"flat",ids:true,spread:true,draws:true,total:cur.pdfTotal,page:odd(cur.pdfPage),
     async init(){if(!cur.crop)await measureCrop();await E.layout();stage.classList.add("spread");await E.setBase(E.page);E.prefetch(E.page)},
     async layout(){const pg=await cur.doc.getPage(1);const vp=pg.getViewport({scale:1});const cb=cropBox(),pw=vp.width*(cb.x1-cb.x0),ph=vp.height*(cb.y1-cb.y0),a=stageArea();
       const sc=Math.max(.1,Math.min(a.w/(2*pw),a.h/ph));fit={w:Math.floor(pw*sc),h:Math.floor(ph*sc),dpr:Math.min(devicePixelRatio||1,2.5),cb};
@@ -1130,7 +1147,7 @@ function spreadEngine(){
 
 function flatEngine(){
   let fit=null,last=null;const disp=document.createElement("canvas");
-  const E={kind:"flat",total:cur.pdfTotal,page:cur.pdfPage,
+  const E={kind:"flat",draws:true,total:cur.pdfTotal,page:cur.pdfPage,
     async init(){if(cropOn&&!cur.crop)await measureCrop();await E.layout();await E.setBase(E.page);E.prefetch(E.page)},
     track(){cur.pdfPage=E.page;cur.para=null},
     async layout(){
@@ -1158,7 +1175,7 @@ function flatEngine(){
 function scrollEngine(){
   const sc=document.createElement("div");sc.className="scroller";wrap.append(sc);
   const GAP=10;let geo=null,els=[];const shown=new Map();
-  const E={kind:"scroll",total:cur.pdfTotal,page:cur.pdfPage,
+  const E={kind:"scroll",draws:true,total:cur.pdfTotal,page:cur.pdfPage,
     async init(){if(cropOn&&!cur.crop)await measureCrop();await E.layout()},
     track(){cur.pdfPage=E.page;cur.para=null},
     async layout(){
@@ -1324,7 +1341,7 @@ function fontCSS(f){if(fontData[f])return fontData[f];
       out+=b.replace(m[0],"url(data:font/woff2;base64,"+btoa(bin)+")")}
     return out})();
   fontData[f]=job;job.catch(()=>{delete fontData[f]});return job}
-function textEngine(){
+function textEngine(spread){
   let paras=null,geo=null,colsA=null,colsB=null,viewA=null,viewB=null,folioA=null,folioB=null,starts=[],tops=[];
   let idx=new Map();
   let imgCache=new Map(),mver=0,pfTimer=null,prevSegs=[];
@@ -1336,10 +1353,10 @@ function textEngine(){
     const t=p.t,cuts=new Set([0,t.length]);for(const x of ms){cuts.add(x.s);cuts.add(x.e)}const pts=[...cuts].sort((a,b)=>a-b);
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(b<=a)continue;const txt=t.slice(a,b);const on=ms.filter(x=>x.s<=a&&x.e>=b);
       if(!on.length){el.append(txt);continue}
-      const sp=document.createElement("span");sp.textContent=txt;let hl=null,ul=null;for(const x of on){if(x.m.t==="hl")hl=x.m;else ul=x.m}
+      const sp=document.createElement("span");sp.textContent=txt;let hl=null,ul=null,st=null;for(const x of on){if(x.m.t==="hl")hl=x.m;else if(x.m.t==="st")st=x.m;else ul=x.m}
       if(hl){sp.className="m-hl";sp.style.backgroundColor=hexA(hl.c,night?.38:.55)}
-      if(ul){sp.classList.add("m-ul");sp.style.textDecorationColor=night?lighten(ul.c):ul.c}
-      sp.dataset.m=(ul||hl).id;el.append(sp)}
+      if(ul||st){sp.classList.add("m-ul");sp.style.textDecorationLine=[ul?"underline":"",st?"line-through":""].join(" ").trim();sp.style.textDecorationColor=night?lighten((ul||st).c):(ul||st).c}
+      sp.dataset.m=(st||ul||hl).id;el.append(sp)}
     return el}
   const E={kind:"text",total:1,page:1,
     async init(){
@@ -1358,10 +1375,10 @@ function textEngine(){
     track(){const pi=paraAt(E.page);cur.para=pi;cur.pdfPage=paras[pi]?paras[pi].p:cur.pdfPage},
     async layout(){
       const a=stageArea();
-      const w=Math.floor(Math.min(a.w,coarse||innerWidth<700?a.w:Math.min(a.w,a.h*.72,720))),h=Math.floor(a.h);
-      stage.style.width=w+"px";stage.style.height=h+"px";
-      const padX=Math.max(18,Math.round(w*.07)),padT=Math.max(22,Math.round(h*.045)),padB=padT+16;
-      const cw=w-2*padX,ch=h-padT-padB,gap=2*padX;
+      const w=Math.floor(spread?a.w:Math.min(a.w,coarse||innerWidth<700?a.w:Math.min(a.w,a.h*.72,720))),h=Math.floor(a.h);
+      stage.style.width=w+"px";stage.style.height=h+"px";stage.classList.toggle("spread",!!spread);
+      const padX=Math.max(18,Math.round((spread?w/2:w)*.07)),padT=Math.max(22,Math.round(h*.045)),padB=padT+16;
+      const gap=2*padX,cw=spread?Math.floor((w-2*padX-gap)/2):w-2*padX,ch=h-padT-padB;
       geo={w,h,padX,padT,cw,ch,gap,step:cw+gap};
       const align=cw/fontPx<21?"left":"justify";
       const colStyle={left:padX+"px",top:padT+"px",width:cw+"px",height:ch+"px",columnWidth:cw+"px",columnGap:gap+"px",fontSize:fontPx+"px",textAlign:align,fontFamily:FONTS[bookFont]};
@@ -1388,7 +1405,7 @@ function textEngine(){
         keep[vkey]={s:starts,t:tops,T:E.total};LS.set(gkey,keep)}
       let pi=cur.para;
       if(pi==null||pi>=paras.length){pi=paras.findIndex(p=>p.p>=cur.pdfPage);if(pi<0)pi=paras.length-1}
-      E.page=Math.min(starts[pi]||1,E.total);
+      E.page=Math.min(starts[pi]||1,E.total);if(spread)E.page=odd(E.page);
       E.setBase(E.page);
       updateUI();
     },
@@ -1396,12 +1413,21 @@ function textEngine(){
     // paragraph's offset in its column keeps line and column breaks identical to the full layout.
     render(cols,folio,n){const N=starts.length;
       let lo=0,hi=N;while(lo<hi){const m=(lo+hi)>>1;if(starts[m]<n)lo=m+1;else hi=m}
-      const i0=Math.max(0,lo-1);let i1=lo;while(i1<N&&starts[i1]<=n)i1++;i1=Math.min(N,i1+4);
+      const i0=Math.max(0,lo-1);let i1=lo;while(i1<N&&starts[i1]<=n+(spread?1:0))i1++;i1=Math.min(N,i1+4);
       const k=starts[i0]||1;const sp=document.createElement("div");sp.style.height=(tops[i0]||0)+"px";
       const nodes=[sp];for(let i=i0;i<i1;i++){const c=paraEl(i);if(i===i0)c.style.marginTop="0";nodes.push(c)}
       cols.replaceChildren(...nodes);
-      cols.style.transform=n>k?"translateX("+(-(n-k)*geo.step)+"px)":"";folio.textContent=n+" / "+E.total},
+      cols.style.transform=n>k?"translateX("+(-(n-k)*geo.step)+"px)":"";folio.textContent=(spread&&n+1<=E.total?n+"–"+(n+1):n)+" / "+E.total},
     face(n){E.render(colsB,folioB,n);return Promise.resolve(viewB.view)},
+    ...(spread?{ids:true,spread:true,
+      async neighbor(id,dir){const t=id+2*dir;return t>=1&&t<=E.total?t:null},
+      canStep(dir){return dir>0?E.page+2<=E.total:E.page>1},atEnd(){return E.page+1>=E.total},uiPage(){return E.page},
+      async jump(n){E.page=odd(Math.min(E.total,Math.max(1,n)));E.render(colsA,folioA,E.page)},
+      // one page (column) as a picture, cut from the picture of its two-page spread
+      async pageImg(c){if(c<1||c>E.total){const x=document.createElement("canvas");x.width=x.height=2;const g=x.getContext("2d");g.fillStyle=THEMES[tone].pg;g.fillRect(0,0,2,2);return x}
+        const first=odd(c),im=await E.image(first);if(!im)throw new Error("no picture");const half=document.createElement("canvas");half.width=Math.round(im.width/2);half.height=im.height;
+        half.getContext("2d").drawImage(im,c===first?0:im.width-half.width,0,half.width,im.height,0,0,half.width,im.height);return half},
+      setPair(l){E.render(colsA,folioA,l);return Promise.resolve()}}:{}),
     setBase(n){E.render(colsA,folioA,n);E.prefetch(n);return Promise.resolve()},
     // the page drawn as a picture (an SVG of the same text, fonts embedded), so turning it costs no text layout
     image(n){const g=geo;const key=[n,bookFont,fontPx,tone,g.w,g.h,mver].join("|");if(imgCache.has(key))return imgCache.get(key);
@@ -1442,10 +1468,11 @@ function textEngine(){
       return{segs,s:parts.join(" "),p:segs.length?paras[segs[0][0]].p:cur.pdfPage}},
     markAt(x,y){const el=document.elementFromPoint(x,y);const s=el&&el.closest&&el.closest("[data-m]");if(!s||!ek)return null;return ek.marks.find(m=>m.id===s.dataset.m)||null},
     // pictures of the neighbouring pages are made when the reader is idle, one at a time
-    prefetch(n){clearTimeout(pfTimer);pfTimer=setTimeout(async()=>{for(const d of[1,-1]){const p=n+d;if(p<1||p>E.total||E.page!==n||ptr||busy||tool)continue;
+    prefetch(n){clearTimeout(pfTimer);pfTimer=setTimeout(async()=>{for(const d of spread?[2,-2]:[1,-1]){const p=n+d;if(p<1||p>E.total||E.page!==n||ptr||busy||tool)continue;
         await new Promise(r=>(window.requestIdleCallback?requestIdleCallback(r,{timeout:1500}):setTimeout(r,50)));if(E.page!==n||ptr)return;try{await E.image(p)}catch{}}},700)},
     async relayout(){const keep=cur.para;imgCache.clear();await E.layout();cur.para=keep},
-    destroy(){}};
+    destroy(){stage.classList.remove("spread")}};
+  function odd(n){return Math.max(1,n%2?n:n-1)}
   function mkView(){const view=document.createElement("div");view.className="tview";const cols=document.createElement("div");cols.className="tcols";const folio=document.createElement("div");folio.className="tfolio";view.append(cols,folio);return{view,cols,folio}}
   function paraAt(n){let lo=0,hi=starts.length-1,ans=0;while(lo<=hi){const m=(lo+hi)>>1;if(starts[m]<=n){ans=m;lo=m+1}else hi=m-1}
     let i=ans;while(i>0&&starts[i-1]===n)i--;return starts[i]===n?i:ans}
@@ -1532,11 +1559,11 @@ async function reflowPage(n,W,zoom){const key=[n,Math.round(W),zoom,tone].join("
 function drawReflow(ctx,lay,n,top,h,ox,oy,dpr,extra){
   for(const r of lay.rows){if(r.y+r.h<top||r.y>top+h)continue;for(const it of r.items)ctx.drawImage(lay.src,it.sx,it.sy,it.sw,it.sh,(ox+it.dx)*dpr,(oy+it.dy-top)*dpr,it.dw*dpr,it.dh*dpr)}
   const ms=ek?ek.marks.filter(m=>m.v==="pdf"&&m.p===n):[];if(extra&&extra.p===n)ms.push(extra);if(!ms.length)return;
-  for(const m of ms)for(const rc of m.r)for(const r of lay.rows){if(r.y+r.h<top||r.y>top+h)continue;
+  for(const m of ms)for(const rc of m.r||[])for(const r of lay.rows){if(r.y+r.h<top||r.y>top+h)continue;
     for(const it of r.items){if(it.img||it.top>=rc[3]||it.bot<=rc[1]||it.wx1<=rc[0]||it.wx0>=rc[2])continue;
       const a=Math.max(rc[0],it.wx0),b=Math.min(rc[2],it.wx1),k=it.dw/(it.wx1-it.wx0||1);const x0=(ox+it.dx+(a-it.wx0)*k)*dpr,x1=(ox+it.dx+(b-it.wx0)*k)*dpr,y0=(oy+it.dy-top)*dpr,y1=y0+it.dh*dpr;
       ctx.save();if(m.t==="hl"){ctx.globalCompositeOperation=night?"source-over":"multiply";ctx.fillStyle=hexA(m.c,night?.36:.55);ctx.fillRect(x0-2*dpr,y0,x1-x0+4*dpr,y1-y0)}
-      else{ctx.strokeStyle=night?lighten(m.c):m.c;ctx.lineWidth=Math.max(1.6*dpr,(y1-y0)*.08);ctx.beginPath();ctx.moveTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke()}ctx.restore()}}}
+      else{const yy=m.t==="st"?y0+(y1-y0)*.55:y1;ctx.strokeStyle=night?lighten(m.c):m.c;ctx.lineWidth=Math.max(1.6*dpr,(y1-y0)*.08);ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x1,yy);ctx.stroke()}ctx.restore()}}}
 // a screen point on a reflowed page back to the printed page (for pens and taps)
 function layPoint(lay,cx,cy){let best=null,bd=Infinity;for(const r of lay.rows)for(const it of r.items){if(it.img)continue;
     const dx=cx<it.dx?it.dx-cx:cx>it.dx+it.dw?cx-it.dx-it.dw:0,dy=cy<r.y?r.y-cy:cy>r.y+r.h?cy-r.y-r.h:0,d=dy*4+dx;if(d<bd){bd=d;best=it}}
@@ -1632,10 +1659,10 @@ function textScrollEngine(){
     const t=p.t,cuts=new Set([0,t.length]);for(const x of ms){cuts.add(x.s);cuts.add(x.e)}const pts=[...cuts].sort((a,b)=>a-b);
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(b<=a)continue;const txt=t.slice(a,b);const on=ms.filter(x=>x.s<=a&&x.e>=b);
       if(!on.length){el.append(txt);continue}
-      const sp=document.createElement("span");sp.textContent=txt;let hl=null,ul=null;for(const x of on){if(x.m.t==="hl")hl=x.m;else ul=x.m}
+      const sp=document.createElement("span");sp.textContent=txt;let hl=null,ul=null,st=null;for(const x of on){if(x.m.t==="hl")hl=x.m;else if(x.m.t==="st")st=x.m;else ul=x.m}
       if(hl){sp.className="m-hl";sp.style.backgroundColor=hexA(hl.c,night?.38:.55)}
-      if(ul){sp.classList.add("m-ul");sp.style.textDecorationColor=night?lighten(ul.c):ul.c}
-      sp.dataset.m=(ul||hl).id;el.append(sp)}
+      if(ul||st){sp.classList.add("m-ul");sp.style.textDecorationLine=[ul?"underline":"",st?"line-through":""].join(" ").trim();sp.style.textDecorationColor=night?lighten((ul||st).c):(ul||st).c}
+      sp.dataset.m=(st||ul||hl).id;el.append(sp)}
     return el}
   const range=(a,b)=>{const out=[];for(let i=a;i<b;i++)out.push(paraEl(i));return out};
   const E={kind:"text",scroll:true,total:cur.pdfTotal,page:cur.pdfPage,
@@ -1688,14 +1715,19 @@ function textScrollEngine(){
 /* ============ pens ============ */
 const tools=$("tools"),swatches=$("swatches");
 function setTool(t,silent){tool=(t&&tool!==t)?t:null;app.classList.toggle("pen",!!tool);
-  $("toolHl").setAttribute("aria-pressed",String(tool==="hl"));$("toolUl").setAttribute("aria-pressed",String(tool==="ul"));
+  for(const[id,k]of[["toolHl","hl"],["toolUl","ul"],["toolSt","st"],["toolPen","pen"]])$(id).setAttribute("aria-pressed",String(tool===k));
   renderSwatches();hidePop();
   if(tool&&eng&&eng.kind!=="text")pageLines(eng.page).catch(()=>{})}
-function renderSwatches(){$("dotHl").style.background=colors.hl;$("dotUl").style.background=colors.ul;swatches.textContent="";swatches.hidden=!tool;if(!tool)return;
-  for(const c of tool==="hl"?HL_COLORS:UL_COLORS){const b=document.createElement("button");b.className="sw";b.style.background=c;b.setAttribute("aria-label","Renk");b.setAttribute("aria-pressed",String(colors[tool]===c));
+function renderSwatches(){$("dotHl").style.background=colors.hl;$("dotUl").style.background=colors.ul;$("dotSt").style.background=colors.st;$("dotPen").style.background=colors.pen;
+  swatches.textContent="";swatches.hidden=!tool;if(!tool)return;
+  for(const c of TOOL_COLORS[tool]){const b=document.createElement("button");b.className="sw";b.style.background=c;b.setAttribute("aria-label","Renk");b.setAttribute("aria-pressed",String(colors[tool]===c));
     b.addEventListener("click",()=>{colors[tool]=c;LS.set("renk:"+tool,c);renderSwatches()});swatches.append(b)}}
 $("toolHl").addEventListener("click",()=>setTool("hl"));
 $("toolUl").addEventListener("click",()=>setTool("ul"));
+$("toolSt").addEventListener("click",()=>setTool("st"));
+$("toolPen").addEventListener("click",()=>setTool("pen"));
+// free drawing belongs to the printed page, so it is offered only while the page itself is shown
+function syncPenTool(){const ok=!!(eng&&eng.draws);$("toolPen").hidden=!ok;if(!ok&&tool==="pen")setTool(null,true)}
 $("toolNotes").addEventListener("click",()=>openNotes("notes"));
 renderSwatches();
 
@@ -1703,6 +1735,8 @@ function penMove(p,e){
   if(eng.kind==="text"){const c=eng.caret(e.clientX,e.clientY);if(c){if(!p.A)p.A=c;p.B=c}
     if(p.A&&p.B){const s=eng.sel(p.A,p.B);p.mark=s.segs.length?{v:"yazi",t:tool,c:colors[tool],segs:s.segs,s:s.s,p:s.p}:null;eng.preview(0,p.mark)}return}
   if(!p.s)return;const q=p.s.map(e.clientX,e.clientY);p.q=q;
+  if(p.free){const l=p.pts[p.pts.length-1],sm=[l[0]+(q.u-l[0])*.5,l[1]+(q.v-l[1])*.5];if(Math.hypot(sm[0]-l[0],sm[1]-l[1])>.0018)p.pts.push(sm);
+    p.mark=p.pts.length>1?{v:"pdf",t:"pen",c:colors.pen,p:p.s.n,w:.0035,pts:p.pts.slice(),s:""}:null;eng.preview(p.s.n,p.mark);return}
   if(p.lines===undefined)return;   // text of the page still loading
   if(p.lines.length){if(!p.A)p.A=locate(p.lines,p.s.u,p.s.v)||locate(p.lines,q.u,q.v);const B=locate(p.lines,q.u,q.v);if(B)p.B=B;}
   let m=null;
@@ -1724,7 +1758,7 @@ function removeMarks(list,msg){if(!list.length){toast("Silinecek çizgi yok.");r
   toast(msg,{label:"Geri getir",fn:()=>{ek.marks=before;saveEk();refreshMarks()}})}
 function marksOnScreen(){if(!eng||!ek)return[];
   if(eng.kind==="text"){const ids=eng.visibleMarkIds();return ek.marks.filter(m=>ids.has(m.id))}
-  return ek.marks.filter(m=>m.v==="pdf"&&m.p===eng.page)}
+  const pg=eng.uiPage?eng.uiPage():eng.page,pages=eng.spread?[pg,pg+1]:[pg];return ek.marks.filter(m=>m.v==="pdf"&&pages.includes(m.p))}
 $("toolUndo").addEventListener("click",()=>{if(!ek||!ek.marks.length){toast("Geri alınacak çizgi yok.");return}
   const last=ek.marks.reduce((a,b)=>(b.at||0)>(a.at||0)?b:a);removeMarks([last],"Son çizgi geri alındı.")});
 $("toolClear").addEventListener("click",()=>{const l=marksOnScreen();removeMarks(l,l.length===1?"Bu sayfadaki çizgi silindi.":"Bu sayfadaki "+l.length+" çizgi silindi.")});
@@ -1758,6 +1792,7 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav")||!e.isPrimar
   ptr={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),lx:e.clientX,lt:Date.now(),vx:0,mode:null,hadPop};
   if(tool&&eng&&!busy){
     if(eng.kind==="text"){ptr.pen={A:eng.caret(e.clientX,e.clientY),B:null}}
+    else if(tool==="pen"){const s=eng.hit(e.clientX,e.clientY);ptr.pen={s,free:true,pts:s?[[s.u,s.v]]:[]}}
     else{const s=eng.hit(e.clientX,e.clientY);const pen={s};ptr.pen=pen;if(s)pageLines(s.n).then(L=>{pen.lines=L},()=>{pen.lines=[]})}}
 });
 wrap.addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id||ptr.closePanel)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;
@@ -1824,8 +1859,8 @@ function renderMarkList(){const box=$("nMarks");box.textContent="";const list=ek
   box.append(head);
   for(const m of list){const r=document.createElement("div");r.className="mrow";
     r.innerHTML='<i class="qc"></i><div style="min-width:0"><div class="qt"></div><div class="qp"></div></div><button class="icon-btn add"></button><button class="icon-btn del" aria-label="Çizgiyi sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
-    r.querySelector(".qc").style.background=m.c;r.querySelector(".qt").textContent=m.s?"“"+m.s+"”":"Metinsiz işaret";
-    r.querySelector(".qp").textContent="Sayfa "+m.p+" · "+(m.t==="hl"?"Fosforlu":"Altı çizili");
+    r.querySelector(".qc").style.background=m.c;r.querySelector(".qt").textContent=m.s?"“"+m.s+"”":m.t==="pen"?"Sayfaya kalemle çizim":"Metinsiz işaret";
+    r.querySelector(".qp").textContent="Sayfa "+m.p+" · "+({hl:"Fosforlu",st:"Üstü çizili",pen:"Kalemle çizim"}[m.t]||"Altı çizili");
     const add=r.querySelector(".add");add.setAttribute("aria-pressed",String(!!m.inNote));add.setAttribute("aria-label",m.inNote?"Notlarda":"Açık not sayfasına ekle");add.title=add.getAttribute("aria-label");
     add.innerHTML=m.inNote?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
     add.addEventListener("click",e=>{e.stopPropagation();if(!m.inNote){addMarksToNotes([m]);toast("Notlara eklendi (not sayfası "+(noteIdx+1)+").");renderMarkList()}});
@@ -1847,11 +1882,16 @@ function setNoteMode(draw){noteDraw=draw;$("nWrite").setAttribute("aria-pressed"
   nPaper.classList.toggle("draw",draw);nPaper.classList.toggle("write",!draw);nInk.hidden=!draw;if(draw){nText.blur();renderInk()}}
 $("nWrite").addEventListener("click",()=>{setNoteMode(false);nText.focus()});
 $("nDraw").addEventListener("click",()=>setNoteMode(true));
+const ERASER_PX=[10,22,42];let eraserSize=LS.get("silgiboy",1);
 function renderInk(){nInk.textContent="";
   for(const c of NOTE_COLORS){const b=document.createElement("button");b.className="sw";b.style.background=c;b.setAttribute("aria-label","Kalem rengi");b.setAttribute("aria-pressed",String(!eraser&&penColor===c));
     b.addEventListener("click",()=>{penColor=c;eraser=false;LS.set("notrenk",c);renderInk()});nInk.append(b)}
   const er=document.createElement("button");er.className="icon-btn";er.setAttribute("aria-pressed",String(eraser));er.setAttribute("aria-label","Silgi");er.title="Silgi";
   er.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 20h12M5 15l8-8 5 5-6 6H8z"/></svg>';er.addEventListener("click",()=>{eraser=!eraser;renderInk()});nInk.append(er);
+  // eraser sizes: only while the eraser is in hand
+  if(eraser)ERASER_PX.forEach((px,i)=>{const b=document.createElement("button");b.className="esz";b.setAttribute("aria-label",["Küçük","Orta","Büyük"][i]+" silgi");
+    b.setAttribute("aria-pressed",String(eraserSize===i));const dot=document.createElement("i");dot.style.width=dot.style.height=(6+i*6)+"px";b.append(dot);
+    b.addEventListener("click",()=>{eraserSize=i;LS.set("silgiboy",i);renderInk()});nInk.append(b)});
   const un=document.createElement("button");un.className="icon-btn";un.setAttribute("aria-label","Geri al");un.title="Geri al";
   un.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';un.addEventListener("click",()=>{const n=curNote();if(n.strokes.pop()){saveEk();drawNote()}});nInk.append(un)}
 function sizePaper(force){const w=Math.floor(Math.min(760,nBody.clientWidth-24));if(!force&&w===paperW)return;
@@ -1861,27 +1901,28 @@ function strokePath(ctx,p,W){ctx.beginPath();ctx.moveTo(p[0][0]*W,p[0][1]*W);
   if(p.length<3){for(const q of p)ctx.lineTo(q[0]*W,q[1]*W);if(p.length===1)ctx.lineTo(p[0][0]*W+.01,p[0][1]*W)}
   else{for(let i=1;i<p.length-1;i++){ctx.quadraticCurveTo(p[i][0]*W,p[i][1]*W,(p[i][0]+p[i+1][0])/2*W,(p[i][1]+p[i+1][1])/2*W)}const l=p[p.length-1];ctx.lineTo(l[0]*W,l[1]*W)}
   ctx.stroke()}
-function paintStroke(ctx,s,W){ctx.strokeStyle=s.c;ctx.lineWidth=s.w*W;ctx.lineCap="round";ctx.lineJoin="round";strokePath(ctx,s.p,W)}
+function paintStroke(ctx,s,W){ctx.save();if(s.erase){ctx.globalCompositeOperation="destination-out";ctx.strokeStyle="#000"}else ctx.strokeStyle=s.c;
+  ctx.lineWidth=s.w*W;ctx.lineCap="round";ctx.lineJoin="round";strokePath(ctx,s.p,W);ctx.restore()}
 function drawNote(live){if(!ek||notesEl.hidden)return;const dpr=nCanvas.width/(paperW||1);
   if(!live){committed=committed||document.createElement("canvas");committed.width=nCanvas.width;committed.height=nCanvas.height;
     const c=committed.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,paperW,paperH);for(const s of curNote().strokes)paintStroke(c,s,paperW)}
   const ctx=nCanvas.getContext("2d");ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,nCanvas.width,nCanvas.height);if(committed)ctx.drawImage(committed,0,0);
-  if(live){ctx.setTransform(dpr,0,0,dpr,0,0);paintStroke(ctx,live,paperW)}}
+  if(live){ctx.setTransform(dpr,0,0,dpr,0,0);paintStroke(ctx,live,paperW);
+    if(live.erase){const l=live.p[live.p.length-1];ctx.beginPath();ctx.arc(l[0]*paperW,l[1]*paperW,live.w*paperW/2,0,Math.PI*2);ctx.lineWidth=1.2;ctx.strokeStyle="rgba(60,70,75,.7)";ctx.stroke()}}}
 let ns=null;
 const npt=e=>{const r=nCanvas.getBoundingClientRect();return[(e.clientX-r.left)/paperW,(e.clientY-r.top)/paperW]};
-function eraseAt(q){const n=curNote(),rr=14/paperW;const before=n.strokes.length;
-  n.strokes=n.strokes.filter(s=>!s.p.some(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<rr+s.w/2));if(n.strokes.length!==before){saveEk();drawNote()}}
 nCanvas.addEventListener("pointerdown",e=>{if(!noteDraw)return;e.preventDefault();try{nCanvas.setPointerCapture(e.pointerId)}catch{}
-  const q=npt(e);if(eraser){ns={erase:true,id:e.pointerId};eraseAt(q);return}
-  ns={id:e.pointerId,s:{c:penColor,w:.0062,p:[q]},sm:q};drawNote(ns.s)});
+  const q=npt(e);
+  ns=eraser?{id:e.pointerId,s:{erase:true,w:ERASER_PX[eraserSize]/paperW,p:[q]},sm:q}:{id:e.pointerId,s:{c:penColor,w:.0062,p:[q]},sm:q};drawNote(ns.s)});
 nCanvas.addEventListener("pointermove",e=>{if(!ns||e.pointerId!==ns.id)return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-  for(const ev of evs.length?evs:[e]){const q=npt(ev);if(ns.erase){eraseAt(q);continue}
-    // smooth the finger's wobble so lines come out clean
-    const sm=[ns.sm[0]+(q[0]-ns.sm[0])*.45,ns.sm[1]+(q[1]-ns.sm[1])*.45];const l=ns.s.p[ns.s.p.length-1];
+  for(const ev of evs.length?evs:[e]){const q=npt(ev);
+    // smooth the finger's wobble so lines come out clean (the eraser follows the finger as it is)
+    const k=ns.s.erase?1:.45,sm=[ns.sm[0]+(q[0]-ns.sm[0])*k,ns.sm[1]+(q[1]-ns.sm[1])*k];const l=ns.s.p[ns.s.p.length-1];
     if(Math.hypot(sm[0]-l[0],sm[1]-l[1])>.0025){ns.s.p.push(sm)}ns.sm=sm}
-  if(!ns.erase)drawNote(ns.s)});
-function endStroke(e){if(!ns||e.pointerId!==ns.id)return;if(!ns.erase){const q=npt(e),l=ns.s.p[ns.s.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>.002)ns.s.p.push(q);curNote().strokes.push(ns.s);saveEk()}ns=null;drawNote()}
+  drawNote(ns.s)});
+function endStroke(e){if(!ns||e.pointerId!==ns.id)return;const q=npt(e),l=ns.s.p[ns.s.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>.002)ns.s.p.push(q);
+  const n=curNote();if(!ns.s.erase||n.strokes.some(x=>!x.erase))n.strokes.push(ns.s);saveEk();ns=null;drawNote()}
 nCanvas.addEventListener("pointerup",endStroke);nCanvas.addEventListener("pointercancel",endStroke);
 
 // a mark copied to a note page becomes a quote card that leads back to the page
@@ -1919,7 +1960,7 @@ function syncPanel(){
   for(const b of document.querySelectorAll("[data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===tone));
   $("sizeRow").hidden=false;
   for(const b of document.querySelectorAll("[data-land]"))b.setAttribute("aria-pressed",String(b.dataset.land===land));
-  $("landRow").hidden=!(landOn()&&reading==="kitap"&&face==="orijinal"&&sizeOrig===0);
+  $("landRow").hidden=!(landOn()&&reading==="kitap"&&(faceNow()!=="orijinal"||sizeOrig===0));
 }
 async function setMode(m){if(m===mode||!cur){mode=m;return}if(eng)eng.track&&eng.track();mode=m;LS.set("mod",mode);await startEngine();savePos()}
 // any change in the Aa menu: switch view if needed, otherwise re-set the text
