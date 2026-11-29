@@ -1,4 +1,4 @@
-# Sayfa Sayfa
+# Booker
 
 PDF kitapları telefonda ve bilgisayarda sayfa çevirerek okumak için küçük bir web uygulaması. Kitaplar yalnız okuyanın cihazında saklanır; bu depoda kitap yok.
 
