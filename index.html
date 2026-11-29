@@ -93,31 +93,42 @@ button{font:inherit;color:inherit}
 .install{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:12px;border:1px solid var(--rule)}
 .install p{margin:0;flex:1 1 220px;min-width:0}
 .shelf-h{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;font-weight:600}
-/* wooden bookcase: a plank under every row, dark back panel, books standing on the planks */
-.case{--row:178px;--plank:16px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;column-gap:2px;
-  padding:0 12px;min-height:calc(var(--row)*2 + 26px);border:12px solid #6E4424;border-bottom-width:14px;border-radius:4px;
-  background:
-   repeating-linear-gradient(to bottom,transparent 0 calc(var(--row) - var(--plank) - 26px),rgba(0,0,0,.28) calc(var(--row) - var(--plank)),
-     #A06A3A calc(var(--row) - var(--plank)),#B57B45 calc(var(--row) - var(--plank) + 3px),#8A5A2F calc(var(--row) - 6px),#5A3618 calc(var(--row) - 6px) var(--row)),
-   linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 12%,rgba(0,0,0,0) 88%,rgba(0,0,0,.35)),
-   linear-gradient(#3F2A1B,#2B1C12);
-  box-shadow:inset 0 6px 14px rgba(0,0,0,.45),0 14px 30px -14px rgba(0,0,0,.5)}
-.vol{height:var(--row);display:flex;align-items:flex-end;padding:0 0 var(--plank);border:0;background:none;cursor:pointer;position:relative;
-  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.vol:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-/* a closed book standing upright: only its spine shows, title running bottom to top */
-.spine{position:relative;width:var(--w);height:var(--h);border-radius:3px 3px 2px 2px;overflow:hidden;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(255,255,255,.16) 28%,rgba(255,255,255,.04) 55%,rgba(0,0,0,.34)),var(--c);
-  box-shadow:3px 0 5px -1px rgba(0,0,0,.5),-1px 0 0 rgba(0,0,0,.25);transition:transform .15s ease}
-.vol:active .spine{transform:translateY(-8px)}
-.spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,rgba(120,90,30,.9),rgba(240,210,140,.95) 35%,rgba(150,110,40,.9));opacity:.85}
-.spine::before{top:9px}.spine::after{bottom:9px}
-.st{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--fg);font:600 12px/1.15 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(var(--h) - 30px);letter-spacing:.02em;padding:0 2px}
-.rib{position:absolute;left:calc(50% - 4px);bottom:calc(var(--plank) + var(--h) - 4px);width:8px;height:18px;background:#E5283E;z-index:-1;
-  clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);transform:rotate(180deg)}
+.shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.shelf-head .shelf-h{margin:0}
+.seg.mini{grid-template-columns:1fr 1fr;width:150px}
+.seg.mini button{padding:6px 8px;font-size:13px}
+/* line shelves: books stand on a thin rule; reading progress sits quietly under each book */
+.case{--row:206px;--line:170px;display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:4px;padding:0 2px;min-height:calc(var(--row)*2);position:relative;
+  background:repeating-linear-gradient(to bottom,transparent 0 var(--line),var(--rule) var(--line),var(--rule) calc(var(--line) + 2px),transparent calc(var(--line) + 2px) var(--row))}
+.vol{height:var(--row);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border:0;background:none;cursor:pointer;padding:0;position:relative;
+  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.vol .slot{height:var(--line);display:flex;align-items:flex-end}
+.vol:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.spine{position:relative;width:var(--w);height:var(--h);border-radius:4px 4px 2px 2px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(255,255,255,.10) 30%,rgba(255,255,255,0) 60%,rgba(0,0,0,.12)),var(--c);
+  box-shadow:0 1px 2px rgba(0,0,0,.18);transition:transform .15s ease}
+.spine::before,.spine::after{content:"";position:absolute;left:5px;right:5px;height:1px;background:var(--fg);opacity:.35}
+.spine::before{top:10px}.spine::after{bottom:10px}
+.vol:active .spine{transform:translateY(-4px)}
+.st{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--fg);font-family:var(--f-display);font-weight:600;line-height:1.12;text-align:center;
+  word-break:break-word;overflow:hidden;letter-spacing:.01em}
+.pct{height:calc(var(--row) - var(--line) - 2px);display:flex;align-items:center;font-size:11px;color:var(--ink-soft);opacity:.75;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.rib{position:absolute;left:calc(50% - 3px);top:calc(var(--line) - var(--h) - 12px);width:6px;height:16px;background:var(--accent);border-radius:1px;opacity:.9}
+.vol.moving{opacity:.25}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-90%) rotate(-4deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
 .ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--desk-2);font-size:14px}
 .ask span{flex:1 1 180px}
-.empty-note{position:absolute;left:0;right:0;top:calc(var(--row) - var(--plank) - 60px);text-align:center;color:#D9C7AE;font-size:14px;pointer-events:none}
+.empty{color:var(--ink-soft);padding:16px;border:1px solid var(--rule);border-radius:12px}
+.empty-note{position:absolute;left:0;right:0;top:calc(var(--line) - 70px);text-align:center;color:var(--ink-soft);font-size:14px;pointer-events:none}
+/* list view */
+.blist{display:flex;flex-direction:column}
+.brow{display:grid;grid-template-columns:10px 1fr auto;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--rule);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.brow .chip{width:10px;height:42px;border-radius:3px}
+.brow .nm{font-family:var(--f-display);font-size:17px;line-height:1.25;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .mt{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;margin-top:2px}
+.brow .pbar{height:3px;border-radius:2px;background:var(--rule);margin-top:8px;overflow:hidden}
+.brow .pbar i{display:block;height:100%;background:var(--accent);opacity:.8}
+.brow .icon-btn{color:var(--ink-soft)}
 .tips{font-size:13px;color:var(--ink-soft);display:grid;gap:5px}
 .tips b{color:var(--ink);font-weight:600}
 
@@ -293,7 +304,13 @@ button{font:inherit;color:inherit}
         <input type="file" id="file" accept="application/pdf,.pdf" hidden>
       </div>
       <section>
-        <h2 class="shelf-h">Raftakiler</h2>
+        <div class="shelf-head">
+          <h2 class="shelf-h">Raftakiler</h2>
+          <div class="seg mini" role="group" aria-label="Kitaplık görünümü">
+            <button data-lib="raf">Raf</button>
+            <button data-lib="liste">Liste</button>
+          </div>
+        </div>
         <div class="ask" id="ask" hidden></div>
         <div class="case" id="shelf"></div>
       </section>
@@ -365,6 +382,8 @@ const pdfjs=window.pdfjsLib;
 if(pdfjs){pdfjs.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";
   try{pdfjs.GlobalWorkerOptions.workerPort=new Worker("lib/pdf.worker.min.js")}catch{}}
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// closing a book stops page drawing that is still under way; that is expected, not an error
+addEventListener("unhandledrejection",e=>{const r=e.reason;if(r&&/RenderingCancelled|Worker was destroyed|Transport destroyed/.test((r.name||"")+" "+(r.message||"")))e.preventDefault()});
 const coarse=matchMedia("(pointer:coarse)").matches;
 const app=$("app");
 const TEXT_VERSION=2;
@@ -419,8 +438,9 @@ function saveEk(){clearTimeout(ekTimer);ekTimer=setTimeout(flushEk,250)}
 function flushEk(){clearTimeout(ekTimer);ekTimer=null;if(ek)ekler.put(ek)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&ekTimer)flushEk()});
 
-/* library: a wooden bookcase; each book stands on a plank showing its first page as the cover */
+/* library: books stand closed on line shelves (spines out) or show as a list with progress */
 const shelf=$("shelf"),ask=$("ask");
+let libView=LS.get("kitaplikgorunum","raf");
 async function makeCover(doc){try{const pg=await doc.getPage(1);const v=pg.getViewport({scale:1});const sc=300/v.width;const vp=pg.getViewport({scale:sc});
   const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
   await pg.render({canvasContext:ctx,viewport:vp}).promise;
@@ -429,42 +449,90 @@ async function makeCover(doc){try{const pg=await doc.getPage(1);const v=pg.getVi
   const hex=x=>Math.round(x*.88).toString(16).padStart(2,"0");
   return{cover:c.toDataURL("image/jpeg",.8),ar:Math.min(1,Math.max(.5,v.width/v.height)),ph:v.height,color:"#"+hex(r/k)+hex(g/k)+hex(bl/k)}}catch{return{cover:null,ar:.7,ph:700,color:null}}}
 let coverJob=false;
-async function fillCovers(list){if(coverJob||!pdfjs)return;coverJob=true;
-  for(const b of list){if(b.color!==undefined||!lib.offsetParent)continue;
+async function fillCovers(list){if(coverJob||!pdfjs||!list.length)return;coverJob=true;let changed=false;
+  for(const b of list){if(!lib.offsetParent)break;
     try{const doc=await loadDoc(b.data);const c=await makeCover(doc);try{doc.destroy()}catch{}
-      const rec=await books.get(b.key);if(!rec)continue;Object.assign(rec,c);await books.put(rec);
-      const el=shelf.querySelector('[data-key="'+CSS.escape(b.key)+'"]');if(el)el.replaceWith(volEl({...rec,pos:localPos(rec.key)}))}catch{}}
-  coverJob=false}
-const SPINE_COLORS=["#7A1F2B","#1E4D45","#264653","#5B3A29","#2F3E5C","#6B4E16","#3E2D4F"];
-function volEl(b){const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;v.title=b.name;
-  const pct=Math.round((b.pos.page/(b.pages||1))*100);v.setAttribute("aria-label",b.name+", sayfa "+b.pos.page+" / "+b.pages);
-  let hsh=0;for(const ch of b.key)hsh=(hsh*31+ch.charCodeAt(0))|0;
-  const col=b.color||SPINE_COLORS[Math.abs(hsh)%SPINE_COLORS.length];
+      const rec=await books.get(b.key);if(!rec)continue;Object.assign(rec,c);await books.put(rec);changed=true}catch{}}
+  coverJob=false;if(changed&&lib.offsetParent)renderShelf()}
+const SPINE_COLORS=["#8C3A44","#2F5D54","#35566A","#6A4C3B","#44506E","#7A6430","#574667"];
+// soften a colour towards the page so spines stay calm on the eye
+function calm(hex){const n=parseInt(hex.slice(1),16);const mix=(v,t)=>Math.round(v*.78+t*.22);const dark=matchMedia("(prefers-color-scheme: dark)").matches;const t=dark?40:235;
+  return"#"+[n>>16&255,n>>8&255,n&255].map(v=>mix(v,t).toString(16).padStart(2,"0")).join("")}
+function bookLook(b){let hsh=0;for(const ch of b.key)hsh=(hsh*31+ch.charCodeAt(0))|0;
+  const col=calm(b.color||SPINE_COLORS[Math.abs(hsh)%SPINE_COLORS.length]);
   const n=parseInt(col.slice(1),16),lum=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255;
-  const w=Math.round(Math.min(46,Math.max(22,18+(b.pages||100)/14))),h=Math.round(Math.min(150,Math.max(108,(b.ph||700)*.175)));
-  v.style.setProperty("--w",w+"px");v.style.setProperty("--h",h+"px");v.style.setProperty("--c",col);v.style.setProperty("--fg",lum>.6?"#2A2016":"#F6EEDC");
-  const sp=document.createElement("div");sp.className="spine";const st=document.createElement("span");st.className="st";st.textContent=b.name;sp.append(st);v.append(sp);
-  if(b.pos.updatedAt&&b.pos.page>1&&pct<100){const r=document.createElement("i");r.className="rib";v.append(r)}
-  // tap opens; holding the finger on a book (or right-click) offers to take it off the shelf
-  let timer=null,held=false;
-  v.addEventListener("pointerdown",()=>{held=false;clearTimeout(timer);timer=setTimeout(()=>{held=true;askRemove(b)},550)});
-  for(const t of["pointerup","pointercancel","pointerleave"])v.addEventListener(t,()=>clearTimeout(timer));
-  v.addEventListener("contextmenu",e=>{e.preventDefault();clearTimeout(timer);held=true;askRemove(b)});
-  v.addEventListener("click",e=>{if(held){e.preventDefault();held=false;return}ask.hidden=true;openBook(b.key)});
-  return v}
+  return{col,fg:lum>.6?"#2A2016":"#F7F1E4",pct:Math.round((b.pos.page/(b.pages||1))*100),started:!!(b.pos.updatedAt)}}
+function progressText(b,L){return!L.started?"Yeni":L.pct>=100?"Bitti":"%"+L.pct}
+// shelf order the reader chose; books not in it yet come first, newest first
+function ordered(list){const order=LS.get("rafsira",[]);const pos=new Map(order.map((k,i)=>[k,i]));
+  const known=list.filter(b=>pos.has(b.key)).sort((a,b)=>pos.get(a.key)-pos.get(b.key));
+  const fresh=list.filter(b=>!pos.has(b.key)).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));
+  return fresh.concat(known)}
+function saveOrder(){LS.set("rafsira",[...shelf.querySelectorAll(".vol")].map(v=>v.dataset.key))}
+function volEl(b){const L=bookLook(b);const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;
+  v.setAttribute("aria-label",b.name+", "+progressText(b,L));
+  const w=Math.round(Math.min(58,Math.max(34,30+(b.pages||100)/12))),h=Math.round(Math.min(160,Math.max(118,(b.ph||700)*.185)));
+  v.style.setProperty("--w",w+"px");v.style.setProperty("--h",h+"px");v.style.setProperty("--c",L.col);v.style.setProperty("--fg",L.fg);
+  const slot=document.createElement("div");slot.className="slot";
+  const sp=document.createElement("div");sp.className="spine";const st=document.createElement("span");st.className="st";st.textContent=b.name;sp.append(st);slot.append(sp);
+  const pc=document.createElement("div");pc.className="pct";pc.textContent=progressText(b,L);
+  v.append(slot,pc);
+  if(L.started&&L.pct>0&&L.pct<100){const r=document.createElement("i");r.className="rib";v.append(r)}
+  bindVol(v,b);return v}
+// the whole title must show: shrink the type, and use two lines on a thick spine if needed
+function fitTitle(st){const sp=st.parentElement;const H=sp.clientHeight-28,W=sp.clientWidth-6;st.style.maxHeight=H+"px";
+  for(let fs=13;fs>=6.5;fs-=.5){st.style.fontSize=fs+"px";if(st.scrollHeight<=H+1&&st.scrollWidth<=W+1)return}}
+/* tap opens; hold to pick the book up and move it; hold and let go in place to take it off the shelf */
+let drag=null;
+function bindVol(v,b){let timer=null,sx=0,sy=0;
+  v.addEventListener("pointerdown",e=>{if(e.button>0)return;sx=e.clientX;sy=e.clientY;clearTimeout(timer);
+    timer=setTimeout(()=>{startDrag(v,b,e.pointerId,sx,sy)},380)});
+  v.addEventListener("pointermove",e=>{if(timer&&!drag&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(timer);timer=null}});
+  v.addEventListener("pointerup",()=>{clearTimeout(timer);timer=null});
+  v.addEventListener("pointercancel",()=>{clearTimeout(timer);timer=null});
+  v.addEventListener("contextmenu",e=>e.preventDefault());
+  v.addEventListener("click",e=>{if(v.dataset.skip){delete v.dataset.skip;e.preventDefault();return}ask.hidden=true;openBook(b.key)})}
+function startDrag(v,b,id,x,y){ask.hidden=true;const g=v.querySelector(".spine").cloneNode(true);g.classList.add("ghost");g.style.setProperty("--w",v.style.getPropertyValue("--w"));
+  g.style.setProperty("--h",v.style.getPropertyValue("--h"));g.style.setProperty("--c",v.style.getPropertyValue("--c"));g.style.setProperty("--fg",v.style.getPropertyValue("--fg"));
+  g.style.left=x+"px";g.style.top=y+"px";document.body.append(g);v.classList.add("moving");v.dataset.skip="1";
+  try{v.setPointerCapture(id)}catch{}drag={v,b,g,x0:x,y0:y,moved:false};if(navigator.vibrate)try{navigator.vibrate(12)}catch{}}
+function moveDrag(e){const d=drag;d.g.style.left=e.clientX+"px";d.g.style.top=e.clientY+"px";if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>10)d.moved=true;
+  const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest&&el.closest(".vol");
+  if(t&&t!==d.v&&shelf.contains(t)){const r=t.getBoundingClientRect();if(e.clientX<r.left+r.width/2)t.before(d.v);else t.after(d.v)}
+  else{const c=shelf.getBoundingClientRect(),last=shelf.querySelector(".vol:last-of-type");if(last&&last!==d.v&&e.clientY>last.getBoundingClientRect().top&&e.clientX>last.getBoundingClientRect().right&&e.clientY<c.bottom)last.after(d.v)}}
+function endDrag(e){const d=drag;drag=null;d.g.remove();d.v.classList.remove("moving");
+  setTimeout(()=>{delete d.v.dataset.skip},350);
+  if(d.moved)saveOrder();else if(e)askRemove(d.b)}
+document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
+// while a book is carried, follow the finger over the whole page (moving the book in the shelf drops pointer capture)
+document.addEventListener("pointermove",e=>{if(drag)moveDrag(e)});
+document.addEventListener("pointerup",e=>{if(drag)endDrag(e)});
+document.addEventListener("pointercancel",()=>{if(drag)endDrag(null)});
 function askRemove(b){ask.textContent="";const sp=document.createElement("span");sp.textContent="“"+b.name+"” raftan kaldırılsın mı?";
   const yes=document.createElement("button");yes.className="btn danger small";yes.textContent="Kaldır";
   const no=document.createElement("button");no.className="btn ghost small";no.textContent="Vazgeç";
   yes.addEventListener("click",async()=>{ask.hidden=true;await books.del(b.key);renderShelf();toast("Kitap raftan kaldırıldı. PDF dosyan duruyor.")});
   no.addEventListener("click",()=>{ask.hidden=true});
   ask.append(sp,yes,no);ask.hidden=false;if(navigator.vibrate)try{navigator.vibrate(15)}catch{}}
+function rowEl(b){const L=bookLook(b);const r=document.createElement("div");r.className="brow";r.tabIndex=0;r.setAttribute("role","button");
+  r.innerHTML='<i class="chip"></i><div style="min-width:0"><div class="nm"></div><div class="mt"></div><div class="pbar"><i></i></div></div><button class="icon-btn" aria-label="Raftan kaldır"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
+  r.querySelector(".chip").style.background=L.col;r.querySelector(".nm").textContent=b.name;
+  r.querySelector(".mt").textContent=(L.started?"Sayfa "+b.pos.page+" / "+b.pages+" · "+progressText(b,L)+" · "+when(b.pos.updatedAt):b.pages+" sayfa · Yeni");
+  r.querySelector(".pbar i").style.width=(L.started?L.pct:0)+"%";
+  r.addEventListener("click",e=>{if(e.target.closest(".icon-btn"))return;openBook(b.key)});
+  r.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===r)openBook(b.key)});
+  r.querySelector(".icon-btn").addEventListener("click",e=>{e.stopPropagation();askRemove(b)});return r}
+function when(t){const d=(Date.now()-t)/1000;if(d<90)return"az önce";if(d<3600)return Math.round(d/60)+" dk önce";if(d<86400)return Math.round(d/3600)+" saat önce";return new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}
 async function renderShelf(){
-  const list=(await books.all()).map(b=>({...b,pos:localPos(b.key)})).sort((a,b)=>(b.pos.updatedAt||b.addedAt)-(a.pos.updatedAt||a.addedAt));
-  shelf.textContent="";ask.hidden=true;shelf.style.position="relative";
-  if(!list.length){const e=document.createElement("div");e.className="empty-note";e.textContent="Raf boş. PDF seç ile ilk kitabını koy.";shelf.append(e);return}
-  for(const b of list)shelf.append(volEl(b));
+  const list=ordered((await books.all()).map(b=>({...b,pos:localPos(b.key)})));
+  for(const b of document.querySelectorAll("[data-lib]"))b.setAttribute("aria-pressed",String(b.dataset.lib===libView));
+  shelf.textContent="";ask.hidden=true;shelf.className=libView==="liste"?"blist":"case";
+  if(!list.length){const e=document.createElement("div");e.className=libView==="liste"?"empty":"empty-note";e.textContent="Raf boş. PDF seç ile ilk kitabını koy.";shelf.append(e);return}
+  if(libView==="liste")for(const b of list)shelf.append(rowEl(b));
+  else{for(const b of list)shelf.append(volEl(b));for(const st of shelf.querySelectorAll(".st"))fitTitle(st)}
   fillCovers(list.filter(b=>b.color===undefined));
 }
+for(const b of document.querySelectorAll("[data-lib]"))b.addEventListener("click",()=>{libView=b.dataset.lib;LS.set("kitaplikgorunum",libView);renderShelf()});
 
 const fileIn=$("file"),drop=$("library");
 $("btnPick").addEventListener("click",()=>fileIn.click());
