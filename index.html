@@ -333,6 +333,18 @@ button{font:inherit;color:inherit}
 .mact .btn{display:inline-flex;align-items:center;gap:6px}
 .sheet textarea{width:100%;min-height:110px;font:16px/1.45 var(--f-ui);color:var(--ink);background:var(--desk-2);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;resize:vertical}
 .sheet .mq{font:15px/1.4 var(--f-book);color:var(--ink-soft);margin:0 0 10px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.pop{flex-direction:column;align-items:stretch;max-width:min(340px,calc(100vw - 16px))}
+.poprow{display:flex;gap:2px}
+.popnote{display:flex;gap:8px;align-items:flex-start;padding:8px 10px 6px;font-size:14px;line-height:1.4;white-space:pre-wrap;border-bottom:1px solid rgba(255,255,255,.15)}
+.popnote b,.nbig{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#2E5E63;color:#fff;font:700 12px system-ui,sans-serif}
+.nbw{display:inline-block;width:0;height:0;position:relative;vertical-align:baseline}
+.nb{position:absolute;left:2px;top:-1.45em;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#2E5E63;color:#fff;font:700 10px/1 system-ui,sans-serif;text-indent:0;cursor:pointer}
+.notechip{position:fixed;z-index:8;left:max(12px,var(--sl));bottom:calc(14px + var(--sb));display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 14px;background:#2E5E63;color:#fff;font:600 14px var(--f-ui);box-shadow:0 8px 20px -8px rgba(0,0,0,.5);cursor:pointer;opacity:.92}
+.notechip svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pnSheet{max-height:80vh;overflow:auto}
+.pnItem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.pnItem .nbig{width:26px;height:26px;font-size:13px}
+.pnMeta{font-size:12.5px;color:var(--ink-soft)}.pnQ{font:italic 15px/1.4 var(--f-book);color:var(--ink-soft);margin:2px 0}.pnN{font-size:15px;line-height:1.45;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -460,6 +472,13 @@ button{font:inherit;color:inherit}
     </button>
   </div>
   <div class="pop" id="pop" hidden></div>
+  <button class="notechip" id="noteChip" hidden aria-label="Bu sayfanın notları"><svg viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/></svg><span>1 not</span></button>
+  <div class="veil2" id="pageNotes" hidden>
+    <div class="sheet pnSheet" role="dialog" aria-label="Bu sayfanın notları">
+      <h3>Bu sayfanın notları</h3><div id="pnList"></div>
+      <div class="eact"><button class="btn" id="pnClose">Kapat</button></div>
+    </div>
+  </div>
   <div class="veil2" id="mnote" hidden>
     <div class="sheet" role="dialog" aria-label="Çizgiye not">
       <h3>Not</h3>
@@ -886,7 +905,7 @@ async function openBook(key,pre){
   wakeLock();
   flashUI(2500);
 }
-function closeBook(){closePanel();hidePop();closeNotes();setTool(null,true);flushEk();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;$("tools").hidden=true;
+function closeBook(){$("noteChip").hidden=true;closePanel();hidePop();closeNotes();setTool(null,true);flushEk();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;$("tools").hidden=true;
   for(const id of["btnLib","btnAa","btnFull"])$(id).hidden=true;$("brand").hidden=false;$("bookTitle").textContent="";
   LS.set("son",null);if(eng)eng.destroy();eng=null;if(cur){try{cur.doc.destroy()}catch{}}cur=null;ek=null;base.textContent="";rasters.clear();ptext.clear();renderShelf();releaseWake()}
 $("btnLib").addEventListener("click",closeBook);
@@ -911,7 +930,7 @@ function savePos(){if(!cur)return;LS.set(posKey(cur.key),{page:cur.pdfPage,para:
     if(m.rating==null)toast("Kitabı bitirdin.",{label:"Puan ver",fn:()=>openNotes("notes",true)})}
   else if(!end&&m&&m.state==="sirada"){delete m.state;metas.put(m)}}
 let posTimer=null;function savePosSoon(){clearTimeout(posTimer);posTimer=setTimeout(savePos,400)}
-function updateUI(){if(!eng)return;const pg=eng.uiPage?eng.uiPage():eng.page;slider.max=eng.total;pageTotal.textContent=eng.total;slider.value=pg;if(document.activeElement!==pageInput)pageInput.value=pg;$("navPrev").disabled=pg<=1&&!(eng.ids&&eng.page%1e4>0);$("navNext").disabled=pg>=eng.total&&!eng.ids}
+function updateUI(){if(!eng)return;setTimeout(syncNoteChip,0);const pg=eng.uiPage?eng.uiPage():eng.page;slider.max=eng.total;pageTotal.textContent=eng.total;slider.value=pg;if(document.activeElement!==pageInput)pageInput.value=pg;$("navPrev").disabled=pg<=1&&!(eng.ids&&eng.page%1e4>0);$("navNext").disabled=pg>=eng.total&&!eng.ids}
 
 function go(n,opt){opt=opt||{};if(!eng)return;n=Math.min(Math.max(1,Math.round(n)),eng.total);
   if(eng.kind==="scroll"||eng.scroll){eng.page=n;eng.track();savePos();eng.goTo(n);updateUI();return}
@@ -1121,12 +1140,13 @@ function paintMarks(ctx,n,cw,ch,cb,dpr,extra){if(!ek)return;const list=ek.marks.
   for(const m of list)if(m.t==="pen"&&m.pts&&m.pts.length){const P=m.pts.map(q=>[(q[0]-cb.x0)*sx,(q[1]-cb.y0)*sy]);
     ctx.save();ctx.strokeStyle=night?lighten(m.c):m.c;ctx.lineWidth=Math.max(1.4*dpr,m.w*sx);ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);
     if(P.length<3){for(const q of P)ctx.lineTo(q[0],q[1]);ctx.lineTo(P[0][0]+.1,P[0][1])}else{for(let i=1;i<P.length-1;i++)ctx.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);ctx.lineTo(P[P.length-1][0],P[P.length-1][1])}
-    ctx.stroke();ctx.restore()}}
+    ctx.stroke();ctx.restore()}
+  for(const m of list){const k=noteNo(m),a=k&&noteAnchor(m);if(!a)continue;drawBadge(ctx,Math.min(cw-10*dpr,(a[0]-cb.x0)*sx+11*dpr),Math.max(10*dpr,(a[1]-cb.y0)*sy-2*dpr),k,dpr)}}
 function composeInto(target,r,n,cb,dpr,extra){const c=target||document.createElement("canvas");if(c.width!==r.width||c.height!==r.height){c.width=r.width;c.height=r.height}
   const ctx=c.getContext("2d");ctx.drawImage(r,0,0);paintMarks(ctx,n,c.width,c.height,cb,dpr,extra);return c}
 function pdfMarkAt(h){if(!h||!ek)return null;const ms=ek.marks.filter(m=>m.v==="pdf"&&m.p===h.n);
   for(let i=ms.length-1;i>=0;i--)if(ms[i].t==="pen"&&ms[i].pts&&ms[i].pts.some(q=>Math.hypot(q[0]-h.u,q[1]-h.v)<.02))return ms[i];
-  for(let i=ms.length-1;i>=0;i--)for(const r of ms[i].r||[]){const lh=r[3]-r[1];if(h.u>=r[0]-.01&&h.u<=r[2]+.01&&h.v>=r[1]-lh*.3&&h.v<=r[3]+lh*.5)return ms[i]}return null}
+  for(let i=ms.length-1;i>=0;i--)for(const r of ms[i].r||[]){const lh=r[3]-r[1];if(h.u>=r[0]-.015&&h.u<=r[2]+.015&&h.v>=r[1]-lh*.9&&h.v<=r[3]+lh*.8)return ms[i]}return null}   // generous: a finger is wide
 
 /* ============ Sayfa view ============ */
 /* two printed pages side by side, like an open book; pages go in pairs 1–2, 3–4 … */
@@ -1374,7 +1394,7 @@ function textEngine(spread){
       if(hl){sp.className="m-hl";sp.style.backgroundColor=hexA(hl.c,night?.38:.55)}
       if(ul||st){sp.classList.add("m-ul");sp.style.textDecorationLine=[ul?"underline":"",st?"line-through":""].join(" ").trim();sp.style.textDecorationColor=night?lighten((ul||st).c):(ul||st).c}
       sp.dataset.m=(st||ul||hl).id;el.append(sp)}
-    addPens(el,i);return el}
+    addPens(el,i);addBadges(el);return el}
   const E={kind:"text",total:1,page:1,
     async init(){
       const a=stageArea();
@@ -1582,6 +1602,7 @@ function drawReflow(ctx,lay,n,top,h,ox,oy,dpr,extra){
   for(const m of ms)if(m.t==="pen"&&m.pts&&m.pts.length>1){const P=m.pts.map(q=>mapPt(q[0],q[1])).filter(Boolean);if(P.length<2)continue;
     ctx.save();ctx.strokeStyle=night?lighten(m.c):m.c;ctx.lineWidth=Math.max(1.6*dpr,m.w*P[0][2]*dpr);ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);
     for(let i=1;i<P.length-1;i++)ctx.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2);ctx.lineTo(P[P.length-1][0],P[P.length-1][1]);ctx.stroke();ctx.restore()}
+  for(const m of ms){const k=noteNo(m),a=k&&noteAnchor(m);if(!a)continue;const q=mapPt(a[0],a[1]);if(q)drawBadge(ctx,q[0]+11*dpr,q[1]-2*dpr,k,dpr)}
   for(const m of ms)for(const rc of m.r||[])for(const r of lay.rows){if(r.y+r.h<top||r.y>top+h)continue;
     for(const it of r.items){if(it.img||it.top>=rc[3]||it.bot<=rc[1]||it.wx1<=rc[0]||it.wx0>=rc[2])continue;
       const a=Math.max(rc[0],it.wx0),b=Math.min(rc[2],it.wx1),k=it.dw/(it.wx1-it.wx0||1);const x0=(ox+it.dx+(a-it.wx0)*k)*dpr,x1=(ox+it.dx+(b-it.wx0)*k)*dpr,y0=(oy+it.dy-top)*dpr,y1=y0+it.dh*dpr;
@@ -1686,7 +1707,7 @@ function textScrollEngine(){
       if(hl){sp.className="m-hl";sp.style.backgroundColor=hexA(hl.c,night?.38:.55)}
       if(ul||st){sp.classList.add("m-ul");sp.style.textDecorationLine=[ul?"underline":"",st?"line-through":""].join(" ").trim();sp.style.textDecorationColor=night?lighten((ul||st).c):(ul||st).c}
       sp.dataset.m=(st||ul||hl).id;el.append(sp)}
-    addPens(el,i);return el}
+    addPens(el,i);addBadges(el);return el}
   const range=(a,b)=>{const out=[];for(let i=a;i<b;i++)out.push(paraEl(i));return out};
   const E={kind:"text",scroll:true,total:cur.pdfTotal,page:cur.pdfPage,
     async init(){sc=document.createElement("div");sc.className="scroller tscroll";col=document.createElement("div");col.className="tcol";sc.append(col);wrap.append(sc);
@@ -1752,6 +1773,7 @@ $("toolPen").addEventListener("click",()=>setTool("pen"));
 // free drawing belongs to the printed page, so it is offered only while the page itself is shown
 function syncPenTool(){$("toolPen").hidden=!eng}
 $("toolNotes").addEventListener("click",()=>openNotes("notes"));
+$("noteChip").addEventListener("click",openPageNotes);$("pnClose").addEventListener("click",()=>{$("pageNotes").hidden=true});
 renderSwatches();
 
 // the paragraph under a point of a text view, or the nearest one above or below it
@@ -1766,6 +1788,9 @@ function penSvg(m,live){const ys=m.pts.map(q=>q[1]),y0=Math.min(...ys)-1,y1=Math
   const path=document.createElementNS(NS,"path");path.setAttribute("d",d);path.setAttribute("stroke",night?lighten(m.c):m.c);path.setAttribute("stroke-width","2.4");
   path.setAttribute("fill","none");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("vector-effect","non-scaling-stroke");if(m.id)path.dataset.m=m.id;
   sv.append(path);return sv}
+function addBadges(el){if(!ek)return;const seen=new Set();const spans=[...el.querySelectorAll("span[data-m]")].reverse();
+  for(const sp of spans){const m=ek.marks.find(x=>x.id===sp.dataset.m);if(!m||!m.note||seen.has(m.id))continue;seen.add(m.id);
+    const w=document.createElement("span");w.className="nbw";const b=document.createElement("b");b.className="nb";b.textContent=noteNo(m);b.dataset.m=m.id;w.append(b);sp.after(w)}}
 function addPens(el,i){if(!ek)return;for(const m of ek.marks)if(m.t==="pen"&&m.v==="yazi"&&m.para===i&&m.pts&&m.pts.length)el.append(penSvg(m))}
 function penMove(p,e){
   if(p.textPen){if(!p.pe)return;const q=[(e.clientX-p.r.left)/p.r.width,(e.clientY-p.r.top)/p.em],l=p.pts[p.pts.length-1],sm=[l[0]+(q[0]-l[0])*.5,l[1]+(q[1]-l[1])*.5];
@@ -1792,7 +1817,7 @@ function penEnd(p,e){if(p.raf){cancelAnimationFrame(p.raf);p.raf=0}penMove(p,e);
   showPop(m,e.clientX,e.clientY)}
 
 /* removing marks: one, the last one, all on this page, or all; each can be brought back from the message */
-function refreshMarks(){if(!eng)return;if(eng.kind==="text")eng.refresh();else if(eng.kind==="flat")eng.refresh();else eng.repaint();if(!notesEl.hidden&&notesTab==="marks")renderMarkList()}
+function refreshMarks(){if(!eng)return;setTimeout(syncNoteChip,60);if(eng.kind==="text")eng.refresh();else if(eng.kind==="flat")eng.refresh();else eng.repaint();if(!notesEl.hidden&&notesTab==="marks")renderMarkList()}
 function removeMarks(list,msg){if(!list.length){toast("Silinecek çizgi yok.");return}
   const gone=new Set(list),before=ek.marks.slice();ek.marks=ek.marks.filter(m=>!gone.has(m));saveEk();refreshMarks();hidePop();
   toast(msg,{label:"Geri getir",fn:()=>{ek.marks=before;saveEk();refreshMarks()}})}
@@ -1810,8 +1835,8 @@ function jumpTo(q){closeNotes();if(!eng)return;let n;
 
 function editMarkNote(m){const d=$("mnote"),t=$("mnoteT");$("mnoteQ").textContent=m.s?"“"+m.s+"”":"Sayfa "+m.p;t.value=m.note||"";$("mnoteDel").hidden=!m.note;
   const close=()=>{d.hidden=true};$("mnoteNo").onclick=close;
-  $("mnoteOk").onclick=()=>{const v=t.value.trim();if(v)m.note=v;else delete m.note;saveEk();close();if(!notesEl.hidden&&notesTab==="marks")renderMarkList();toast(v?"Not kaydedildi.":"Not silindi.")};
-  $("mnoteDel").onclick=()=>{delete m.note;saveEk();close();if(!notesEl.hidden&&notesTab==="marks")renderMarkList();toast("Not silindi.")};
+  $("mnoteOk").onclick=()=>{const v=t.value.trim();if(v)m.note=v;else delete m.note;saveEk();close();refreshMarks();if(!notesEl.hidden&&notesTab==="marks")renderMarkList();toast(v?"Not kaydedildi.":"Not silindi.")};
+  $("mnoteDel").onclick=()=>{delete m.note;saveEk();close();refreshMarks();if(!notesEl.hidden&&notesTab==="marks")renderMarkList();toast("Not silindi.")};
   d.hidden=false;setTimeout(()=>t.focus(),50)}
 
 /* ============ sending: marked PDF or a Word list for the author; a Booker file for friends ============ */
@@ -1889,13 +1914,31 @@ async function importBooker(f){toast("Kitap hazırlanıyor…");
 async function mergeMarks(key,marks){if(!marks||!marks.length)return;const e=(await ekler.get(key))||{key,marks:[],notes:[]};e.marks=e.marks||[];
   const have=new Set(e.marks.map(m=>m.id));for(const m of marks)if(!have.has(m.id))e.marks.push(m);await ekler.put(e)}
 
+// notes are numbered through the book (page order), the same numbers as in the exported PDF
+function noteNo(m){if(!ek||!m.note)return 0;let k=0;for(const x of sortedMarks()){if(x.note)k++;if(x===m)return k}return 0}
+function noteAnchor(m){if(m.r&&m.r.length){const r=m.r[0];return[r[2],r[1]]}if(m.pts&&m.pts.length)return[Math.max(...m.pts.map(q=>q[0])),Math.min(...m.pts.map(q=>q[1]))];return null}
+function drawBadge(ctx,x,y,k,dpr){const rr=9*dpr;ctx.save();ctx.fillStyle="#2E5E63";ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="bold "+(11*dpr)+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(k),x,y+.5*dpr);ctx.restore()}
+// the notes of what is on the screen now: a small button, and a sheet listing them
+function screenNotes(){if(!eng||!ek)return[];return marksOnScreen().filter(m=>m.note).sort((a,b)=>noteNo(a)-noteNo(b))}
+function syncNoteChip(){const c=$("noteChip");if(!c)return;const list=reader.hidden?[]:screenNotes();c.hidden=!list.length;if(list.length)c.lastChild.textContent=list.length+" not"}
+function openPageNotes(){const list=screenNotes();if(!list.length)return;const box=$("pnList");box.textContent="";
+  for(const m of list){const it=document.createElement("div");it.className="pnItem";
+    it.innerHTML='<b class="nbig"></b><div><div class="pnMeta"></div><div class="pnQ"></div><div class="pnN"></div></div><button class="icon-btn" aria-label="Notu düzenle"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>';
+    it.querySelector(".nbig").textContent=noteNo(m);it.querySelector(".pnMeta").textContent="Sayfa "+m.p+" · "+(TYPE_TR[m.t]||"");
+    it.querySelector(".pnQ").textContent=m.s?"“"+m.s+"”":"";it.querySelector(".pnN").textContent=m.note;
+    it.querySelector(".icon-btn").addEventListener("click",()=>{$("pageNotes").hidden=true;editMarkNote(m)});box.append(it)}
+  $("pageNotes").hidden=false}
+
 /* tapping a mark: add it to notes or remove it */
 const pop=$("pop");let popMark=null;
 function showPop(m,x,y){popMark=m;pop.textContent="";
+  if(m.note){const n=document.createElement("div");n.className="popnote";const b=document.createElement("b");b.textContent=noteNo(m);n.append(b,document.createTextNode(m.note));pop.append(n)}
   const mk=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",ev=>{ev.stopPropagation();fn()});pop.append(b)};
   mk(m.inNote?"Notlarda ✓":"Notlara ekle",()=>{addMarksToNotes([m]);hidePop()});
   mk(m.note?"Notu düzenle":"Not ekle",()=>{hidePop();editMarkNote(m)});
   mk("Sil",()=>removeMarks([m],"Çizgi silindi."));
+  const row=document.createElement("div");row.className="poprow";row.append(...[...pop.querySelectorAll(":scope>button")]);pop.append(row);
   pop.hidden=false;const w=pop.offsetWidth,h=pop.offsetHeight;
   const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2));let top=y-h-28;if(top<8+parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--st")||0))top=y+28;
   pop.style.left=left+"px";pop.style.top=Math.min(innerHeight-h-8,top)+"px"}
