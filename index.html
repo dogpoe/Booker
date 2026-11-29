@@ -350,6 +350,9 @@ button{font:inherit;color:inherit}
 .busyline::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;border:2px solid var(--rule);border-top-color:var(--accent);border-radius:50%;vertical-align:-2px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #sendAct{flex-wrap:wrap}
+.sendopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:1px solid var(--rule);background:var(--desk-2);color:var(--ink);border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer}
+.sendopt b{font-size:16px}.sendopt span{font-size:13px;color:var(--ink-soft)}
+.sendopt:active{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1871,9 +1874,9 @@ const sortedMarks=()=>ek.marks.slice().sort((a,b)=>(a.p-b.p)||((a.at||0)-(b.at||
 const fmtSize=n=>n>1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB";
 function sendSheet(state,o){const d=$("send"),body=$("sendBody"),act=$("sendAct");body.textContent="";act.textContent="";d.hidden=false;
   const btn=(cls,txt,fn)=>{const x=document.createElement("button");x.className="btn "+cls;x.textContent=txt;x.addEventListener("click",fn);act.append(x)};
-  if(state==="choose"){$("sendTitle").textContent="Yazara gönder";
-    const p=document.createElement("p");p.textContent="Hangi sayfalar gönderilsin?";body.append(p);
-    btn("ghost","Vazgeç",()=>{d.hidden=true});btn("ghost","Tüm kitap",()=>o.run(false));btn("","Yalnız işaretli sayfalar",()=>o.run(true));return}
+  if(state==="choose"){$("sendTitle").textContent="Paylaş";
+    for(const[t,sub,fn]of o.opts){const x=document.createElement("button");x.className="sendopt";x.innerHTML="<b></b><span></span>";x.firstChild.textContent=t;x.lastChild.textContent=sub;x.addEventListener("click",fn);body.append(x)}
+    btn("ghost","Vazgeç",()=>{d.hidden=true});return}
   if(state==="busy"){$("sendTitle").textContent="Hazırlanıyor…";const p=document.createElement("p");p.className="busyline";p.textContent=o&&o.msg||"Bir kaç saniye sürebilir.";body.append(p);return}
   if(state==="ready"){$("sendTitle").textContent="Dosya hazır";const p=document.createElement("p");p.innerHTML="<b></b><br><span></span>";p.firstChild.textContent=o.name;p.lastChild.textContent=fmtSize(o.blob.size);body.append(p);
     const file=new File([o.blob],o.name,{type:o.mime});const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch{return false}})());
@@ -1889,18 +1892,31 @@ async function runExport(fn,msg){if(exporting||!cur)return;exporting=true;sendSh
   try{flushEk();await fn()}catch(e){sendSheet("error")}finally{exporting=false}}
 function exportForAuthor(){return pdfBook()?exportPdf(true):exportDocx()}
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.append(sc)})}
+// a mark made while reading in one of our typefaces: find its words on the printed page again
+async function locateOnPage(m){const norm=t=>t.replace(/[-‐­]\s+/g,"").replace(/\s+/g," ").trim().toLocaleLowerCase("tr");const target=norm(m.s||"");if(!target)return null;
+  for(const p of[m.p,m.p+1,m.p-1]){if(p<1||p>cur.pdfTotal)continue;let lines;try{lines=await pageLines(p)}catch{continue}
+    let ns="",nm=[];
+    lines.forEach((L,li)=>{if(ns&&/[-‐­]$/.test(ns)&&/[a-zçğıöşüâîû]$/i.test(ns.slice(-2,-1))){ns=ns.slice(0,-1);nm.pop()}else if(ns&&!ns.endsWith(" ")){ns+=" ";nm.push(null)}
+      L.ch.forEach((c,k)=>{const ch=c.c;if(/\s/.test(ch)){if(ns.endsWith(" "))return;ns+=" ";nm.push([li,k])}else{ns+=ch.toLocaleLowerCase("tr");nm.push([li,k])}})});
+    let i=ns.indexOf(target),len=target.length;if(i<0){const head=target.slice(0,Math.min(48,target.length));i=ns.indexOf(head);if(i<0)continue;len=Math.min(target.length,ns.length-i)}
+    let a=i;while(a<i+len&&!nm[a])a++;let e=i+len-1;while(e>a&&!nm[e])e--;if(!nm[a]||!nm[e])continue;
+    const sel=pdfSel(lines,{l:nm[a][0],k:nm[a][1]},{l:nm[e][0],k:nm[e][1]+1});if(sel.r.length)return{p,r:sel.r}}
+  return null}
 // the author's copy: the original PDF with every mark drawn on it, numbered notes, and a last page listing the notes
 async function exportPdf(onlyMarked,booker){await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;
   const srcDoc=await L.PDFDocument.load(cur.rec.data.slice(0),{ignoreEncryption:true,updateMetadata:false});let pdf=srcDoc,pageMap=null;
+  // every mark placed on its printed page (marks made in a typeface view are found by their words)
+  const drawn=[],place=new Map();for(const m of sortedMarks()){if(m.v==="pdf"){drawn.push(m);place.set(m,m);continue}
+    if(m.t==="pen")continue;const loc=await locateOnPage(m);if(loc){const d={...m,v:"pdf",p:loc.p,r:loc.r};drawn.push(d);place.set(m,d)}}
   if(onlyMarked){ // a small file: only the pages that carry marks, each labelled with its page number in the book
-    const nums=[...new Set(ek.marks.filter(m=>m.v==="pdf").map(m=>m.p))].filter(n=>n>=1&&n<=srcDoc.getPageCount()).sort((a,b)=>a-b);
+    const nums=[...new Set(drawn.map(m=>m.p))].filter(n=>n>=1&&n<=srcDoc.getPageCount()).sort((a,b)=>a-b);
     pdf=await L.PDFDocument.create();const copied=await pdf.copyPages(srcDoc,nums.map(n=>n-1));pageMap=new Map();
     copied.forEach((pg,i)=>{pdf.addPage(pg);pageMap.set(nums[i],pg)})}const font=await pdf.embedFont(L.StandardFonts.HelveticaBold);
   const col=h=>{const n=parseInt(h.slice(1),16);return L.rgb((n>>16&255)/255,(n>>8&255)/255,(n&255)/255)};
   const notes=[];let k=0;const pages=pdf.getPages();
   if(pageMap){const lf=await pdf.embedFont(L.StandardFonts.Helvetica);for(const[n,pg]of pageMap){const bx=pg.getCropBox?pg.getCropBox():pg.getMediaBox();
     const t="Sayfa "+n;pg.drawRectangle({x:bx.x+bx.width-78,y:bx.y+bx.height-24,width:70,height:18,color:L.rgb(.18,.37,.39),opacity:.9});pg.drawText(t,{x:bx.x+bx.width-72,y:bx.y+bx.height-18.5,size:10,font:lf,color:L.rgb(1,1,1)})}}
-  for(const m of sortedMarks()){if(m.note)notes.push({k:++k,m});if(m.v!=="pdf")continue;const pg=pageMap?pageMap.get(m.p):pages[m.p-1];if(!pg)continue;
+  for(const m0 of sortedMarks()){if(m0.note)notes.push({k:++k,m:m0});const m=place.get(m0);if(!m)continue;const pg=pageMap?pageMap.get(m.p):pages[m.p-1];if(!pg)continue;
     const bx=pg.getCropBox?pg.getCropBox():pg.getMediaBox(),W=bx.width,H=bx.height,X=u=>bx.x+u*W,Y=v=>bx.y+(1-v)*H,c=col(m.c);
     for(const r of m.r||[]){const lh=r[3]-r[1];
       if(m.t==="hl")pg.drawRectangle({x:X(r[0]),y:Y(r[3]),width:(r[2]-r[0])*W,height:lh*H,color:c,opacity:.38,blendMode:L.BlendMode.Multiply});
@@ -2062,10 +2078,12 @@ function renderMarkList(){const box=$("nMarks");box.textContent="";const list=ek
     all.addEventListener("click",()=>{if(!confirm("Bu kitaptaki "+list.length+" çizginin hepsi silinsin mi?"))return;removeMarks(ek.marks.slice(),"Tüm çizgiler silindi.")});head.append(all)}
   box.append(head);
   if(list.length){const act=document.createElement("div");act.className="mact";
-    const b1=document.createElement("button");b1.className="btn small";b1.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Yazara gönder';
-    b1.title=pdfBook()?"Çizgilerin ve notların işlendiği PDF":"Çizgilerin ve notların Word dosyası olarak listesi";b1.addEventListener("click",()=>{if(pdfBook())sendSheet("choose",{run:only=>runExport(()=>exportPdf(only),only?"İşaretli sayfalar hazırlanıyor…":"Tüm kitap hazırlanıyor. Büyük kitaplarda biraz sürebilir.")});else runExport(exportDocx)});
-    const b2=document.createElement("button");b2.className="btn ghost small";b2.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Booker ile paylaş';
-    b2.title=pdfBook()?"Her yerde açılan bir PDF; arkadaşın Booker'a eklerse çizgiler düzenlenebilir gelir":"Kitap ve çizgiler tek dosyada; arkadaşın Booker'da açar";b2.addEventListener("click",()=>runExport(exportBooker));act.append(b1,b2);box.append(act)}
+    const b1=document.createElement("button");b1.className="btn small";b1.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Paylaş';
+    b1.addEventListener("click",()=>pdfBook()?sendSheet("choose",{opts:[
+        ["Yalnız işaretli sayfalar","Çizgili, notlu sayfalar; küçük dosya",()=>runExport(()=>exportPdf(true),"İşaretli sayfalar hazırlanıyor…")],
+        ["Tüm kitap","Kitabın tamamı, çizgileri ve notlarıyla",()=>runExport(()=>exportPdf(false),"Tüm kitap hazırlanıyor. Büyük kitaplarda biraz sürebilir.")]]})
+      :runExport(exportDocx));
+    act.append(b1);box.append(act)}
   for(const m of list){const r=document.createElement("div");r.className="mrow";
     r.innerHTML='<i class="qc"></i><div style="min-width:0"><div class="qt"></div><div class="qp"></div></div><button class="icon-btn add"></button><button class="icon-btn del" aria-label="Çizgiyi sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
     r.querySelector(".qc").style.background=m.c;r.querySelector(".qt").textContent=m.s?"“"+m.s+"”":m.t==="pen"?"Sayfaya kalemle çizim":"Metinsiz işaret";
