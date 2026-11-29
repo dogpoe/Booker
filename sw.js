@@ -1,5 +1,5 @@
 // Booker: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v22";
+const SURUM = "sayfa-sayfa-v23";
 const DOSYALAR = [
   "./",
   "index.html",
