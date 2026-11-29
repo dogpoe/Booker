@@ -266,7 +266,6 @@ button{font:inherit;color:inherit}
       <label for="cropSw">Kenar boşluklarını kırp</label>
       <input type="checkbox" class="switch" id="cropSw">
     </div>
-    <p class="note" id="panelNote"></p>
   </div>
 
   <main class="library" id="library">
@@ -288,14 +287,6 @@ button{font:inherit;color:inherit}
         <h2 class="shelf-h">Raftakiler</h2>
         <div class="shelf" id="shelf"><div class="empty">Henüz kitap yok. Yukarıdan bir PDF ekle.</div></div>
       </section>
-      <div class="tips">
-        <div><b>Sayfa çevirmek:</b> sayfayı parmağınla tutup kâğıt gibi çevir ya da ekranın sağ veya sol kenarına dokun.</div>
-        <div><b>Menü:</b> okurken ekranın ortasına dokun; menü, sayfa çubuğu ve kalemler açılır.</div>
-        <div><b>Kalemler:</b> sağdaki fosforlu kalemi ya da altını çizme kalemini seç, parmağını satırın üstünde kaydır. Çizgi satıra kendiliğinden oturur.</div>
-        <div><b>Notlar:</b> sağdaki defter simgesi. Klavyeyle yazabilir ya da parmağınla çizebilirsin.</div>
-        <div><b>Okuma biçimi:</b> menünün altındaki <b>Sayfa</b> (kâğıt gibi çevir), <b>Kaydır</b> (alt alta, dikey) ve <b>Yazı</b> (yazı tipi ve boyutu seçilir) düğmeleri.</div>
-        <div><b>Sayfa rengi ve yazı tipi:</b> menüdeki Aa düğmesi. "Kitap" rengi sayfayı sarımtırak, harfleri siyah yapar.</div>
-      </div>
     </div>
   </main>
 
@@ -305,7 +296,6 @@ button{font:inherit;color:inherit}
       <div class="stage" id="stage"><div class="base" id="base"></div><div class="shade" id="shade"></div></div>
       <canvas class="curl" id="curl" hidden></canvas>
       <button class="nav next" id="navNext" aria-label="Sonraki sayfa"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      <div class="hint" id="hint" hidden>Sayfayı parmağınla tutup çevir ya da kenara dokun. Ortaya dokununca menü açılır; altında Sayfa, Kaydır ve Yazı seçimi var.</div>
     </div>
     <div class="foot" id="foot">
       <div class="frow">
@@ -498,7 +488,6 @@ async function openBook(key,pre){
   LS.set("son",key);
   await startEngine();
   wakeLock();
-  if(!LS.get("ipucu3",false)){const h=$("hint");h.hidden=false;setTimeout(()=>{h.hidden=true},4000);LS.set("ipucu3",true)}
   flashUI(2500);
 }
 function closeBook(){closePanel();hidePop();closeNotes();setTool(null,true);flushEk();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;$("tools").hidden=true;
@@ -1134,7 +1123,6 @@ function syncPanel(){
   $("fontOut").firstChild.nodeValue=String(fontPx);
   $("fontDown").disabled=fontPx<=FONT_MIN;$("fontUp").disabled=fontPx>=FONT_MAX;
   $("cropRow").hidden=mode==="yazi";$("cropSw").checked=!!cropOn;
-  $("panelNote").textContent=NOTES[mode];
 }
 async function setMode(m){if(m===mode||!cur)return;if(eng)eng.track&&eng.track();mode=m;LS.set("mod",mode);await startEngine();savePos()}
 for(const b of document.querySelectorAll("[data-mode]"))b.addEventListener("click",()=>{clearTimeout(uiTimer);setMode(b.dataset.mode)});
