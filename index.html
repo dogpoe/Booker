@@ -64,7 +64,7 @@ button{font:inherit;color:inherit}
 .panel h3{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--desk-2);border-radius:10px;padding:3px;gap:3px}
 .seg.two{grid-template-columns:1fr 1fr}
-.seg.four{grid-template-columns:repeat(4,1fr)}
+.seg.four{display:flex}.seg.four button{flex:1}
 .seg.four button{padding:9px 2px;font-size:14px}
 .panel .seg.two button{display:flex;align-items:center;justify-content:center;gap:6px}
 .panel .seg svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -389,8 +389,8 @@ button{font:inherit;color:inherit}
         <button class="btn" id="btnInstall" hidden>Uygulamayı yükle</button>
       </div>
       <div class="pick">
-        <button class="btn" id="btnPick"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>PDF seç</button>
-        <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+        <button class="btn" id="btnPick"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Kitap / belge ekle</button>
+        <input type="file" id="file" accept=".pdf,.epub,.docx,.odt,.txt,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain" hidden>
       </div>
       <section>
         <div class="shelf-head" id="libHead">
@@ -529,7 +529,7 @@ function tx(store,mode,fn){return new Promise((res,rej)=>{if(!idb)return res(nul
 const store=name=>({all:()=>tx(name,"readonly",s=>s.getAll()).then(r=>r||[]).catch(()=>[]),get:k=>tx(name,"readonly",s=>s.get(k)).catch(()=>null),put:b=>tx(name,"readwrite",s=>s.put(b)).catch(()=>null),del:k=>tx(name,"readwrite",s=>s.delete(k)).catch(()=>null)});
 const books=store("books"),ekler=store("ekler"),metas=store("raf");
 // the shelf reads only these small records; a PDF is loaded when its book is opened
-const META_KEYS=["key","name","pages","addedAt","color","ph","ar","userColor","rating","finishedAt","state"];
+const META_KEYS=["key","kind","name","pages","addedAt","color","ph","ar","userColor","rating","finishedAt","state"];
 function metaOf(r){const m={};for(const k of META_KEYS)if(r[k]!==undefined)m[k]=r[k];return m}
 async function migrateMeta(){if(!idb||LS.get("raf-tasindi",false))return;
   const list=await new Promise(res=>{const out=[];try{const c=idb.transaction("books","readonly").objectStore("books").openCursor();
@@ -563,7 +563,9 @@ let sizeOrig=LS.get("boyorj",0);const ZOOMS=[1,1.3,1.6,2];
 const landQ=matchMedia("(orientation: landscape)");const isTablet=Math.min(screen.width,screen.height)>=600;
 let land=LS.get("yatay",isTablet?"cift":"tek");
 const landOn=()=>landQ.matches&&innerHeight<innerWidth;
-const modeFor=()=>{if(face!=="orijinal")return reading==="kaydir"?"yazikaydir":"yazi";
+const pdfBook=()=>{try{return!cur||!cur.kind||cur.kind==="pdf"}catch{return true}};   // (cur is declared further down)
+const faceNow=()=>!pdfBook()&&face==="orijinal"?bookFont:face;   // Word, EPUB … have no printed page to show
+const modeFor=()=>{const face=faceNow();if(face!=="orijinal")return reading==="kaydir"?"yazikaydir":"yazi";
   if(reading==="kaydir")return sizeOrig>0?"reflowkaydir":"kaydir";
   if(sizeOrig>0)return"reflow";
   if(landOn())return land==="cift"?"spread":"reflow";   // landscape, printed size: page to full width, or two pages
@@ -715,7 +717,7 @@ async function renderShelf(){
   shelf.textContent="";ask.hidden=true;
   const search=$("libSearch");search.hidden=!(libGroup||libView==="liste")||!all.length;
   $("libHead").hidden=!!libGroup;const dh=$("libDHead");dh.hidden=!libGroup;dh.textContent="";
-  if(!all.length){const e=el("div",libView==="liste"?"empty":"case");if(libView!=="liste")e.append(el("div","empty-note","Raf boş. PDF seç ile ilk kitabını koy."));else e.textContent="Raf boş. PDF seç ile ilk kitabını koy.";shelf.append(e);return}
+  if(!all.length){const e=el("div",libView==="liste"?"empty":"case");if(libView!=="liste")e.append(el("div","empty-note","Raf boş. Kitap / belge ekle ile ilk kitabını koy."));else e.textContent="Raf boş. Kitap / belge ekle ile ilk kitabını koy.";shelf.append(e);return}
   const q=libQuery.trim().toLocaleLowerCase("tr"),match=b=>!q||b.name.toLocaleLowerCase("tr").includes(q);
   const g={okunuyor:[],sirada:[],bitti:[]};for(const b of all)g[stateOf(b)].push(b);
   g.bitti.sort((a,b)=>libSort==="puan"&&libGroup==="bitti"?((b.rating||0)-(a.rating||0))||((b.finishedAt||0)-(a.finishedAt||0)):(b.finishedAt||0)-(a.finishedAt||0));
@@ -753,8 +755,57 @@ drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over
 drop.addEventListener("dragleave",e=>{if(e.target===drop)drop.classList.remove("over")});
 drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");const f=e.dataTransfer.files[0];if(f)addFile(f)});
 const loadDoc=buf=>pdfjs.getDocument({data:buf.slice(0),isEvalSupported:false}).promise;
-async function addFile(f){
-  if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){toast("Bu dosya PDF değil. Şimdilik yalnız PDF açılıyor.");return}
+/* EPUB, Word (.docx), OpenDocument (.odt) and plain text: read into paragraphs, shown in our typefaces */
+async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();
+  let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)throw new Error("zip");
+  const n=dv.getUint16(e+10,true);let off=dv.getUint32(e+16,true);const files=new Map();
+  for(let k=0;k<n;k++){if(dv.getUint32(off,true)!==0x02014b50)break;const nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true);
+    files.set(td.decode(u8.subarray(off+46,off+46+nl)),{method:dv.getUint16(off+10,true),csize:dv.getUint32(off+20,true),lho:dv.getUint32(off+42,true)});off+=46+nl+xl+cl}
+  const find=name=>files.get(name)||(([...files].find(([k])=>k.toLowerCase()===name.toLowerCase())||[])[1]);
+  const read=async name=>{const f=find(name);if(!f)return null;const l=f.lho,start=l+30+dv.getUint16(l+26,true)+dv.getUint16(l+28,true),data=u8.subarray(start,start+f.csize);
+    if(f.method===0)return data;const out=new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw")));return new Uint8Array(await out.arrayBuffer())};
+  return{text:async name=>{const d=await read(name);return d?td.decode(d):null}}}
+const normPath=p=>{const out=[];for(const part of p.split("/")){if(part===".."){out.pop()}else if(part&&part!==".")out.push(part)}return out.join("/")};
+function htmlParas(root,out){if(!root)return;const BLOCK=/^(p|div|h[1-6]|li|blockquote|pre|dd|dt|td|th|figcaption|section|article|header|footer|aside)$/i;
+  const walk=el=>{for(const c of el.children){const tag=c.localName||c.tagName;if(/^(script|style|head|nav|svg|math)$/i.test(tag))continue;
+    if(BLOCK.test(tag)&&![...c.children].some(k=>BLOCK.test(k.localName||k.tagName))){const t=c.textContent.replace(/\s+/g," ").trim();if(t)out.push({t,c:/^h[1-6]$/i.test(tag)?"h":""})}else walk(c)}};
+  walk(root)}
+async function parseEpub(buf){const z=await unzip(buf);const cont=await z.text("META-INF/container.xml");const opfPath=((cont||"").match(/full-path="([^"]+)"/)||[])[1];if(!opfPath)throw new Error("epub");
+  const x=new DOMParser().parseFromString(await z.text(opfPath),"application/xml");const base=opfPath.includes("/")?opfPath.slice(0,opfPath.lastIndexOf("/")+1):"";
+  const man={};for(const it of x.getElementsByTagNameNS("*","item"))man[it.getAttribute("id")]=it.getAttribute("href");
+  const t=x.getElementsByTagNameNS("*","title")[0];const paras=[];
+  for(const ir of x.getElementsByTagNameNS("*","itemref")){const href=man[ir.getAttribute("idref")];if(!href)continue;const html=await z.text(normPath(base+decodeURIComponent(href)));if(!html)continue;
+    let d=new DOMParser().parseFromString(html,"application/xhtml+xml");if(d.getElementsByTagName("parsererror").length)d=new DOMParser().parseFromString(html,"text/html");
+    htmlParas(d.body||d.getElementsByTagNameNS("*","body")[0]||d.documentElement,paras)}
+  return{title:t&&t.textContent,paras}}
+async function parseXmlDoc(buf,path,ns,isHead,metaPath){const z=await unzip(buf);const xml=await z.text(path);if(!xml)throw new Error("doc");const d=new DOMParser().parseFromString(xml,"application/xml");const paras=[];
+  for(const p of [...d.getElementsByTagNameNS(ns,"p"),...(ns.includes("opendocument")?[...d.getElementsByTagNameNS(ns,"h")]:[])].sort((a,b)=>a.compareDocumentPosition(b)&2?1:-1)){
+    let t="";const walk=n=>{for(const c of n.childNodes){if(c.nodeType===3){if(ns.includes("opendocument"))t+=c.nodeValue;continue}const ln=c.localName;
+      if(ln==="t"&&!ns.includes("opendocument"))t+=c.textContent;else if(ln==="tab"||ln==="s"||ln==="br"||ln==="line-break")t+=" ";else if(ln!=="p"&&ln!=="delText"&&ln!=="instrText")walk(c)}};walk(p);
+    t=t.replace(/\s+/g," ").trim();if(t)paras.push({t,c:isHead(p)?"h":""})}
+  const meta=metaPath&&await z.text(metaPath);const title=meta&&(meta.match(/<dc:title>([^<]*)<\/dc:title>/)||[])[1];return{title,paras}}
+const W_NS="http://schemas.openxmlformats.org/wordprocessingml/2006/main",ODT_NS="urn:oasis:names:tc:opendocument:xmlns:text:1.0";
+const parseDocx=buf=>parseXmlDoc(buf,"word/document.xml",W_NS,p=>{const st=p.getElementsByTagNameNS(W_NS,"pStyle")[0];const v=st?(st.getAttributeNS(W_NS,"val")||""):"";return/heading|başlık|baslik|title/i.test(v)},"docProps/core.xml");
+const parseOdt=buf=>parseXmlDoc(buf,"content.xml",ODT_NS,p=>p.localName==="h","meta.xml");
+function parseTxt(buf){let t=new TextDecoder("utf-8").decode(buf);if((t.match(/\uFFFD/g)||[]).length>3)t=new TextDecoder("windows-1254").decode(buf);
+  t=t.replace(/\r\n?/g,"\n");const blocks=/\n\s*\n/.test(t)?t.split(/\n\s*\n/):t.split("\n");
+  return{title:null,paras:blocks.map(b=>b.replace(/\s+/g," ").trim()).filter(Boolean).map(t2=>({t:t2,c:""}))}}
+async function addDocument(f,ext){toast("Kitap hazırlanıyor…");
+  try{const buf=await f.arrayBuffer();const r=ext==="epub"?await parseEpub(buf):ext==="docx"?await parseDocx(buf):ext==="odt"?await parseOdt(buf):parseTxt(buf);
+    if(!r.paras.length){toast("Bu dosyada okunabilir yazı bulunamadı.");return}
+    let c=0;for(const p of r.paras){p.p=1+Math.floor(c/1600);c+=p.t.length+40}   // pages of about a printed page's length
+    const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",buf))].map(x=>x.toString(16).padStart(2,"0")).join("");const key=ext+":"+hash.slice(0,40);
+    const old=await books.get(key);
+    const rec={key,kind:ext,name:(r.title&&r.title.trim())||f.name.replace(/\.[^.]+$/,""),pages:r.paras[r.paras.length-1].p,data:buf,addedAt:old?old.addedAt:Date.now(),text:r.paras,textV:TEXT_VERSION,color:null,ph:700};
+    await books.put(rec);const om=await metas.get(key);const m=metaOf(rec);if(om)for(const k of["name","userColor","rating","finishedAt","state","addedAt"])if(om[k]!==undefined)m[k]=om[k];
+    await metas.put(m);openBook(key,{rec})}
+  catch{toast("Dosya açılamadı. Bozuk ya da desteklenmeyen bir biçimde olabilir.")}}
+async function addFile(f){const ext=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"").toLowerCase();
+  if(ext&&ext!=="pdf"&&f.type!=="application/pdf"){
+    if(["epub","docx","odt","txt"].includes(ext))return addDocument(f,ext);
+    toast(ext==="doc"?"Eski Word (.doc) dosyası açılamıyor. Word'de .docx olarak kaydedip ekle.":"Bu dosya türü açılamıyor. PDF, EPUB, Word (.docx), ODT ya da TXT ekleyebilirsin.");return}
+  return addPdf(f)}
+async function addPdf(f){
   if(!pdfjs){toast("PDF okuyucu yüklenemedi. Uygulamayı kapatıp yeniden aç.");return}
   toast("Kitap hazırlanıyor…");
   try{const buf=await f.arrayBuffer();const doc=await loadDoc(buf);
@@ -789,11 +840,13 @@ async function openBook(key,pre){
   let rec=pre&&pre.rec,doc=pre&&pre.doc;
   if(!rec)rec=await books.get(key);
   if(!rec){toast("Kitap bu cihazda bulunamadı. PDF'i yeniden ekle.");renderShelf();return}
-  try{if(!doc)doc=await loadDoc(rec.data)}catch{toast("PDF açılamadı.");return}
+  const isPdf=!rec.kind||rec.kind==="pdf";
+  if(isPdf)try{if(!doc)doc=await loadDoc(rec.data)}catch{toast("PDF açılamadı.");return}
   if(cur&&cur.doc!==doc){try{cur.doc.destroy()}catch{}}
   const pos=localPos(key);
   const meta=(await metas.get(key))||metaOf(rec);
-  cur={key,name:meta.name||rec.name,meta,doc,rec,pdfTotal:doc.numPages,pdfPage:Math.min(Math.max(1,pos.page||1),doc.numPages),para:pos.para,crop:LS.get("kirpkutu:"+key,null)};
+  const total=isPdf?doc.numPages:rec.pages;
+  cur={key,kind:isPdf?"pdf":rec.kind,name:meta.name||rec.name,meta,doc,rec,pdfTotal:total,pdfPage:Math.min(Math.max(1,pos.page||1),total),para:pos.para,crop:LS.get("kirpkutu:"+key,null)};
   ek=(await ekler.get(key))||{key,marks:[],notes:[]};if(!ek.marks)ek.marks=[];if(!ek.notes)ek.notes=[];
   rasters.clear();ptext.clear();
   lib.hidden=true;reader.hidden=false;app.classList.add("reading");$("tools").hidden=false;
@@ -811,6 +864,7 @@ function closeBook(){closePanel();hidePop();closeNotes();setTool(null,true);flus
 $("btnLib").addEventListener("click",closeBook);
 
 async function startEngine(){
+  mode=modeFor();
   if(eng)eng.destroy();
   base.textContent="";queued=null;hidePop();
   reader.classList.toggle("text-mode",mode==="yazi"||mode==="yazikaydir");
@@ -1208,6 +1262,7 @@ function pdfSel(lines,A,B){if(A.l>B.l||(A.l===B.l&&A.k>B.k))[A,B]=[B,A];
 
 /* ============ text extraction (reflow) ============ */
 async function getBookText(){
+  if(cur.kind&&cur.kind!=="pdf")return cur.rec.text||[];
   if(cur.rec.text&&cur.rec.textV===TEXT_VERSION)return cur.rec.text;
   const doc=cur.doc,N=doc.numPages,pages=[];
   for(let i=1;i<=N;i++){
@@ -1858,7 +1913,8 @@ function closePanel(){panel.hidden=true;btnAa.setAttribute("aria-expanded","fals
 btnAa.addEventListener("click",()=>{panel.hidden?openPanel():closePanel()});
 function syncPanel(){
   for(const b of document.querySelectorAll("[data-read]"))b.setAttribute("aria-pressed",String(b.dataset.read===reading));
-  for(const b of document.querySelectorAll("[data-face]"))b.setAttribute("aria-pressed",String(b.dataset.face===face));
+  for(const b of document.querySelectorAll("[data-face]"))b.setAttribute("aria-pressed",String(b.dataset.face===faceNow()));
+  document.querySelector('[data-face="orijinal"]').hidden=!pdfBook();
   for(const b of document.querySelectorAll("[data-size]"))b.setAttribute("aria-pressed",String(+b.dataset.size===(face==="orijinal"?sizeOrig:sizeIdx)));
   for(const b of document.querySelectorAll("[data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===tone));
   $("sizeRow").hidden=false;
