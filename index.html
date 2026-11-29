@@ -345,6 +345,11 @@ button{font:inherit;color:inherit}
 .pnItem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule)}
 .pnItem .nbig{width:26px;height:26px;font-size:13px}
 .pnMeta{font-size:12.5px;color:var(--ink-soft)}.pnQ{font:italic 15px/1.4 var(--f-book);color:var(--ink-soft);margin:2px 0}.pnN{font-size:15px;line-height:1.45;white-space:pre-wrap}
+#send .sheet{z-index:36}#send{z-index:36}
+#sendBody p{margin:0 0 6px;line-height:1.5;word-break:break-word}#sendBody span{color:var(--ink-soft);font-size:14px}
+.busyline::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;border:2px solid var(--rule);border-top-color:var(--accent);border-radius:50%;vertical-align:-2px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#sendAct{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -477,6 +482,11 @@ button{font:inherit;color:inherit}
     <div class="sheet pnSheet" role="dialog" aria-label="Bu sayfanın notları">
       <h3>Bu sayfanın notları</h3><div id="pnList"></div>
       <div class="eact"><button class="btn" id="pnClose">Kapat</button></div>
+    </div>
+  </div>
+  <div class="veil2" id="send" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="sendTitle">
+      <h3 id="sendTitle">Gönder</h3><div id="sendBody"></div><div class="eact" id="sendAct"></div>
     </div>
   </div>
   <div class="veil2" id="mnote" hidden>
@@ -1854,20 +1864,40 @@ const safeName=n=>(n||"kitap").replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,80)|
 const TYPE_TR={hl:"Fosforlu",ul:"Altı çizili",st:"Üstü çizili",pen:"Kalemle çizim"};
 const sortedMarks=()=>ek.marks.slice().sort((a,b)=>(a.p-b.p)||((a.at||0)-(b.at||0)));
 // hand a file to the phone's share sheet (WhatsApp, e-posta…); otherwise save it
-async function deliver(blob,name,mime){const file=new File([blob],name,{type:mime});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  toast("Dosya indirildi: "+name+". WhatsApp ya da e-postada ek olarak gönderebilirsin.")}
+// preparing and sending are two steps: phones open the share sheet only right after a tap
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" KB";
+function sendSheet(state,o){const d=$("send"),body=$("sendBody"),act=$("sendAct");body.textContent="";act.textContent="";d.hidden=false;
+  const btn=(cls,txt,fn)=>{const x=document.createElement("button");x.className="btn "+cls;x.textContent=txt;x.addEventListener("click",fn);act.append(x)};
+  if(state==="choose"){$("sendTitle").textContent="Yazara gönder";
+    const p=document.createElement("p");p.textContent="Hangi sayfalar gönderilsin?";body.append(p);
+    btn("ghost","Vazgeç",()=>{d.hidden=true});btn("ghost","Tüm kitap",()=>o.run(false));btn("","Yalnız işaretli sayfalar",()=>o.run(true));return}
+  if(state==="busy"){$("sendTitle").textContent="Hazırlanıyor…";const p=document.createElement("p");p.className="busyline";p.textContent=o&&o.msg||"Bir kaç saniye sürebilir.";body.append(p);return}
+  if(state==="ready"){$("sendTitle").textContent="Dosya hazır";const p=document.createElement("p");p.innerHTML="<b></b><br><span></span>";p.firstChild.textContent=o.name;p.lastChild.textContent=fmtSize(o.blob.size);body.append(p);
+    const file=new File([o.blob],o.name,{type:o.mime});const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch{return false}})());
+    btn("ghost","Kapat",()=>{d.hidden=true});btn(canShare?"ghost":"","İndir",()=>{save(o);d.hidden=true});
+    if(canShare)btn("","Gönder",async()=>{try{await navigator.share({files:[file],title:o.name});d.hidden=true}catch(e){if(!e||e.name!=="AbortError"){save(o);d.hidden=true}}});return}
+  if(state==="error"){$("sendTitle").textContent="Hazırlanamadı";const p=document.createElement("p");p.textContent=o&&o.msg||"Dosya hazırlanamadı.";body.append(p);btn("","Kapat",()=>{d.hidden=true})}}
+function save(o){const a=document.createElement("a");a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("İndirildi. WhatsApp ya da e-postada ataç → Belge ile gönderebilirsin.")}
+async function deliver(blob,name,mime){sendSheet("ready",{blob,name,mime})}
 let exporting=false;
-async function runExport(fn){if(exporting||!cur)return;exporting=true;toast("Hazırlanıyor…");try{flushEk();await fn()}catch(e){toast("Dosya hazırlanamadı.")}finally{exporting=false}}
-function exportForAuthor(){return pdfBook()?exportPdf():exportDocx()}
+async function runExport(fn,msg){if(exporting||!cur)return;exporting=true;sendSheet("busy",{msg});
+  await new Promise(r=>setTimeout(r,60));   // let the sheet paint first
+  try{flushEk();await fn()}catch(e){sendSheet("error")}finally{exporting=false}}
+function exportForAuthor(){return pdfBook()?exportPdf(true):exportDocx()}
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.append(sc)})}
 // the author's copy: the original PDF with every mark drawn on it, numbered notes, and a last page listing the notes
-async function exportPdf(){await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;
-  const pdf=await L.PDFDocument.load(cur.rec.data.slice(0),{ignoreEncryption:true});const font=await pdf.embedFont(L.StandardFonts.HelveticaBold);
+async function exportPdf(onlyMarked){await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;
+  const srcDoc=await L.PDFDocument.load(cur.rec.data.slice(0),{ignoreEncryption:true,updateMetadata:false});let pdf=srcDoc,pageMap=null;
+  if(onlyMarked){ // a small file: only the pages that carry marks, each labelled with its page number in the book
+    const nums=[...new Set(ek.marks.filter(m=>m.v==="pdf").map(m=>m.p))].filter(n=>n>=1&&n<=srcDoc.getPageCount()).sort((a,b)=>a-b);
+    pdf=await L.PDFDocument.create();const copied=await pdf.copyPages(srcDoc,nums.map(n=>n-1));pageMap=new Map();
+    copied.forEach((pg,i)=>{pdf.addPage(pg);pageMap.set(nums[i],pg)})}const font=await pdf.embedFont(L.StandardFonts.HelveticaBold);
   const col=h=>{const n=parseInt(h.slice(1),16);return L.rgb((n>>16&255)/255,(n>>8&255)/255,(n&255)/255)};
   const notes=[];let k=0;const pages=pdf.getPages();
-  for(const m of sortedMarks()){if(m.note)notes.push({k:++k,m});if(m.v!=="pdf")continue;const pg=pages[m.p-1];if(!pg)continue;
+  if(pageMap){const lf=await pdf.embedFont(L.StandardFonts.Helvetica);for(const[n,pg]of pageMap){const bx=pg.getCropBox?pg.getCropBox():pg.getMediaBox();
+    const t="Sayfa "+n;pg.drawRectangle({x:bx.x+bx.width-78,y:bx.y+bx.height-24,width:70,height:18,color:L.rgb(.18,.37,.39),opacity:.9});pg.drawText(t,{x:bx.x+bx.width-72,y:bx.y+bx.height-18.5,size:10,font:lf,color:L.rgb(1,1,1)})}}
+  for(const m of sortedMarks()){if(m.note)notes.push({k:++k,m});if(m.v!=="pdf")continue;const pg=pageMap?pageMap.get(m.p):pages[m.p-1];if(!pg)continue;
     const bx=pg.getCropBox?pg.getCropBox():pg.getMediaBox(),W=bx.width,H=bx.height,X=u=>bx.x+u*W,Y=v=>bx.y+(1-v)*H,c=col(m.c);
     for(const r of m.r||[]){const lh=r[3]-r[1];
       if(m.t==="hl")pg.drawRectangle({x:X(r[0]),y:Y(r[3]),width:(r[2]-r[0])*W,height:lh*H,color:c,opacity:.38,blendMode:L.BlendMode.Multiply});
@@ -1887,7 +1917,7 @@ async function exportPdf(){await loadScript("lib/pdf-lib.min.js");const L=window
       ctx.fillStyle="#1C2422";wrapText(m.note,150,"30px system-ui,sans-serif",42,PW-240);y+=36}
     imgs.push(c.toDataURL("image/png"));
     for(const u of imgs){const png=await pdf.embedPng(u);const pg=pdf.addPage([595.28,841.89]);pg.drawImage(png,{x:0,y:0,width:595.28,height:841.89})}}
-  const bytes=await pdf.save();await deliver(new Blob([bytes],{type:"application/pdf"}),safeName(cur.name)+" - işaretli.pdf","application/pdf")}
+  const bytes=await pdf.save();await deliver(new Blob([bytes],{type:"application/pdf"}),safeName(cur.name)+(onlyMarked?" - işaretli sayfalar.pdf":" - işaretli.pdf"),"application/pdf")}
 // a Word list of every mark: page, kind, the words (struck, underlined or highlighted as marked) and the note
 async function exportDocx(){const x=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const para=(runs,opts)=>'<w:p>'+(opts||"")+runs+'</w:p>',run=(t,pr)=>'<w:r>'+(pr?'<w:rPr>'+pr+'</w:rPr>':'')+'<w:t xml:space="preserve">'+x(t)+'</w:t></w:r>';
@@ -2002,7 +2032,7 @@ function renderRate(){const box=$("nRate");box.textContent="";const m=cur&&cur.m
   const clr=el("button","rclear","Kaldır");clr.addEventListener("click",()=>{delete m.rating;rateOpen=false;metas.put(m);renderRate()});
   box.append(lab,inp,out,clr)}
 function openNotes(tab,rate){if(!ek)return;hidePop();rateOpen=!!rate;renderRate();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;setNoteMode(noteDraw);renderTabs();showNotesTab(tab||"notes")}
-function showNotesTab(t){notesTab=t;$("nShowNotes").setAttribute("aria-pressed",String(t==="notes"));$("nShowMarks").setAttribute("aria-pressed",String(t==="marks"));
+function showNotesTab(t){if(t==="marks"&&pdfBook())setTimeout(()=>loadScript("lib/pdf-lib.min.js").catch(()=>{}),400);notesTab=t;$("nShowNotes").setAttribute("aria-pressed",String(t==="notes"));$("nShowMarks").setAttribute("aria-pressed",String(t==="marks"));
   const isN=t==="notes";$("nTabs").hidden=!isN;$("nTools").hidden=!isN;nPaper.hidden=!isN;$("nQuotes").hidden=!isN;$("nMarks").hidden=isN;$("nDel").hidden=!isN;
   $("nShowMarks").textContent="Çizgiler"+(ek&&ek.marks.length?" ("+ek.marks.length+")":"");
   if(isN){sizePaper(true);loadNote()}else renderMarkList()}
@@ -2026,7 +2056,7 @@ function renderMarkList(){const box=$("nMarks");box.textContent="";const list=ek
   box.append(head);
   if(list.length){const act=document.createElement("div");act.className="mact";
     const b1=document.createElement("button");b1.className="btn small";b1.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Yazara gönder';
-    b1.title=pdfBook()?"Çizgilerin ve notların işlendiği PDF":"Çizgilerin ve notların Word dosyası olarak listesi";b1.addEventListener("click",()=>runExport(exportForAuthor));
+    b1.title=pdfBook()?"Çizgilerin ve notların işlendiği PDF":"Çizgilerin ve notların Word dosyası olarak listesi";b1.addEventListener("click",()=>{if(pdfBook())sendSheet("choose",{run:only=>runExport(()=>exportPdf(only),only?"İşaretli sayfalar hazırlanıyor…":"Tüm kitap hazırlanıyor. Büyük kitaplarda biraz sürebilir.")});else runExport(exportDocx)});
     const b2=document.createElement("button");b2.className="btn ghost small";b2.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Booker ile paylaş';
     b2.title="Kitap ve çizgiler tek dosyada; arkadaşın Booker'da açar";b2.addEventListener("click",()=>runExport(exportBooker));act.append(b1,b2);box.append(act)}
   for(const m of list){const r=document.createElement("div");r.className="mrow";
