@@ -353,6 +353,9 @@ button{font:inherit;color:inherit}
 .sendopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:1px solid var(--rule);background:var(--desk-2);color:var(--ink);border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer}
 .sendopt b{font-size:16px}.sendopt span{font-size:13px;color:var(--ink-soft)}
 .sendopt:active{border-color:var(--accent)}
+.tcols p.fn,.tcol p.fn{text-indent:0;font-size:.8em;line-height:1.45;color:var(--ps,#7A766D);margin:.15em 0 .15em;text-align:left}
+.tcols p:not(.fn) + p.fn,.tcol p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid var(--ps,#bbb);border-image:linear-gradient(90deg,var(--ps,#bbb) 0 30%,transparent 30%) 1}
+.tcols p.fn + p:not(.fn),.tcol p.fn + p:not(.fn){margin-top:.8em}
 </style>
 </head>
 <body>
@@ -557,7 +560,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 addEventListener("unhandledrejection",e=>{const r=e.reason;if(!cur||r&&/RenderingCancelled|Worker was destroyed|Transport destroyed/.test((r.name||"")+" "+(r.message||"")))e.preventDefault()});
 const coarse=matchMedia("(pointer:coarse)").matches;
 const app=$("app");
-const TEXT_VERSION=2;
+const TEXT_VERSION=3;   // 3: footnotes and their reference numbers are kept
 const FONT_MIN=13,FONT_MAX=32;
 const HL_COLORS=["#FFE14D","#8EE07A","#FF9AC8","#7CC8FF"];
 const UL_COLORS=["#D23B2E","#2A5BD7","#1B2328","#1E8A4C"];
@@ -1331,9 +1334,21 @@ function pdfSel(lines,A,B){if(A.l>B.l||(A.l===B.l&&A.k>B.k))[A,B]=[B,A];
   return{r,s:joinParts(parts)}}
 
 /* ============ text extraction (reflow) ============ */
+// the text was read again (footnotes now kept): move marks, pen strokes and quotes made in the text views to the same words
+function remapMarks(oldP,newP){const map=new Array(oldP.length);let j=0;
+  for(let i=0;i<oldP.length;i++){while(j<newP.length&&newP[j].c==="fn")j++;map[i]=Math.min(j,newP.length-1);j++}
+  const SUPS=/[⁰¹²³⁴⁵⁶⁷⁸⁹]/;
+  const off=(i,o)=>{const t=newP[map[i]]?newP[map[i]].t:"";let n=0,k=0;for(;k<t.length&&n<o;k++)if(!SUPS.test(t[k]))n++;return k};   // skip the raised numbers that are new
+  if(!ek)return;for(const m of ek.marks){if(m.v!=="yazi")continue;
+    if(m.segs&&m.segs.length)m.segs=m.segs.map(([i,a,b])=>map[i]==null?[i,a,b]:[map[i],off(i,a),off(i,b)]);
+    if(m.para!=null&&map[m.para]!=null)m.para=map[m.para]}
+  for(const n of ek.notes||[])for(const q of n.quotes||[])if(q.v==="yazi"&&q.para!=null&&map[q.para]!=null)q.para=map[q.para];
+  LS.set(posKey(cur.key),{...localPos(cur.key),para:cur.para!=null&&map[cur.para]!=null?map[cur.para]:cur.para});if(cur.para!=null&&map[cur.para]!=null)cur.para=map[cur.para];
+  saveEk()}
 async function getBookText(){
   if(cur.kind&&cur.kind!=="pdf")return cur.rec.text||[];
   if(cur.rec.text&&cur.rec.textV===TEXT_VERSION)return cur.rec.text;
+  const oldText=cur.rec.text&&cur.rec.text.length?cur.rec.text:null;
   const doc=cur.doc,N=doc.numPages,pages=[];
   for(let i=1;i<=N;i++){
     const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
@@ -1351,21 +1366,31 @@ async function getBookText(){
   const rep={};for(const p of pages){const seen=new Set();for(const L of p.lines.slice(0,2).concat(p.lines.slice(-2))){const k=norm(L.items.map(i=>i.s).join(" "));if(k&&!seen.has(k)){seen.add(k);rep[k]=(rep[k]||0)+1}}}
   const isRunning=L=>{const k=norm(L.items.map(i=>i.s).join(" "));return k.length>0&&k.length<70&&rep[k]>Math.max(3,pages.length*.15)};
   const paras=[];let curP=null;
-  const push=(t,pg,cls)=>{curP={t,p:pg,c:cls||""};paras.push(curP)};
+  // footnotes of a page wait until the paragraph running across the page break has ended, then follow it
+  let pend=[];const flushNotes=()=>{for(const f of pend)paras.push({t:f.t,p:f.p,c:"fn"});pend=[]};
+  const push=(t,pg,cls)=>{flushNotes();curP={t,p:pg,c:cls||""};paras.push(curP)};
+  const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹",toSup=d=>d.replace(/\d/g,c=>SUP[+c]);
   pages.forEach((p,pi)=>{
     const pgNo=pi+1;
     let ls=p.lines.filter(L=>!isRunning(L));
     if(ls.length&&/^\d{1,4}$/.test(ls[ls.length-1].items.map(i=>i.s).join("").trim()))ls=ls.slice(0,-1);
     let cut=ls.length;for(let i=ls.length-1;i>=0;i--){if(ls[i].sz<body*.88)cut=i;else break}
-    ls=ls.slice(0,cut);
-    if(!ls.length)return;
+    // the small type at the foot of the page: the book's footnotes, kept as notes of this page
+    const foot=ls.slice(cut);ls=ls.slice(0,cut);const pnotes=[];
+    if(foot.length){const fl=Math.min(...foot.map(L=>L.x));let cur2=null;
+      for(const L of foot){const t=L.items.map(i=>i.s).join(" ").replace(/\s+/g," ").trim();if(!t)continue;
+        if(!cur2||/^(\d{1,3}|[*†‡])[\s.)]/.test(t)||/^[¹²³⁴⁵⁶⁷⁸⁹⁰]/.test(t)||L.x-fl>L.sz*.8){cur2={t,p:pgNo};pnotes.push(cur2)}
+        else cur2.t=/[a-zçğıöşü][-‐­]$/i.test(cur2.t)?cur2.t.slice(0,-1)+t:cur2.t+" "+t}}
+    if(!ls.length){pend.push(...pnotes);return}
     const bodyLines=ls.filter(L=>Math.abs(L.sz-body)<body*.15);
     const left=bodyLines.length?Math.min(...bodyLines.map(L=>L.x)):Math.min(...ls.map(L=>L.x));
     const right=bodyLines.length?Math.max(...bodyLines.map(L=>L.x1)):p.w;
     let prevY=null;
     ls.forEach(L=>{
-      const words=L.items.filter(it=>!(it.sz<body*.8&&/^\d{1,2}$/.test(it.s.trim())));
+      const words=L.items;
       let txt="";for(let k=0;k<words.length;k++){const it=words[k];const prev=words[k-1];
+        // a small number in the line is a footnote reference: keep it, raised (¹ ²)
+        if(it.sz<body*.8&&/^\d{1,3}$/.test(it.s.trim())){txt=txt.replace(/\s+$/,"")+toSup(it.s.trim());continue}
         if(prev&&it.x-(prev.x+prev.w)>it.sz*.15&&!/\s$/.test(txt)&&!/^\s/.test(it.s))txt+=" ";txt+=it.s}
       txt=txt.replace(/\s+/g," ").trim();if(!txt)return;
       const indent=L.x-left;const width=L.x1-L.x;
@@ -1378,14 +1403,17 @@ async function getBookText(){
       if(startsNew){push(txt,pgNo,/^[—–]/.test(txt)?"d":"")}
       else{ if(/[a-zçğıöşüâîû]\s?[-‐­]$/i.test(curP.t)&&/^[a-zçğıöşüâîû]/.test(txt))curP.t=curP.t.replace(/\s?[-‐­]$/,"")+txt;else curP.t+=" "+txt}
     });
+    pend.push(...pnotes);
   });
+  flushNotes();
   const out=paras.filter(p=>p.t.trim());
+  if(oldText)remapMarks(oldText,out);
   cur.rec.text=out;cur.rec.textV=TEXT_VERSION;books.put(cur.rec);
   return out;
 }
 
 /* ============ Yazı view ============ */
-const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}";
+const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.tcols p{position:relative}.tcols p.fn{text-indent:0;font-size:.8em;line-height:1.45;opacity:.75;margin:.15em 0;text-align:left}.tcols p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid currentColor}.tcols p.fn + p:not(.fn){margin-top:.8em}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}";
 const fontData={};
 function fontCSS(f){if(fontData[f])return fontData[f];
   const job=(async()=>{const txt=await(await fetch("yazi/fonts.css")).text();const fam="B "+f[0].toUpperCase()+f.slice(1);let out="";
