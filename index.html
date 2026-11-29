@@ -161,7 +161,7 @@ button{font:inherit;color:inherit}
     <button class="icon-btn" id="btnLib" aria-label="Kitaplığa dön" hidden>
       <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl">Kitaplık</span>
     </button>
-    <div class="brand" id="brand">Sayfa Sayfa</div>
+    <div class="brand" id="brand">Booker</div>
     <div class="title" id="bookTitle"></div>
     <button class="icon-btn" id="btnAa" aria-expanded="false" aria-controls="panel" aria-label="Görünüm ve yazı boyutu" title="Görünüm ve yazı boyutu" hidden><span class="aa"><small>A</small>A</span></button>
     <button class="icon-btn" id="btnNight" aria-pressed="false" aria-label="Gece sayfası" title="Gece sayfası" hidden>
@@ -202,7 +202,7 @@ button{font:inherit;color:inherit}
         <p class="lede">PDF kitabını bir kez ekle. Kitap bu cihazda saklanır, kaldığın sayfa hatırlanır.</p>
       </div>
       <div class="install" id="installBox" hidden>
-        <p id="installText">Sayfa Sayfa'yı ana ekrana ekle; simgesinden tam ekran açılsın.</p>
+        <p id="installText">Booker'ı ana ekrana ekle; simgesinden tam ekran açılsın.</p>
         <button class="btn" id="btnInstall" hidden>Uygulamayı yükle</button>
       </div>
       <div class="drop" id="drop">
@@ -260,7 +260,7 @@ const standalone=matchMedia("(display-mode: fullscreen)").matches||matchMedia("(
 let deferred=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone){$("installBox").hidden=false;$("btnInstall").hidden=false}});
 $("btnInstall").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch{}deferred=null;$("installBox").hidden=true});
-addEventListener("appinstalled",()=>{$("installBox").hidden=true;toast("Sayfa Sayfa ana ekrana eklendi.")});
+addEventListener("appinstalled",()=>{$("installBox").hidden=true;toast("Booker ana ekrana eklendi.")});
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("installBox").hidden=false;$("installText").textContent="iPhone'da: Safari'de Paylaş düğmesine dokun, sonra \"Ana Ekrana Ekle\".";}
 
 /* storage */
