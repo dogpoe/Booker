@@ -94,7 +94,7 @@ button{font:inherit;color:inherit}
 .install p{margin:0;flex:1 1 220px;min-width:0}
 .shelf-h{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;font-weight:600}
 /* wooden bookcase: a plank under every row, dark back panel, books standing on the planks */
-.case{--row:168px;--plank:16px;--bh:126px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;column-gap:12px;
+.case{--row:178px;--plank:16px;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;column-gap:2px;
   padding:0 12px;min-height:calc(var(--row)*2 + 26px);border:12px solid #6E4424;border-bottom-width:14px;border-radius:4px;
   background:
    repeating-linear-gradient(to bottom,transparent 0 calc(var(--row) - var(--plank) - 26px),rgba(0,0,0,.28) calc(var(--row) - var(--plank)),
@@ -105,15 +105,16 @@ button{font:inherit;color:inherit}
 .vol{height:var(--row);display:flex;align-items:flex-end;padding:0 0 var(--plank);border:0;background:none;cursor:pointer;position:relative;
   -webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .vol:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.cover{position:relative;height:var(--bh);width:calc(var(--bh) * var(--ar,.7));border-radius:2px 5px 5px 2px;overflow:hidden;background:#3D6B5E;
-  box-shadow:5px -1px 10px -2px rgba(0,0,0,.55),1px 0 0 rgba(255,255,255,.12) inset;transition:transform .15s ease}
-.vol:active .cover{transform:translateY(-6px)}
-.cover img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:9%;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(255,255,255,.18) 55%,rgba(0,0,0,.12));z-index:1}
-.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 70%);z-index:1}
-.cover .t{position:absolute;inset:14px 10px 14px 16px;color:#F4EEDD;font:600 13px/1.25 var(--f-display);overflow:hidden;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;word-break:break-word}
-.rib{position:absolute;right:22%;bottom:calc(var(--plank) + var(--bh) - 4px);width:12px;height:22px;background:#E5283E;z-index:-1;
-  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);transform:rotate(180deg)}
+/* a closed book standing upright: only its spine shows, title running bottom to top */
+.spine{position:relative;width:var(--w);height:var(--h);border-radius:3px 3px 2px 2px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(255,255,255,.16) 28%,rgba(255,255,255,.04) 55%,rgba(0,0,0,.34)),var(--c);
+  box-shadow:3px 0 5px -1px rgba(0,0,0,.5),-1px 0 0 rgba(0,0,0,.25);transition:transform .15s ease}
+.vol:active .spine{transform:translateY(-8px)}
+.spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,rgba(120,90,30,.9),rgba(240,210,140,.95) 35%,rgba(150,110,40,.9));opacity:.85}
+.spine::before{top:9px}.spine::after{bottom:9px}
+.st{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--fg);font:600 12px/1.15 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(var(--h) - 30px);letter-spacing:.02em;padding:0 2px}
+.rib{position:absolute;left:calc(50% - 4px);bottom:calc(var(--plank) + var(--h) - 4px);width:8px;height:18px;background:#E5283E;z-index:-1;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);transform:rotate(180deg)}
 .ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--desk-2);font-size:14px}
 .ask span{flex:1 1 180px}
 .empty-note{position:absolute;left:0;right:0;top:calc(var(--row) - var(--plank) - 60px);text-align:center;color:#D9C7AE;font-size:14px;pointer-events:none}
@@ -422,20 +423,27 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 const shelf=$("shelf"),ask=$("ask");
 async function makeCover(doc){try{const pg=await doc.getPage(1);const v=pg.getViewport({scale:1});const sc=300/v.width;const vp=pg.getViewport({scale:sc});
   const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
-  await pg.render({canvasContext:ctx,viewport:vp}).promise;return{cover:c.toDataURL("image/jpeg",.82),ar:Math.min(1,Math.max(.5,v.width/v.height))}}catch{return{cover:null,ar:.7}}}
+  await pg.render({canvasContext:ctx,viewport:vp}).promise;
+  const t=document.createElement("canvas");t.width=12;t.height=16;const tc=t.getContext("2d");tc.drawImage(c,0,0,12,16);const d=tc.getImageData(0,0,12,16).data;
+  let r=0,g=0,bl=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];bl+=d[i+2]}const k=d.length/4;
+  const hex=x=>Math.round(x*.88).toString(16).padStart(2,"0");
+  return{cover:c.toDataURL("image/jpeg",.8),ar:Math.min(1,Math.max(.5,v.width/v.height)),ph:v.height,color:"#"+hex(r/k)+hex(g/k)+hex(bl/k)}}catch{return{cover:null,ar:.7,ph:700,color:null}}}
 let coverJob=false;
 async function fillCovers(list){if(coverJob||!pdfjs)return;coverJob=true;
-  for(const b of list){if(b.cover!==undefined||!lib.offsetParent)continue;
+  for(const b of list){if(b.color!==undefined||!lib.offsetParent)continue;
     try{const doc=await loadDoc(b.data);const c=await makeCover(doc);try{doc.destroy()}catch{}
-      const rec=await books.get(b.key);if(!rec)continue;rec.cover=c.cover;rec.ar=c.ar;await books.put(rec);
+      const rec=await books.get(b.key);if(!rec)continue;Object.assign(rec,c);await books.put(rec);
       const el=shelf.querySelector('[data-key="'+CSS.escape(b.key)+'"]');if(el)el.replaceWith(volEl({...rec,pos:localPos(rec.key)}))}catch{}}
   coverJob=false}
+const SPINE_COLORS=["#7A1F2B","#1E4D45","#264653","#5B3A29","#2F3E5C","#6B4E16","#3E2D4F"];
 function volEl(b){const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;v.title=b.name;
   const pct=Math.round((b.pos.page/(b.pages||1))*100);v.setAttribute("aria-label",b.name+", sayfa "+b.pos.page+" / "+b.pages);
-  const cv=document.createElement("div");cv.className="cover";cv.style.setProperty("--ar",b.ar||.7);
-  if(b.cover){const im=document.createElement("img");im.src=b.cover;im.alt="";im.draggable=false;cv.append(im)}
-  else{const t=document.createElement("div");t.className="t";t.textContent=b.name;cv.append(t)}
-  v.append(cv);
+  let hsh=0;for(const ch of b.key)hsh=(hsh*31+ch.charCodeAt(0))|0;
+  const col=b.color||SPINE_COLORS[Math.abs(hsh)%SPINE_COLORS.length];
+  const n=parseInt(col.slice(1),16),lum=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255;
+  const w=Math.round(Math.min(46,Math.max(22,18+(b.pages||100)/14))),h=Math.round(Math.min(150,Math.max(108,(b.ph||700)*.175)));
+  v.style.setProperty("--w",w+"px");v.style.setProperty("--h",h+"px");v.style.setProperty("--c",col);v.style.setProperty("--fg",lum>.6?"#2A2016":"#F6EEDC");
+  const sp=document.createElement("div");sp.className="spine";const st=document.createElement("span");st.className="st";st.textContent=b.name;sp.append(st);v.append(sp);
   if(b.pos.updatedAt&&b.pos.page>1&&pct<100){const r=document.createElement("i");r.className="rib";v.append(r)}
   // tap opens; holding the finger on a book (or right-click) offers to take it off the shelf
   let timer=null,held=false;
@@ -455,7 +463,7 @@ async function renderShelf(){
   shelf.textContent="";ask.hidden=true;shelf.style.position="relative";
   if(!list.length){const e=document.createElement("div");e.className="empty-note";e.textContent="Raf boş. PDF seç ile ilk kitabını koy.";shelf.append(e);return}
   for(const b of list)shelf.append(volEl(b));
-  fillCovers(list.filter(b=>b.cover===undefined));
+  fillCovers(list.filter(b=>b.color===undefined));
 }
 
 const fileIn=$("file"),drop=$("library");
@@ -472,8 +480,8 @@ async function addFile(f){
   try{const buf=await f.arrayBuffer();const doc=await loadDoc(buf);
     const key=(doc.fingerprints&&doc.fingerprints[0])||(f.name+"-"+f.size);
     const old=await books.get(key);
-    const cv=(old&&old.cover)?{cover:old.cover,ar:old.ar}:await makeCover(doc);
-    const rec={key,name:f.name.replace(/\.pdf$/i,""),pages:doc.numPages,data:buf,addedAt:old?old.addedAt:Date.now(),text:old&&old.text,textV:old&&old.textV,cover:cv.cover,ar:cv.ar};
+    const cv=(old&&old.color!==undefined)?{cover:old.cover,ar:old.ar,ph:old.ph,color:old.color}:await makeCover(doc);
+    const rec={key,name:f.name.replace(/\.pdf$/i,""),pages:doc.numPages,data:buf,addedAt:old?old.addedAt:Date.now(),text:old&&old.text,textV:old&&old.textV,...cv};
     await books.put(rec);openBook(key,{doc,rec});
   }catch{toast("PDF açılamadı. Dosya bozuk ya da parola korumalı olabilir.")}
 }
@@ -651,7 +659,11 @@ function domCurlDraw(t,P,fade){const g=t.g,{W,H,dpr}=g,C=t.C,D=t.dom;
   D.flap.style.transform="matrix("+[1-2*n.x*n.x,-2*n.x*n.y,-2*n.x*n.y,1-2*n.y*n.y,k*n.x,k*n.y].map(v=>v.toFixed(5)).join(",")+")";
   D.flap.style.clipPath=polyCSS(fold);D.flap.style.opacity=String(.13*fade)}
 async function beginTurn(dir,top){const from=eng.page,to=from+dir;if(to<1||to>eng.total)return null;busy=true;hidePop();
-  if(eng.kind==="text"){
+  let a,b;
+  if(eng.kind==="text"){let ims=null;
+    try{ims=await Promise.race([Promise.all([eng.image(from),eng.image(to)]),new Promise(r=>setTimeout(()=>r(null),1500))])}catch{}
+    if(ims&&ims[0]&&ims[1]){a=ims[0];b=ims[1]}}
+  if(eng.kind==="text"&&!a){
     // front page = the one lifting; base shows what lies underneath
     const frontView=await eng.face(dir>0?from:to);if(dir>0)await eng.setBase(to);
     const g=curlSetup();const C={x:g.W,y:top?0:g.H};const P0=dir>0?{x:C.x,y:C.y}:{x:-g.W,y:C.y};
@@ -661,7 +673,7 @@ async function beginTurn(dir,top){const from=eng.page,to=from+dir;if(to<1||to>en
     Object.assign(flap.style,{left:g.ox+"px",top:g.oy+"px",width:g.W+"px",height:g.H+"px",opacity:"0"});
     stage.append(sh,front);wrap.append(flap);
     turn={dir,from,to,C,P:{...P0},P0,g,dom:{sh,front,flap}};curlC.hidden=false;drawTurn();return turn}
-  let a,b;try{[a,b]=await Promise.all([eng.face(from),eng.face(to)])}catch{busy=false;return null}
+  if(!a){try{[a,b]=await Promise.all([eng.face(from),eng.face(to)])}catch{busy=false;return null}}
   const g=curlSetup();const C={x:g.W,y:top?0:g.H};const P0=dir>0?{x:C.x,y:C.y}:{x:-g.W,y:C.y};
   turn={dir,from,to,front:dir>0?a:b,under:dir>0?b:a,C,P:{...P0},P0,g};curlC.hidden=false;drawTurn();return turn}
 function animTurn(to,arc,ms){const t=turn;const from=constrain(t.P,t.C,t.g.W,t.g.H);
@@ -903,10 +915,20 @@ async function getBookText(){
 }
 
 /* ============ Yazı view ============ */
+const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}";
+const fontData={};
+function fontCSS(f){if(fontData[f])return fontData[f];
+  const job=(async()=>{const txt=await(await fetch("yazi/fonts.css")).text();const fam="B "+f[0].toUpperCase()+f.slice(1);let out="";
+    for(const b of txt.match(/@font-face\s*\{[^}]*\}/g)||[]){if(!b.includes("'"+fam+"'")||!/font-style:\s*normal/.test(b))continue;const m=b.match(/url\(([^)]+)\)/);if(!m)continue;
+      const buf=new Uint8Array(await(await fetch("yazi/"+m[1])).arrayBuffer());let bin="";for(let i=0;i<buf.length;i+=32768)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
+      out+=b.replace(m[0],"url(data:font/woff2;base64,"+btoa(bin)+")")}
+    return out})();
+  fontData[f]=job;job.catch(()=>{delete fontData[f]});return job}
 function textEngine(){
   let paras=null,geo=null,colsA=null,colsB=null,viewA=null,viewB=null,folioA=null,folioB=null,starts=[],tops=[];
   let idx=new Map();
-  function buildIdx(extra){idx=new Map();const list=ek?ek.marks.filter(m=>m.v==="yazi"):[];if(extra)list.push(extra);
+  let imgCache=new Map(),mver=0,pfTimer=null;
+  function buildIdx(extra){if(!extra)mver++;idx=new Map();const list=ek?ek.marks.filter(m=>m.v==="yazi"):[];if(extra)list.push(extra);
     for(const m of list)for(const[i,s,e]of m.segs){if(!idx.has(i))idx.set(i,[]);idx.get(i).push({s,e,m})}}
   function paraEl(i){const p=paras[i];const el=document.createElement("p");const h=p.c==="h";
     el.className=(p.c||"")+(!h&&i>0&&paras[i-1].c==="h"?" ni":"");el.dataset.i=i;
@@ -980,7 +1002,20 @@ function textEngine(){
       cols.replaceChildren(...nodes);
       cols.style.transform=n>k?"translateX("+(-(n-k)*geo.step)+"px)":"";folio.textContent=n+" / "+E.total},
     face(n){E.render(colsB,folioB,n);return Promise.resolve(viewB.view)},
-    setBase(n){E.render(colsA,folioA,n);return Promise.resolve()},
+    setBase(n){E.render(colsA,folioA,n);E.prefetch(n);return Promise.resolve()},
+    // the page drawn as a picture (an SVG of the same text, fonts embedded), so turning it costs no text layout
+    image(n){const g=geo;const key=[n,bookFont,fontPx,tone,g.w,g.h,mver].join("|");if(imgCache.has(key))return imgCache.get(key);
+      const job=(async()=>{const fcss=await fontCSS(bookFont);
+        const v=mkView();v.cols.style.cssText=colsA.style.cssText;E.render(v.cols,v.folio,n);
+        const cs=getComputedStyle(viewA.view),bg=cs.backgroundColor;
+        v.view.style.cssText="background:"+bg+";color:"+cs.color;v.folio.style.color=getComputedStyle(folioA).color;
+        const html=new XMLSerializer().serializeToString(v.view);
+        const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+g.w+'" height="'+g.h+'"><foreignObject x="0" y="0" width="'+g.w+'" height="'+g.h+'"><div xmlns="http://www.w3.org/1999/xhtml" lang="tr" style="position:relative;width:'+g.w+'px;height:'+g.h+'px"><style>'+fcss+TCSS+'</style>'+html+'</div></foreignObject></svg>';
+        const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
+        try{const im=new Image();im.src=url;await im.decode();const dpr=Math.min(devicePixelRatio||1,2);
+          const c=document.createElement("canvas");c.width=Math.round(g.w*dpr);c.height=Math.round(g.h*dpr);const ctx=c.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);return c}
+        finally{URL.revokeObjectURL(url)}})();
+      imgCache.set(key,job);job.catch(()=>imgCache.delete(key));while(imgCache.size>6)imgCache.delete(imgCache.keys().next().value);return job},
     preview(_n,extra){buildIdx(extra);E.render(colsA,folioA,E.page)},
     refresh(){buildIdx();E.render(colsA,folioA,E.page)},
     repaint(){E.refresh()},
@@ -999,8 +1034,8 @@ function textEngine(){
         if(e>s){segs.push([i,s,e]);parts.push(t.slice(s,e))}}
       return{segs,s:parts.join(" "),p:segs.length?paras[segs[0][0]].p:cur.pdfPage}},
     markAt(x,y){const el=document.elementFromPoint(x,y);const s=el&&el.closest&&el.closest("[data-m]");if(!s||!ek)return null;return ek.marks.find(m=>m.id===s.dataset.m)||null},
-    prefetch(){},
-    async relayout(){const keep=cur.para;await E.layout();cur.para=keep},
+    prefetch(n){clearTimeout(pfTimer);pfTimer=setTimeout(()=>{for(const d of[1,-1]){const p=n+d;if(p>=1&&p<=E.total)E.image(p).catch(()=>{})}},200)},
+    async relayout(){const keep=cur.para;imgCache.clear();await E.layout();cur.para=keep},
     destroy(){}};
   function mkView(){const view=document.createElement("div");view.className="tview";const cols=document.createElement("div");cols.className="tcols";const folio=document.createElement("div");folio.className="tfolio";view.append(cols,folio);return{view,cols,folio}}
   function paraAt(n){let lo=0,hi=starts.length-1,ans=0;while(lo<=hi){const m=(lo+hi)>>1;if(starts[m]<=n){ans=m;lo=m+1}else hi=m-1}
@@ -1013,9 +1048,7 @@ const tools=$("tools"),swatches=$("swatches");
 function setTool(t,silent){tool=(t&&tool!==t)?t:null;app.classList.toggle("pen",!!tool);
   $("toolHl").setAttribute("aria-pressed",String(tool==="hl"));$("toolUl").setAttribute("aria-pressed",String(tool==="ul"));
   renderSwatches();hidePop();
-  if(tool&&!silent){toast((tool==="hl"?"Fosforlu kalem açık.":"Altını çizme kalemi açık.")+" Parmağını satırın üstünde kaydır."+(eng&&eng.kind==="scroll"?" Kalem açıkken sayfa kaymaz.":""));
-    if(eng&&eng.kind!=="text")pageLines(eng.page).catch(()=>{})}
-  else if(!t&&!silent&&tool===null)toast("Kalem kapandı.")}
+  if(tool&&eng&&eng.kind!=="text")pageLines(eng.page).catch(()=>{})}
 function renderSwatches(){$("dotHl").style.background=colors.hl;$("dotUl").style.background=colors.ul;swatches.textContent="";swatches.hidden=!tool;if(!tool)return;
   for(const c of tool==="hl"?HL_COLORS:UL_COLORS){const b=document.createElement("button");b.className="sw";b.style.background=c;b.setAttribute("aria-label","Renk");b.setAttribute("aria-pressed",String(colors[tool]===c));
     b.addEventListener("click",()=>{colors[tool]=c;LS.set("renk:"+tool,c);renderSwatches()});swatches.append(b)}}
@@ -1069,7 +1102,7 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav")||!e.isPrimar
     else{const s=eng.hit(e.clientX,e.clientY);const pen={s};ptr.pen=pen;if(s)pageLines(s.n).then(L=>{pen.lines=L},()=>{pen.lines=[]})}}
 });
 wrap.addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id||ptr.closePanel)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;
-  const now=Date.now(),dt=now-ptr.lt;if(dt>0)ptr.vx=.6*ptr.vx+.4*((e.clientX-ptr.lx)/dt);ptr.lx=e.clientX;ptr.lt=now;
+  const now=Date.now(),dt=now-ptr.lt;if(dt>0){const w=Math.exp(-dt/60);ptr.vx=w*ptr.vx+(1-w)*((e.clientX-ptr.lx)/dt)};ptr.lx=e.clientX;ptr.lt=now;
   if(ptr.pen){if(!ptr.mode&&Math.hypot(dx,dy)>6){ptr.mode="pen";try{wrap.setPointerCapture(e.pointerId)}catch{}}
     if(ptr.mode==="pen")penMove(ptr.pen,e);return}
   if(ptr.mode==="turn"){if(turn){turn.P={x:turn.P0.x+dx*2,y:turn.P0.y+dy*.8};drawTurn()}return}
