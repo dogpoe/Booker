@@ -60,7 +60,7 @@ button{font:inherit;color:inherit}
 @media (max-width:560px){.lbl{display:none}}
 
 /* settings panel */
-.panel{position:fixed;z-index:9;top:calc(58px + var(--st));right:max(10px,var(--sr));width:min(330px,calc(100vw - 20px));background:var(--desk);border:1px solid var(--rule);border-radius:14px;padding:14px;display:grid;gap:14px;box-shadow:0 14px 34px -12px var(--shadow)}
+.panel{position:fixed;z-index:9;top:calc(58px + var(--st));right:max(10px,var(--sr));width:min(330px,calc(100vw - 20px));max-height:calc(100% - 68px - var(--st));overflow-y:auto;overscroll-behavior:contain;background:var(--desk);border:1px solid var(--rule);border-radius:14px;padding:14px;display:grid;gap:14px;box-shadow:0 14px 34px -12px var(--shadow)}
 .panel h3{margin:0 0 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--desk-2);border-radius:10px;padding:3px;gap:3px}
 .seg.two{grid-template-columns:1fr 1fr}
@@ -316,6 +316,11 @@ button{font:inherit;color:inherit}
 .tcol p.h + p,.tcol p.ni{text-indent:0}
 .tcol .m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tcol .m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}
+@media (orientation:landscape) and (max-height:560px){
+  .panel{width:min(640px,calc(100vw - 20px));grid-template-columns:1fr 1fr;column-gap:18px;row-gap:10px;top:calc(52px + var(--st));max-height:calc(100% - 60px)}
+  .panel h3{margin-bottom:4px}.themes button{width:40px;height:40px}}
+/* two pages side by side: a soft fold down the middle */
+.spread .base::after{background:linear-gradient(90deg,rgba(0,0,0,0) 44%,rgba(0,0,0,.10) 49.6%,rgba(0,0,0,.18) 50%,rgba(0,0,0,.08) 50.6%,rgba(0,0,0,0) 56%)}
 </style>
 </head>
 <body>
@@ -356,6 +361,13 @@ button{font:inherit;color:inherit}
         <button data-size="1" aria-label="Orta"><span style="font-size:17px">A</span></button>
         <button data-size="2" aria-label="Büyük"><span style="font-size:21px">A</span></button>
         <button data-size="3" aria-label="Çok büyük"><span style="font-size:26px">A</span></button>
+      </div>
+    </div>
+    <div id="landRow">
+      <h3>Yatayda</h3>
+      <div class="seg two" role="group" aria-label="Yatay ekranda sayfa">
+        <button data-land="tek"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="1.5"/></svg>Tek sayfa</button>
+        <button data-land="cift"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="9" height="14" rx="1"/><rect x="12.5" y="5" width="9" height="14" rx="1"/></svg>İki sayfa</button>
       </div>
     </div>
     <div>
@@ -547,7 +559,15 @@ let face=LS.get("yuz",null)||(mode==="yazi"?bookFont:"orijinal");
 let sizeIdx=LS.get("boy",null);if(sizeIdx==null)sizeIdx=SIZES.reduce((bi,v,i)=>Math.abs(v-fontPx)<Math.abs(SIZES[bi]-fontPx)?i:bi,1);
 fontPx=SIZES[sizeIdx];if(face!=="orijinal")bookFont=face;
 let sizeOrig=LS.get("boyorj",0);const ZOOMS=[1,1.3,1.6,2];
-const modeFor=()=>face==="orijinal"?(sizeOrig>0?(reading==="kaydir"?"reflowkaydir":"reflow"):(reading==="kaydir"?"kaydir":"sayfa")):(reading==="kaydir"?"yazikaydir":"yazi");
+// landscape: one big page (phones) or two pages like an open book (tablets)
+const landQ=matchMedia("(orientation: landscape)");const isTablet=Math.min(screen.width,screen.height)>=600;
+let land=LS.get("yatay",isTablet?"cift":"tek");
+const landOn=()=>landQ.matches&&innerHeight<innerWidth;
+const modeFor=()=>{if(face!=="orijinal")return reading==="kaydir"?"yazikaydir":"yazi";
+  if(reading==="kaydir")return sizeOrig>0?"reflowkaydir":"kaydir";
+  if(sizeOrig>0)return"reflow";
+  if(landOn())return land==="cift"?"spread":"reflow";   // landscape, printed size: page to full width, or two pages
+  return"sayfa"};
 mode=modeFor();
 let tool=null;                            // null | "hl" (fosforlu) | "ul" (altını çiz)
 const colors={hl:LS.get("renk:hl",HL_COLORS[0]),ul:LS.get("renk:ul",UL_COLORS[0])};
@@ -796,7 +816,7 @@ async function startEngine(){
   reader.classList.toggle("text-mode",mode==="yazi"||mode==="yazikaydir");
   reader.classList.toggle("scroll-mode",mode==="kaydir"||mode==="yazikaydir");
   reader.classList.toggle("scroll-mode",mode==="kaydir"||mode==="yazikaydir"||mode==="reflowkaydir");
-  eng=mode==="yazi"?textEngine():mode==="yazikaydir"?textScrollEngine():mode==="kaydir"?scrollEngine():mode==="reflow"?reflowEngine():mode==="reflowkaydir"?reflowScrollEngine():flatEngine();
+  eng=mode==="yazi"?textEngine():mode==="yazikaydir"?textScrollEngine():mode==="kaydir"?scrollEngine():mode==="reflow"?reflowEngine():mode==="spread"?spreadEngine():mode==="reflowkaydir"?reflowScrollEngine():flatEngine();
   await eng.init();
   slider.max=eng.total;pageTotal.textContent=eng.total;
   updateUI();syncPanel();
@@ -858,7 +878,7 @@ function constrain(P,C,W,H){const top=C.y===0;const S1={x:0,y:C.y},S2={x:0,y:top
   let vx=P.x-S1.x,vy=P.y-S1.y,l=Math.hypot(vx,vy);if(l>W){P={x:S1.x+vx*W/l,y:S1.y+vy*W/l}}
   const D=Math.hypot(W,H);vx=P.x-S2.x;vy=P.y-S2.y;l=Math.hypot(vx,vy);if(l>D){P={x:S2.x+vx*D/l,y:S2.y+vy*D/l}}
   return P}
-function curlDraw(g,front,under,P,C,fade){
+function curlDraw(g,front,under,P,C,fade,back){
   const{ctx,W,H,dpr,ox,oy}=g;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,curlC.width,curlC.height);
   ctx.setTransform(dpr,0,0,dpr,ox*dpr,oy*dpr);
   const dx=C.x-P.x,dy=C.y-P.y,d=Math.hypot(dx,dy);
@@ -884,6 +904,11 @@ function curlDraw(g,front,under,P,C,fade){
   polyPath(ctx,flap);ctx.fillStyle=g.paper;ctx.fill();ctx.restore();
   polyPath(ctx,flap);ctx.fillStyle=g.paper;ctx.fill();
   polyPath(ctx,flap);ctx.clip();
+  if(back){ // the leaf's other side is the next page, seen as it lands on the left
+    const k2=2*(M.x*n.x+M.y*n.y);ctx.save();ctx.transform(1-2*n.x*n.x,-2*n.x*n.y,-2*n.x*n.y,1-2*n.y*n.y,k2*n.x,k2*n.y);ctx.transform(-1,0,0,1,W,0);ctx.drawImage(back,0,0,W,H);ctx.restore();
+    const ex={x:M.x-n.x*d/2,y:M.y-n.y*d/2},gr=ctx.createLinearGradient(M.x,M.y,ex.x,ex.y);
+    gr.addColorStop(0,"rgba(0,0,0,.28)");gr.addColorStop(.12,"rgba(0,0,0,.08)");gr.addColorStop(.35,"rgba(255,255,255,.12)");gr.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=gr;ctx.fillRect(-W*2,-H*2,W*5,H*5);ctx.restore();return}
   // the print shows faintly through the back of the paper
   ctx.save();ctx.globalAlpha=fade*.12;const k=2*(M.x*n.x+M.y*n.y);
   ctx.transform(1-2*n.x*n.x,-2*n.x*n.y,-2*n.x*n.y,1-2*n.y*n.y,k*n.x,k*n.y);ctx.drawImage(front,0,0,W,H);ctx.restore();
@@ -896,7 +921,7 @@ function curlDraw(g,front,under,P,C,fade){
 }
 function drawTurn(){const t=turn;if(!t)return;const P=constrain(t.P,t.C,t.g.W,t.g.H);
   const fade=P.x<-t.g.W*.55?Math.max(0,(P.x+t.g.W)/(t.g.W*.45)):1;
-  if(t.dom)domCurlDraw(t,P,fade);else curlDraw(t.g,t.front,t.under,P,t.C,fade)}
+  if(t.dom)domCurlDraw(t,P,fade);else curlDraw(t.g,t.front,t.under,P,t.C,fade,t.back)}
 // Yazı view: the page is real text, not a picture. The part that stays is clipped out of the front page,
 // the lifted part is a mirrored copy seen faintly through the paper; shadows and paper come from canvases.
 const polyCSS=p=>p.length>2?"polygon("+p.map(q=>q.x.toFixed(1)+"px "+q.y.toFixed(1)+"px").join(",")+")":"polygon(0 0,0 0,0 0)";
@@ -946,6 +971,12 @@ async function beginTurn(dir,top){const from=eng.page;busy=true;let to;
     Object.assign(flap.style,{left:g.ox+"px",top:g.oy+"px",width:g.W+"px",height:g.H+"px",opacity:"0"});
     stage.append(sh,front);wrap.append(flap);
     turn={dir,from,to,C,P:{...P0},P0,g,dom:{sh,front,flap}};curlC.hidden=false;drawTurn();return turn}
+  if(eng.spread){ // only the right-hand leaf turns
+    let front,under,back;try{const pg=p=>eng.pageImg(p);
+      if(dir>0)[front,under,back]=await Promise.all([pg(from+1),pg(to+1),pg(to)]);
+      else{[front,under,back]=await Promise.all([pg(to+1),pg(from+1),pg(from)]);await eng.setPair(to,from+1)}}catch{busy=false;return null}
+    const g=curlSetup();g.W=g.W/2;g.ox+=g.W;const C={x:g.W,y:top?0:g.H};const P0=dir>0?{x:C.x,y:C.y}:{x:-g.W,y:C.y};
+    turn={dir,from,to,front,under,back,C,P:{...P0},P0,g};curlC.hidden=false;drawTurn();return turn}
   if(!a){try{[a,b]=await Promise.all([eng.face(from),eng.face(to)])}catch{busy=false;return null}}
   const g=curlSetup();const C={x:g.W,y:top?0:g.H};const P0=dir>0?{x:C.x,y:C.y}:{x:-g.W,y:C.y};
   turn={dir,from,to,front:dir>0?a:b,under:dir>0?b:a,C,P:{...P0},P0,g};curlC.hidden=false;drawTurn();return turn}
@@ -956,6 +987,7 @@ function animTurn(to,arc,ms){const t=turn;const from=constrain(t.P,t.C,t.g.W,t.g
       t.P={x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e+(arc?Math.sin(Math.PI*e)*lift:0)};drawTurn();if(k<1)requestAnimationFrame(tick);else fin()};
     requestAnimationFrame(tick);setTimeout(fin,ms+500)})}
 async function endTurn(complete){const t=turn;if(!t){busy=false;drain();return}
+  if(eng.spread&&!complete&&t.dir<0)await eng.setBase(t.from);
   if(t.dom){if(!complete&&t.dir>0)await eng.setBase(t.from);t.dom.sh.remove();t.dom.flap.remove();t.dom.front.remove();t.dom.front.classList.remove("tfront");t.dom.front.style.clipPath=""}
   if(complete){eng.page=t.to;eng.track();savePos();try{await eng.setBase(t.to)}catch{}updateUI();eng.prefetch(t.to)}
   turn=null;const ctx=curlC.getContext("2d");ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,curlC.width,curlC.height);curlC.hidden=true;busy=false;drain()}
@@ -1009,6 +1041,39 @@ function pdfMarkAt(h){if(!h||!ek)return null;const ms=ek.marks.filter(m=>m.v==="
   for(let i=ms.length-1;i>=0;i--)for(const r of ms[i].r){const lh=r[3]-r[1];if(h.u>=r[0]-.01&&h.u<=r[2]+.01&&h.v>=r[1]-lh*.3&&h.v<=r[3]+lh*.5)return ms[i]}return null}
 
 /* ============ Sayfa view ============ */
+/* two printed pages side by side, like an open book; pages go in pairs 1–2, 3–4 … */
+function spreadEngine(){
+  let fit=null;const disp=document.createElement("canvas");
+  const odd=n=>Math.max(1,n%2?n:n-1);
+  const E={kind:"flat",ids:true,spread:true,total:cur.pdfTotal,page:odd(cur.pdfPage),
+    async init(){if(!cur.crop)await measureCrop();await E.layout();stage.classList.add("spread");await E.setBase(E.page);E.prefetch(E.page)},
+    async layout(){const pg=await cur.doc.getPage(1);const vp=pg.getViewport({scale:1});const cb=cropBox(),pw=vp.width*(cb.x1-cb.x0),ph=vp.height*(cb.y1-cb.y0),a=stageArea();
+      const sc=Math.max(.1,Math.min(a.w/(2*pw),a.h/ph));fit={w:Math.floor(pw*sc),h:Math.floor(ph*sc),dpr:Math.min(devicePixelRatio||1,2.5),cb};
+      stage.style.width=2*fit.w+"px";stage.style.height=fit.h+"px"},
+    async pageImg(p,extra){const c=document.createElement("canvas");c.width=Math.round(fit.w*fit.dpr);c.height=Math.round(fit.h*fit.dpr);
+      if(p<1||p>E.total){const x=c.getContext("2d");x.fillStyle=THEMES[tone].pg;x.fillRect(0,0,c.width,c.height);return c}
+      return composeInto(c,await raster(p,fit.w,fit.h,fit.cb,fit.dpr),p,fit.cb,fit.dpr,extra)},
+    async setPair(l,r,extra){const[a,b]=await Promise.all([E.pageImg(l,extra),E.pageImg(r,extra)]);disp.width=a.width*2;disp.height=a.height;
+      const x=disp.getContext("2d");x.drawImage(a,0,0);x.drawImage(b,a.width,0);if(disp.parentNode!==base){base.textContent="";base.append(disp)}},
+    setBase(id){E.page=odd(id);return E.setPair(E.page,E.page+1)},
+    async jump(n){await E.setBase(odd(Math.min(E.total,Math.max(1,n))))},
+    async neighbor(id,dir){const t=id+2*dir;return t>=1&&t<=E.total?t:null},
+    canStep(dir){return dir>0?E.page+2<=E.total:E.page>1},
+    atEnd(){return E.page+1>=E.total},uiPage(){return E.page},
+    track(){cur.pdfPage=E.page;cur.para=null},
+    face(){return E.pageImg(E.page)},
+    preview(_n,extra){E.setPair(E.page,E.page+1,extra)},refresh(){return E.setBase(E.page)},
+    repaint(){return E.setBase(E.page)},
+    prefetch(id){for(const p of[id+2,id+3,id-2,id-1])if(p>=1&&p<=E.total)raster(p,fit.w,fit.h,fit.cb,fit.dpr).catch(()=>{})},
+    hit(x,y){const r=stage.getBoundingClientRect();if(x<r.left||x>r.right||y<r.top||y>r.bottom)return null;const right=x>r.left+r.width/2,n=E.page+(right?1:0);
+      if(n>E.total)return null;const cb=fit.cb,ox=r.left+(right?r.width/2:0),w=r.width/2;
+      const map=(X,Y)=>({u:cb.x0+(X-ox)/w*(cb.x1-cb.x0),v:cb.y0+(Y-r.top)/r.height*(cb.y1-cb.y0)});return{n,...map(x,y),map}},
+    markAt(x,y){return pdfMarkAt(E.hit(x,y))},
+    async relayout(){await E.layout();await E.setBase(E.page)},
+    destroy(){stage.classList.remove("spread")}};
+  return E;
+}
+
 function flatEngine(){
   let fit=null,last=null;const disp=document.createElement("canvas");
   const E={kind:"flat",total:cur.pdfTotal,page:cur.pdfPage,
@@ -1431,7 +1496,8 @@ function reflowEngine(){
     // a PDF page's layout and where its screens start
     info(n){if(info.has(n))return info.get(n);const g=geo;
       const job=reflowPage(n,g.w-2*g.px,ZOOMS[sizeOrig]).then(lay=>{const H=g.h-g.pt-g.pb,starts=[0];let top=0;
-        for(const r of lay.rows){if(r.y+r.h-top>H&&r.y>top){top=r.y;starts.push(top)}}return{lay,starts}});
+        for(const r of lay.rows){if(r.y+r.h-top>H&&r.y>top){top=r.y;starts.push(top)}
+          while(r.y+r.h-top>H){top+=Math.floor(H*.94);starts.push(top)}}return{lay,starts}});
       info.set(n,job);job.catch(()=>info.delete(n));return job},
     async neighbor(id,dir){const n=Math.floor(id/1e4),s=id%1e4;
       if(dir>0){const I=await E.info(n);if(s+1<I.starts.length)return id+1;for(let m=n+1;m<=E.total;m++){const J=await E.info(m);if(J.lay.rows.length)return m*1e4}return null}
@@ -1796,6 +1862,8 @@ function syncPanel(){
   for(const b of document.querySelectorAll("[data-size]"))b.setAttribute("aria-pressed",String(+b.dataset.size===(face==="orijinal"?sizeOrig:sizeIdx)));
   for(const b of document.querySelectorAll("[data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===tone));
   $("sizeRow").hidden=false;
+  for(const b of document.querySelectorAll("[data-land]"))b.setAttribute("aria-pressed",String(b.dataset.land===land));
+  $("landRow").hidden=!(landOn()&&reading==="kitap"&&face==="orijinal"&&sizeOrig===0);
 }
 async function setMode(m){if(m===mode||!cur){mode=m;return}if(eng)eng.track&&eng.track();mode=m;LS.set("mod",mode);await startEngine();savePos()}
 // any change in the Aa menu: switch view if needed, otherwise re-set the text
@@ -1808,6 +1876,7 @@ for(const b of document.querySelectorAll("[data-read]"))b.addEventListener("clic
 for(const b of document.querySelectorAll("[data-face]"))b.addEventListener("click",()=>{face=b.dataset.face;LS.set("yuz",face);if(face!=="orijinal"){bookFont=face;LS.set("yazitipi",face)}applyLook()});
 for(const b of document.querySelectorAll("[data-size]"))b.addEventListener("click",()=>setSize(+b.dataset.size));
 for(const b of document.querySelectorAll("[data-theme]"))b.addEventListener("click",()=>setTone(b.dataset.theme));
+for(const b of document.querySelectorAll("[data-land]"))b.addEventListener("click",()=>{land=b.dataset.land;LS.set("yatay",land);applyLook()});
 function setSize(i){i=Math.min(SIZES.length-1,Math.max(0,i));
   if(face==="orijinal"){if(i===sizeOrig)return;sizeOrig=i;LS.set("boyorj",i);syncPanel();clearTimeout(lookTimer);lookTimer=setTimeout(async()=>{const m=modeFor();
     if(busy){setTimeout(()=>{sizeOrig=-1;setSize(i)},250);return}if(m!==mode)await setMode(m);else if(eng&&eng.relayout){busy=true;try{if(eng.track)eng.track();await eng.relayout()}finally{busy=false}updateUI()}},120);return}
@@ -1830,7 +1899,8 @@ let rt=null,lastSize=innerWidth+"x"+innerHeight;
 addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(async()=>{placeFoot();if(!notesEl.hidden)sizePaper();
   const s=innerWidth+"x"+innerHeight;if(!eng||s===lastSize||document.activeElement===pageInput)return;
   const [lw,lh]=lastSize.split("x").map(Number);if((coarse||innerWidth<700)&&innerWidth===lw&&innerHeight<lh&&innerHeight>lh*.4&&document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))return;lastSize=s;
-  if(busy)return;if(eng.track)eng.track();busy=true;try{await eng.relayout()}finally{busy=false}updateUI()},200)});
+  if(busy)return;syncPanel();const m=modeFor();if(m!==mode){await setMode(m);return}
+  if(eng.track)eng.track();busy=true;try{await eng.relayout()}finally{busy=false}updateUI()},200)});
 
 let tt=null;function toast(m,act){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);
   if(act){const b=document.createElement("button");b.textContent=act.label;b.addEventListener("click",()=>{t.hidden=true;act.fn()});t.append(b)}
