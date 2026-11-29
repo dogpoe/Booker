@@ -419,7 +419,7 @@ button{font:inherit;color:inherit}
       </div>
       <div class="pick">
         <button class="btn" id="btnPick"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Kitap / belge ekle</button>
-        <input type="file" id="file" accept=".pdf,.epub,.docx,.odt,.txt,.booker,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain" hidden>
+        <input type="file" id="file" accept=".pdf,.epub,.docx,.odt,.txt,.booker,application/zip,application/octet-stream,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain" hidden>
       </div>
       <section>
         <div class="shelf-head" id="libHead">
@@ -866,6 +866,9 @@ async function addPdf(f,opt){
   if(!pdfjs){toast("PDF okuyucu yüklenemedi. Uygulamayı kapatıp yeniden aç.");return}
   toast("Kitap hazırlanıyor…");
   try{const buf=await f.arrayBuffer();const doc=await loadDoc(buf);
+    // a PDF shared from Booker carries the clean book and the marks inside: open those instead
+    if(!opt){try{const at=await doc.getAttachments();if(at&&at["booker.json"]&&at["kitap.pdf"]){const info=JSON.parse(new TextDecoder().decode(at["booker.json"].content));
+      if(info&&info.app==="booker"){try{doc.destroy()}catch{}return addPdf(new File([at["kitap.pdf"].content],safeName(info.name)+".pdf",{type:"application/pdf"}),{marks:info.marks||[],name:info.name})}}}catch{}}
     const key=(doc.fingerprints&&doc.fingerprints[0])||(f.name+"-"+f.size);
     const old=await books.get(key);
     const cv=(old&&old.color!==undefined)?{cover:old.cover,ar:old.ar,ph:old.ph,color:old.color}:await makeCover(doc);
@@ -1887,7 +1890,7 @@ async function runExport(fn,msg){if(exporting||!cur)return;exporting=true;sendSh
 function exportForAuthor(){return pdfBook()?exportPdf(true):exportDocx()}
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.append(sc)})}
 // the author's copy: the original PDF with every mark drawn on it, numbered notes, and a last page listing the notes
-async function exportPdf(onlyMarked){await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;
+async function exportPdf(onlyMarked,booker){await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;
   const srcDoc=await L.PDFDocument.load(cur.rec.data.slice(0),{ignoreEncryption:true,updateMetadata:false});let pdf=srcDoc,pageMap=null;
   if(onlyMarked){ // a small file: only the pages that carry marks, each labelled with its page number in the book
     const nums=[...new Set(ek.marks.filter(m=>m.v==="pdf").map(m=>m.p))].filter(n=>n>=1&&n<=srcDoc.getPageCount()).sort((a,b)=>a-b);
@@ -1917,7 +1920,11 @@ async function exportPdf(onlyMarked){await loadScript("lib/pdf-lib.min.js");cons
       ctx.fillStyle="#1C2422";wrapText(m.note,150,"30px system-ui,sans-serif",42,PW-240);y+=36}
     imgs.push(c.toDataURL("image/png"));
     for(const u of imgs){const png=await pdf.embedPng(u);const pg=pdf.addPage([595.28,841.89]);pg.drawImage(png,{x:0,y:0,width:595.28,height:841.89})}}
-  const bytes=await pdf.save();await deliver(new Blob([bytes],{type:"application/pdf"}),safeName(cur.name)+(onlyMarked?" - işaretli sayfalar.pdf":" - işaretli.pdf"),"application/pdf")}
+  if(booker){ // a normal PDF anywhere; inside it, for Booker: the clean book and the editable marks
+    await pdf.attach(new Uint8Array(cur.rec.data),"kitap.pdf",{mimeType:"application/pdf",description:"Booker: kitabın aslı"});
+    await pdf.attach(new TextEncoder().encode(JSON.stringify({app:"booker",v:1,name:cur.name,marks:ek.marks})),"booker.json",{mimeType:"application/json",description:"Booker: çizgiler ve notlar"})}
+  const bytes=await pdf.save();
+  await deliver(new Blob([bytes],{type:"application/pdf"}),safeName(cur.name)+(booker?" (Booker).pdf":onlyMarked?" - işaretli sayfalar.pdf":" - işaretli.pdf"),"application/pdf")}
 // a Word list of every mark: page, kind, the words (struck, underlined or highlighted as marked) and the note
 async function exportDocx(){const x=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const para=(runs,opts)=>'<w:p>'+(opts||"")+runs+'</w:p>',run=(t,pr)=>'<w:r>'+(pr?'<w:rPr>'+pr+'</w:rPr>':'')+'<w:t xml:space="preserve">'+x(t)+'</w:t></w:r>';
@@ -1932,7 +1939,7 @@ async function exportDocx(){const x=t=>String(t).replace(/&/g,"&amp;").replace(/
     {name:"word/document.xml",data:doc}])[1];
   await deliver(blob,safeName(cur.name)+" - düzeltmeler.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document")}
 // one file with the book and its marks; opened with "Kitap / belge ekle" in another Booker
-async function exportBooker(){const ext=cur.kind==="pdf"?"pdf":cur.kind;const info={app:"booker",v:1,kind:ext,name:cur.name,file:"kitap."+ext,marks:ek.marks};
+async function exportBooker(){if(pdfBook())return exportPdf(false,true);const ext=cur.kind==="pdf"?"pdf":cur.kind;const info={app:"booker",v:1,kind:ext,name:cur.name,file:"kitap."+ext,marks:ek.marks};
   const blob=makeZip([{name:"booker.json",data:JSON.stringify(info)},{name:"kitap."+ext,data:new Uint8Array(cur.rec.data)}])[1];
   await deliver(blob,safeName(cur.name)+".booker","application/octet-stream")}
 async function importBooker(f){toast("Kitap hazırlanıyor…");
@@ -2058,7 +2065,7 @@ function renderMarkList(){const box=$("nMarks");box.textContent="";const list=ek
     const b1=document.createElement("button");b1.className="btn small";b1.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>Yazara gönder';
     b1.title=pdfBook()?"Çizgilerin ve notların işlendiği PDF":"Çizgilerin ve notların Word dosyası olarak listesi";b1.addEventListener("click",()=>{if(pdfBook())sendSheet("choose",{run:only=>runExport(()=>exportPdf(only),only?"İşaretli sayfalar hazırlanıyor…":"Tüm kitap hazırlanıyor. Büyük kitaplarda biraz sürebilir.")});else runExport(exportDocx)});
     const b2=document.createElement("button");b2.className="btn ghost small";b2.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Booker ile paylaş';
-    b2.title="Kitap ve çizgiler tek dosyada; arkadaşın Booker'da açar";b2.addEventListener("click",()=>runExport(exportBooker));act.append(b1,b2);box.append(act)}
+    b2.title=pdfBook()?"Her yerde açılan bir PDF; arkadaşın Booker'a eklerse çizgiler düzenlenebilir gelir":"Kitap ve çizgiler tek dosyada; arkadaşın Booker'da açar";b2.addEventListener("click",()=>runExport(exportBooker));act.append(b1,b2);box.append(act)}
   for(const m of list){const r=document.createElement("div");r.className="mrow";
     r.innerHTML='<i class="qc"></i><div style="min-width:0"><div class="qt"></div><div class="qp"></div></div><button class="icon-btn add"></button><button class="icon-btn del" aria-label="Çizgiyi sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
     r.querySelector(".qc").style.background=m.c;r.querySelector(".qt").textContent=m.s?"“"+m.s+"”":m.t==="pen"?"Sayfaya kalemle çizim":"Metinsiz işaret";
