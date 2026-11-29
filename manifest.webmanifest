@@ -1,6 +1,6 @@
 {
-  "name": "Sayfa Sayfa",
-  "short_name": "Sayfa Sayfa",
+  "name": "Booker",
+  "short_name": "Booker",
   "description": "PDF kitapları sayfa çevirerek oku; kaldığın sayfa hatırlanır.",
   "lang": "tr",
   "start_url": "./",
