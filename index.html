@@ -117,11 +117,23 @@ button{font:inherit;color:inherit}
 .vol.moving{opacity:.25}
 .carry{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-90%) rotate(-4deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
 .ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--desk-2);font-size:14px}
-.ask span{flex:1 1 180px}
+.ask span{flex:1 1 100%;font-family:var(--f-display);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{color:var(--ink-soft);padding:16px;border:1px solid var(--rule);border-radius:12px}
 .empty-note{position:absolute;left:0;right:0;top:calc(var(--line) - 70px);text-align:center;color:var(--ink-soft);font-size:14px;pointer-events:none}
 /* list view */
 .blist{display:flex;flex-direction:column}
+.veil2{position:fixed;inset:0;z-index:35;background:rgba(10,14,16,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet{width:min(440px,100%);background:var(--desk);border:1px solid var(--rule);border-radius:16px;padding:18px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+.sheet h3{margin:0 0 14px;font:600 18px var(--f-display)}
+.ebody{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.epreview{padding:4px 6px 8px;border-bottom:2px solid var(--rule)}
+.efields{display:flex;flex-direction:column;gap:6px;min-width:0}
+.efields label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-top:4px}
+.efields input{font:16px var(--f-ui);color:var(--ink);background:var(--desk-2);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;width:100%}
+.ecolors{display:grid;grid-template-columns:repeat(auto-fill,30px);gap:8px}
+.ecolors .sw.auto{font:700 12px var(--f-ui);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.eact{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.brow .side{display:flex;gap:2px}
 .brow{display:grid;grid-template-columns:10px 1fr auto;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--rule);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
 .brow .chip{width:10px;height:42px;border-radius:3px}
 .brow .nm{font-family:var(--f-display);font-size:17px;line-height:1.25;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -376,6 +388,21 @@ button{font:inherit;color:inherit}
     </button>
   </div>
   <div class="pop" id="pop" hidden></div>
+  <div class="veil2" id="edit" hidden>
+    <div class="sheet" role="dialog" aria-label="Kitabı düzenle">
+      <h3>Kitabı düzenle</h3>
+      <div class="ebody">
+        <div class="epreview"><div class="spine" id="editSpine" style="--w:46px;--h:150px"><span class="st"></span></div></div>
+        <div class="efields">
+          <label for="editName">Adı</label>
+          <input id="editName" type="text" autocomplete="off">
+          <label>Rengi</label>
+          <div class="ecolors" id="editColors"></div>
+        </div>
+      </div>
+      <div class="eact"><button class="btn ghost" id="editCancel">Vazgeç</button><button class="btn" id="editSave">Kaydet</button></div>
+    </div>
+  </div>
 
   <div class="notes" id="notes" hidden role="dialog" aria-label="Notlar">
     <header class="nbar">
@@ -490,7 +517,7 @@ const SPINE_COLORS=["#8C3A44","#2F5D54","#35566A","#6A4C3B","#44506E","#7A6430",
 function calm(hex){const n=parseInt(hex.slice(1),16);const mix=(v,t)=>Math.round(v*.78+t*.22);const dark=matchMedia("(prefers-color-scheme: dark)").matches;const t=dark?40:235;
   return"#"+[n>>16&255,n>>8&255,n&255].map(v=>mix(v,t).toString(16).padStart(2,"0")).join("")}
 function bookLook(b){let hsh=0;for(const ch of b.key)hsh=(hsh*31+ch.charCodeAt(0))|0;
-  const col=calm(b.color||SPINE_COLORS[Math.abs(hsh)%SPINE_COLORS.length]);
+  const col=b.userColor||calm(b.color||SPINE_COLORS[Math.abs(hsh)%SPINE_COLORS.length]);
   const n=parseInt(col.slice(1),16),lum=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255;
   return{col,fg:lum>.6?"#2A2016":"#F7F1E4",pct:Math.round((b.pos.page/(b.pages||1))*100),started:!!(b.pos.updatedAt)}}
 function progressText(b,L){return!L.started?"Yeni":L.pct>=100?"Bitti":"%"+L.pct}
@@ -539,20 +566,40 @@ document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:f
 document.addEventListener("pointermove",e=>{if(drag)moveDrag(e)});
 document.addEventListener("pointerup",e=>{if(drag)endDrag(e)});
 document.addEventListener("pointercancel",()=>{if(drag)endDrag(null)});
-function askRemove(b){ask.textContent="";const sp=document.createElement("span");sp.textContent="“"+b.name+"” raftan kaldırılsın mı?";
-  const yes=document.createElement("button");yes.className="btn danger small";yes.textContent="Kaldır";
-  const no=document.createElement("button");no.className="btn ghost small";no.textContent="Vazgeç";
-  yes.addEventListener("click",async()=>{ask.hidden=true;await books.del(b.key);renderShelf();toast("Kitap raftan kaldırıldı. PDF dosyan duruyor.")});
-  no.addEventListener("click",()=>{ask.hidden=true});
-  ask.append(sp,yes,no);ask.hidden=false;if(navigator.vibrate)try{navigator.vibrate(15)}catch{}}
+function askRemove(b){ask.textContent="";const sp=document.createElement("span");sp.textContent="“"+b.name+"”";
+  const mk=(cls,txt,fn)=>{const x=document.createElement("button");x.className="btn small "+cls;x.textContent=txt;x.addEventListener("click",fn);return x};
+  ask.append(sp,
+    mk("","Düzenle",()=>{ask.hidden=true;editBook(b)}),
+    mk("danger","Raftan kaldır",async()=>{ask.hidden=true;const rec=await books.get(b.key);await books.del(b.key);renderShelf();
+      toast("Kitap raftan kaldırıldı.",{label:"Geri getir",fn:async()=>{if(rec){await books.put(rec);renderShelf()}}})}),
+    mk("ghost","Vazgeç",()=>{ask.hidden=true}));
+  ask.hidden=false;if(navigator.vibrate)try{navigator.vibrate(15)}catch{}}
+/* edit a book's name and spine colour */
+const EDIT_COLORS=["#8C3A44","#B5523B","#C98B2E","#6B8E4E","#2F5D54","#3E7C8C","#35566A","#44506E","#574667","#7A4E6E","#6A4C3B","#5C5F66","#E6DFD0"];
+function editBook(b){const dlg=$("edit");let chosen=b.userColor||null;
+  const name=$("editName");name.value=b.name;const sw=$("editColors");sw.textContent="";
+  const prev=$("editSpine");
+  const paint=()=>{const L=bookLook({...b,userColor:chosen,name:name.value});prev.style.setProperty("--c",L.col);prev.style.setProperty("--fg",L.fg);prev.querySelector(".st").textContent=name.value||"Adsız";
+    for(const x of sw.children)x.setAttribute("aria-pressed",String((x.dataset.c||null)===chosen));fitTitle(prev.querySelector(".st"))};
+  const auto=document.createElement("button");auto.className="sw auto";auto.title="Kapağın rengi";auto.setAttribute("aria-label","Kapağın rengi");auto.textContent="A";
+  auto.style.background=calm(b.color||"#5C5F66");auto.addEventListener("click",()=>{chosen=null;paint()});sw.append(auto);
+  for(const c of EDIT_COLORS){const x=document.createElement("button");x.className="sw";x.dataset.c=c;x.style.background=c;x.setAttribute("aria-label","Renk");x.addEventListener("click",()=>{chosen=c;paint()});sw.append(x)}
+  name.oninput=paint;
+  $("editSave").onclick=async()=>{const nm=name.value.replace(/\s+/g," ").trim();if(!nm){name.focus();return}
+    const rec=await books.get(b.key);if(rec){rec.name=nm;if(chosen)rec.userColor=chosen;else delete rec.userColor;await books.put(rec)}
+    if(cur&&cur.key===b.key){cur.name=nm;$("bookTitle").textContent=nm}
+    dlg.hidden=true;renderShelf()};
+  $("editCancel").onclick=()=>{dlg.hidden=true};
+  dlg.hidden=false;paint();setTimeout(()=>name.focus(),50)}
 function rowEl(b){const L=bookLook(b);const r=document.createElement("div");r.className="brow";r.tabIndex=0;r.setAttribute("role","button");
-  r.innerHTML='<i class="chip"></i><div style="min-width:0"><div class="nm"></div><div class="mt"></div><div class="pbar"><i></i></div></div><button class="icon-btn" aria-label="Raftan kaldır"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
+  r.innerHTML='<i class="chip"></i><div style="min-width:0"><div class="nm"></div><div class="mt"></div><div class="pbar"><i></i></div></div><div class="side"><button class="icon-btn ed" aria-label="Düzenle" title="Adı ve rengi değiştir"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="icon-btn rm" aria-label="Raftan kaldır" title="Raftan kaldır"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>';
   r.querySelector(".chip").style.background=L.col;r.querySelector(".nm").textContent=b.name;
   r.querySelector(".mt").textContent=(L.started?"Sayfa "+b.pos.page+" / "+b.pages+" · "+progressText(b,L)+" · "+when(b.pos.updatedAt):b.pages+" sayfa · Yeni");
   r.querySelector(".pbar i").style.width=(L.started?L.pct:0)+"%";
   r.addEventListener("click",e=>{if(e.target.closest(".icon-btn"))return;openBook(b.key)});
   r.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===r)openBook(b.key)});
-  r.querySelector(".icon-btn").addEventListener("click",e=>{e.stopPropagation();askRemove(b)});return r}
+  r.querySelector(".ed").addEventListener("click",e=>{e.stopPropagation();editBook(b)});
+  r.querySelector(".rm").addEventListener("click",e=>{e.stopPropagation();askRemove(b)});return r}
 function when(t){const d=(Date.now()-t)/1000;if(d<90)return"az önce";if(d<3600)return Math.round(d/60)+" dk önce";if(d<86400)return Math.round(d/3600)+" saat önce";return new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}
 async function renderShelf(){
   const list=ordered((await books.all()).map(b=>({...b,pos:localPos(b.key)})));
@@ -899,6 +946,7 @@ function scrollEngine(){
 }
 
 async function measureCrop(){
+  const c0=cur;if(!c0)return;
   const n=cur.pdfTotal,picks=[...new Set([Math.round(n*.3),Math.round(n*.5),Math.round(n*.7)].map(x=>Math.min(Math.max(1,x),n)))];
   let box=null;
   for(const pn of picks){try{
@@ -912,6 +960,7 @@ async function measureCrop(){
     const b={x0:x0/c.width,y0:y0/c.height,x1:(x1+1)/c.width,y1:(y1+1)/c.height};
     box=box?{x0:Math.min(box.x0,b.x0),y0:Math.min(box.y0,b.y0),x1:Math.max(box.x1,b.x1),y1:Math.max(box.y1,b.y1)}:b;
   }catch{}}
+  if(cur!==c0)return;   // the book was closed meanwhile
   if(!box||(box.x1-box.x0)<.3||(box.y1-box.y0)<.3){cur.crop={x0:0,y0:0,x1:1,y1:1};return}
   cur.crop={x0:Math.max(0,box.x0-.025),y0:Math.max(0,box.y0-.02),x1:Math.min(1,box.x1+.025),y1:Math.min(1,box.y1+.02)};
   LS.set("kirpkutu:"+cur.key,cur.crop);
