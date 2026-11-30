@@ -1,5 +1,5 @@
 // K.Ü.N.T.: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v53";
+const SURUM = "sayfa-sayfa-v54";
 const DOSYALAR = [
   "./",
   "index.html",
@@ -33,15 +33,15 @@ const DOSYALAR = [
   "simge/his-28.webp",
   "simge/his-29.webp",
   "simge/his-30.webp",
-  "simge/b-apple-touch-icon-120.png",
-  "simge/b-apple-touch-icon-152.png",
-  "simge/b-apple-touch-icon-167.png",
-  "simge/b-apple-touch-icon.png",
-  "simge/b-favicon-32.png",
-  "simge/b-simge-1024.png",
-  "simge/b-simge-192.png",
-  "simge/b-simge-512.png",
-  "simge/b-simge-maskable-512.png",
+  "simge/k-apple-touch-icon-120.png",
+  "simge/k-apple-touch-icon-152.png",
+  "simge/k-apple-touch-icon-167.png",
+  "simge/k-apple-touch-icon.png",
+  "simge/k-favicon-32.png",
+  "simge/k-simge-1024.png",
+  "simge/k-simge-192.png",
+  "simge/k-simge-512.png",
+  "simge/k-simge-maskable-512.png",
   "yazi/fonts.css",
   "yazi/literata-italic-latin-ext.woff2",
   "yazi/literata-italic-latin.woff2",
