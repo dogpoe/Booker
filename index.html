@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- only this app's own files may run or be loaded; nothing is sent anywhere -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Booker</title>
+<title>K.Ü.N.T.</title>
 <meta name="description" content="PDF kitapları sayfa çevirerek oku; kaldığın sayfa hatırlanır.">
 <meta name="theme-color" content="#E4E8EA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191C" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Booker">
+<meta name="apple-mobile-web-app-title" content="K.Ü.N.T.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="yazi/fonts.css">
 <link rel="icon" type="image/png" sizes="32x32" href="simge/b-favicon-32.png">
@@ -395,7 +395,7 @@ button{font:inherit;color:inherit}
     <button class="icon-btn" id="btnLib" aria-label="Kitaplığa dön" hidden>
       <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl">Kitaplık</span>
     </button>
-    <div class="brand" id="brand">Booker</div>
+    <div class="brand" id="brand">K.Ü.N.T.</div>
     <div class="title" id="bookTitle"></div>
     <button class="icon-btn" id="btnAa" aria-expanded="false" aria-controls="panel" aria-label="Görünüm ve yazı boyutu" title="Görünüm ve yazı boyutu" hidden><span class="aa"><small>A</small>A</span></button>
     <button class="icon-btn" id="btnFull" aria-label="Tam ekran" title="Tam ekran" hidden>
@@ -457,7 +457,7 @@ button{font:inherit;color:inherit}
   <main class="library" id="library">
     <div class="lib-inner">
       <div class="install" id="installBox" hidden>
-        <p id="installText">Booker'ı ana ekrana ekle; simgesinden tam ekran açılsın.</p>
+        <p id="installText">K.Ü.N.T.'yi ana ekrana ekle; simgesinden tam ekran açılsın.</p>
         <button class="btn" id="btnInstall" hidden>Uygulamayı yükle</button>
       </div>
       <div class="pick">
@@ -618,7 +618,7 @@ const standalone=matchMedia("(display-mode: fullscreen)").matches||matchMedia("(
 let deferred=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone){$("installBox").hidden=false;$("btnInstall").hidden=false}});
 $("btnInstall").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch{}deferred=null;$("installBox").hidden=true});
-addEventListener("appinstalled",()=>{$("installBox").hidden=true;toast("Booker ana ekrana eklendi.")});
+addEventListener("appinstalled",()=>{$("installBox").hidden=true;toast("K.Ü.N.T. ana ekrana eklendi.")});
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$("installBox").hidden=false;$("installText").textContent="iPhone'da: Safari'de Paylaş düğmesine dokun, sonra \"Ana Ekrana Ekle\".";}
 
 /* storage: books (PDFs) and ekler (marks and notes) live in IndexedDB on this device */
@@ -951,7 +951,7 @@ async function toJpeg(d){try{const bm=await createImageBitmap(new Blob([d]));con
   const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));return b?new Uint8Array(await b.arrayBuffer()):null}catch{return null}}
 async function addComic(f){const title=f.name.replace(/\.(cbz|cbr)$/i,"");toast("Çizgi roman hazırlanıyor…");
   try{const buf=await f.arrayBuffer();const imgs=await comicImages(buf);if(!imgs.length){toast("Bu dosyada resim bulunamadı.");return}
-    await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;const pdf=await L.PDFDocument.create();pdf.setTitle(title);pdf.setProducer("Booker");
+    await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;const pdf=await L.PDFDocument.create();pdf.setTitle(title);pdf.setProducer("K.Ü.N.T.");
     for(let i=0;i<imgs.length;i++){const d=imgs[i].data;imgs[i].data=null;let img=null;
       try{img=d[0]===0xFF&&d[1]===0xD8?await pdf.embedJpg(d):d[0]===0x89&&d[1]===0x50?await pdf.embedPng(d):null}catch{img=null}
       if(!img){const j=await toJpeg(d);if(!j)continue;img=await pdf.embedJpg(j)}

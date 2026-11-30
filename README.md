@@ -1,4 +1,4 @@
-# Booker
+# K.Ü.N.T.
 
 PDF kitapları telefonda ve bilgisayarda okumak için küçük bir web uygulaması. Kitaplar, çizgiler ve notlar yalnız okuyanın cihazında saklanır; bu depoda kitap yok.
 

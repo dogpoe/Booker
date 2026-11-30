@@ -1,7 +1,7 @@
 {
-  "name": "Booker",
-  "short_name": "Booker",
-  "description": "PDF kitapları sayfa çevirerek oku; kaldığın sayfa hatırlanır.",
+  "name": "K.Ü.N.T.",
+  "short_name": "K.Ü.N.T.",
+  "description": "Kitap ve belgeleri oku, altını çiz, not al; kaldığın sayfa hatırlanır.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
