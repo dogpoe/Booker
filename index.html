@@ -42,6 +42,9 @@
   --desk:#15191C; --desk-2:#1E2428; --ink:#E3E8EA; --ink-soft:#97A4AB; --rule:#2F383D;
   --accent:#7FB5BA; --accent-ink:#0E1A1C; --paper:#F4F4F1; --shadow:rgba(0,0,0,.55); --danger:#E0796C;
   --veil:rgba(21,25,28,.95); color-scheme:dark}}
+/* reading screen surroundings chosen in the Aa menu: follow the device, or always light / dark */
+html[data-kenar="koyu"]{--desk:#15191C;--desk-2:#1E2428;--ink:#E3E8EA;--ink-soft:#97A4AB;--rule:#2F383D;--accent:#7FB5BA;--accent-ink:#0E1A1C;--shadow:rgba(0,0,0,.55);--danger:#E0796C;--veil:rgba(21,25,28,.95);color-scheme:dark}
+html[data-kenar="acik"]{--desk:#E4E8EA;--desk-2:#D6DCDF;--ink:#1B2328;--ink-soft:#56636B;--rule:#C3CCD1;--accent:#2C5D63;--accent-ink:#FFFFFF;--shadow:rgba(20,32,38,.28);--danger:#A3372B;--veil:rgba(228,232,234,.95);color-scheme:light}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--desk);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -423,6 +426,12 @@ button{font:inherit;color:inherit}
       </div>
     </div>
     <div>
+      <h3>Kenarlar</h3>
+      <div class="seg" role="group" aria-label="Sayfanın çevresinin rengi">
+        <button data-kenar="oto">Otomatik</button><button data-kenar="acik">Açık</button><button data-kenar="koyu">Koyu</button>
+      </div>
+    </div>
+    <div>
       <h3>Renk</h3>
       <div class="themes" role="group" aria-label="Sayfa ve yazı rengi">
         <button data-theme="beyaz" aria-label="Beyaz" style="background:#FFFFFF;color:#161616">Aa</button>
@@ -626,6 +635,8 @@ const localPos=k=>LS.get(posKey(k),{page:1,updatedAt:0});
 let mode=LS.get("mod","sayfa");          // "sayfa" | "kaydir" | "yazi"
 if(!["sayfa","kaydir","yazi"].includes(mode))mode="sayfa";
 let fontPx=LS.get("punto",coarse||innerWidth<700?18:19);
+var kenar=LS.get("kenar","oto");
+function applyKenar(){const on=!!cur&&kenar!=="oto";if(on)document.documentElement.dataset.kenar=kenar;else delete document.documentElement.dataset.kenar}
 let cropOn=true;   // empty margins are always trimmed
 let tone=LS.get("ton",null)||(LS.get("gece",false)?"gece":"kitap");   // "beyaz" | "kitap" | "gece"
 let night=tone==="gece";
@@ -979,7 +990,7 @@ async function openBook(key,pre){
   lib.hidden=true;reader.hidden=false;app.classList.add("reading");$("tools").hidden=false;
   for(const id of["btnLib","btnAa"])$(id).hidden=false;$("brand").hidden=true;
   $("btnFull").hidden=standalone||!document.documentElement.requestFullscreen;
-  $("bookTitle").textContent=cur.name;
+  $("bookTitle").textContent=cur.name;applyKenar();
   LS.set("son",key);
   await startEngine();
   wakeLock();
@@ -987,7 +998,7 @@ async function openBook(key,pre){
 }
 function closeBook(){$("noteChip").hidden=true;closePanel();hidePop();closeNotes();setTool(null,true);flushEk();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;$("tools").hidden=true;
   for(const id of["btnLib","btnAa","btnFull"])$(id).hidden=true;$("brand").hidden=false;$("bookTitle").textContent="";
-  LS.set("son",null);if(eng)eng.destroy();eng=null;if(cur){try{cur.doc.destroy()}catch{}}cur=null;ek=null;base.textContent="";rasters.clear();ptext.clear();renderShelf();releaseWake()}
+  LS.set("son",null);if(eng)eng.destroy();eng=null;delete document.documentElement.dataset.kenar;if(cur){try{cur.doc.destroy()}catch{}}cur=null;ek=null;base.textContent="";rasters.clear();ptext.clear();renderShelf();releaseWake()}
 $("btnLib").addEventListener("click",closeBook);
 
 async function startEngine(){
@@ -1301,7 +1312,7 @@ function scrollEngine(){
     track(){cur.pdfPage=E.page;cur.para=null},
     async layout(){
       const pg=await cur.doc.getPage(1);const v=pg.getViewport({scale:1});const cb=cropBox();
-      const w=Math.floor(Math.min(sc.clientWidth-(coarse||innerWidth<700?8:64),1000));
+      const w=Math.floor(Math.min(sc.clientWidth-(coarse||innerWidth<700?8:40),1600));   // on a computer the page spreads across the screen
       const h=Math.floor(w*(v.height*(cb.y1-cb.y0))/(v.width*(cb.x1-cb.x0)));
       geo={w,h,cb,dpr:Math.min(devicePixelRatio||1,2.5),pad:parseFloat(getComputedStyle(sc).paddingTop)||0};
       if(els.length!==E.total){sc.textContent="";els=[];const f=document.createDocumentFragment();
@@ -2509,6 +2520,7 @@ function syncPanel(){
   document.querySelector('[data-face="orijinal"]').hidden=!pdfBook();
   for(const b of document.querySelectorAll("[data-size]"))b.setAttribute("aria-pressed",String(+b.dataset.size===(face==="orijinal"?sizeOrig:sizeIdx)));
   for(const b of document.querySelectorAll("[data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===tone));
+  for(const b of document.querySelectorAll("[data-kenar]"))b.setAttribute("aria-pressed",String(b.dataset.kenar===kenar));
   const pic=picBook(),cift=landOn()&&reading==="kitap"&&landNow()==="cift";
   $("faceRow").hidden=pic;
   $("sizeRow").hidden=pic||(cift&&faceNow()==="orijinal");
@@ -2526,6 +2538,7 @@ for(const b of document.querySelectorAll("[data-read]"))b.addEventListener("clic
 for(const b of document.querySelectorAll("[data-face]"))b.addEventListener("click",()=>{face=b.dataset.face;LS.set("yuz",face);if(face!=="orijinal"){bookFont=face;LS.set("yazitipi",face)}applyLook()});
 for(const b of document.querySelectorAll("[data-size]"))b.addEventListener("click",()=>setSize(+b.dataset.size));
 for(const b of document.querySelectorAll("[data-theme]"))b.addEventListener("click",()=>setTone(b.dataset.theme));
+for(const b of document.querySelectorAll("[data-kenar]"))b.addEventListener("click",()=>{kenar=b.dataset.kenar;LS.set("kenar",kenar);applyKenar();syncPanel()});
 for(const b of document.querySelectorAll("[data-land]"))b.addEventListener("click",()=>{if(picBook()){landPic=b.dataset.land;LS.set("yatayresim",landPic)}else{land=b.dataset.land;LS.set("yatay",land)}applyLook()});
 function setSize(i){i=Math.min(SIZES.length-1,Math.max(0,i));
   if(face==="orijinal"){if(i===sizeOrig)return;sizeOrig=i;LS.set("boyorj",i);syncPanel();clearTimeout(lookTimer);lookTimer=setTimeout(async()=>{const m=modeFor();
