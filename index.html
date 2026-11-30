@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- only this app's own files may run or be loaded; nothing is sent anywhere -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Booker</title>
 <meta name="description" content="PDF kitapları sayfa çevirerek oku; kaldığın sayfa hatırlanır.">
 <meta name="theme-color" content="#E4E8EA" media="(prefers-color-scheme: light)">
@@ -437,7 +437,7 @@ button{font:inherit;color:inherit}
       </div>
       <div class="pick">
         <button class="btn" id="btnPick"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Kitap / belge ekle</button>
-        <input type="file" id="file" accept=".pdf,.epub,.docx,.odt,.txt,.booker,application/zip,application/octet-stream,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain" hidden>
+        <input type="file" id="file" accept=".pdf,.epub,.docx,.odt,.txt,.cbz,.cbr,.booker,application/vnd.comicbook+zip,application/vnd.comicbook-rar,application/x-cbz,application/x-cbr,application/x-rar-compressed,application/vnd.rar,application/zip,application/octet-stream,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain" hidden>
       </div>
       <section>
         <div class="shelf-head" id="libHead">
@@ -844,7 +844,7 @@ async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf),td=n
   const find=name=>files.get(name)||(([...files].find(([k])=>k.toLowerCase()===name.toLowerCase())||[])[1]);
   const read=async name=>{const f=find(name);if(!f)return null;const l=f.lho,start=l+30+dv.getUint16(l+26,true)+dv.getUint16(l+28,true),data=u8.subarray(start,start+f.csize);
     if(f.method===0)return data;const out=new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw")));return new Uint8Array(await out.arrayBuffer())};
-  return{raw:read,text:async name=>{const d=await read(name);return d?td.decode(d):null}}}
+  return{names:()=>[...files.keys()],raw:read,text:async name=>{const d=await read(name);return d?td.decode(d):null}}}
 const normPath=p=>{const out=[];for(const part of p.split("/")){if(part===".."){out.pop()}else if(part&&part!==".")out.push(part)}return out.join("/")};
 function htmlParas(root,out){if(!root)return;const BLOCK=/^(p|div|h[1-6]|li|blockquote|pre|dd|dt|td|th|figcaption|section|article|header|footer|aside)$/i;
   const walk=el=>{for(const c of el.children){const tag=c.localName||c.tagName;if(/^(script|style|head|nav|svg|math)$/i.test(tag))continue;
@@ -884,8 +884,37 @@ async function addFile(f){const ext=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"
   if(ext&&ext!=="pdf"&&f.type!=="application/pdf"){
     if(["epub","docx","odt","txt"].includes(ext))return addDocument(f,ext);
     if(ext==="booker")return importBooker(f);
-    toast(ext==="doc"?"Eski Word (.doc) dosyası açılamıyor. Word'de .docx olarak kaydedip ekle.":"Bu dosya türü açılamıyor. PDF, EPUB, Word (.docx), ODT ya da TXT ekleyebilirsin.");return}
+    if(ext==="cbz"||ext==="cbr")return addComic(f);
+    toast(ext==="doc"?"Eski Word (.doc) dosyası açılamıyor. Word'de .docx olarak kaydedip ekle.":"Bu dosya türü açılamıyor. PDF, EPUB, Word (.docx), ODT, TXT, CBZ ya da CBR ekleyebilirsin.");return}
   return addPdf(f)}
+/* comics: .cbz (zip) and .cbr (rar) are folders of pictures; they become a picture PDF, so reading, zoom and marks work as for any PDF */
+const IMG_EXT=/\.(jpe?g|png|webp|gif|bmp|avif)$/i;
+async function comicImages(buf){const u=new Uint8Array(buf,0,Math.min(4,buf.byteLength)),out=[];
+  if(u[0]===0x52&&u[1]===0x61&&u[2]===0x72&&u[3]===0x21){   // "Rar!" (a .cbz may be a rar too, and the other way round)
+    await loadScript("lib/unrar.min.js");const wasm=await(await fetch("lib/unrar.wasm")).arrayBuffer();
+    const ex=await window.Unrar.createExtractorFromData({wasmBinary:wasm,data:buf});
+    const {files}=ex.extract({files:h=>!h.flags.directory&&IMG_EXT.test(h.name)});
+    for(const f of files)if(f.extraction)out.push({name:f.fileHeader.name,data:f.extraction})}
+  else{const z=await unzip(buf);for(const name of z.names())if(IMG_EXT.test(name)&&!/(^|\/)(__MACOSX\/|\.)/.test(name)){const d=await z.raw(name);if(d)out.push({name,data:d})}}
+  return out.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:"base"}))}
+async function toJpeg(d){try{const bm=await createImageBitmap(new Blob([d]));const c=document.createElement("canvas");c.width=bm.width;c.height=bm.height;
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);bm.close&&bm.close();
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));return b?new Uint8Array(await b.arrayBuffer()):null}catch{return null}}
+async function addComic(f){const title=f.name.replace(/\.(cbz|cbr)$/i,"");toast("Çizgi roman hazırlanıyor…");
+  try{const buf=await f.arrayBuffer();const imgs=await comicImages(buf);if(!imgs.length){toast("Bu dosyada resim bulunamadı.");return}
+    await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;const pdf=await L.PDFDocument.create();pdf.setTitle(title);pdf.setProducer("Booker");
+    for(let i=0;i<imgs.length;i++){const d=imgs[i].data;imgs[i].data=null;let img=null;
+      try{img=d[0]===0xFF&&d[1]===0xD8?await pdf.embedJpg(d):d[0]===0x89&&d[1]===0x50?await pdf.embedPng(d):null}catch{img=null}
+      if(!img){const j=await toJpeg(d);if(!j)continue;img=await pdf.embedJpg(j)}
+      const w=img.width*.48,h=img.height*.48;pdf.addPage([w,h]).drawImage(img,{x:0,y:0,width:w,height:h});
+      if(i%10===9)toast("Çizgi roman hazırlanıyor… "+(i+1)+" / "+imgs.length)}
+    if(!pdf.getPageCount()){toast("Bu dosyadaki resimler açılamadı.");return}
+    // the same comic always gets the same book key, so marks and the reading place are kept if it is added again
+    const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",buf))].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,32);
+    pdf.context.trailerInfo.ID=pdf.context.obj([L.PDFHexString.of(hash),L.PDFHexString.of(hash)]);
+    const bytes=await pdf.save();
+    return addPdf(new File([bytes],title+".pdf",{type:"application/pdf"}))}
+  catch(e){console.error("comic",e&&e.message,e&&e.stack);toast("Çizgi roman açılamadı. Dosya bozuk ya da parola korumalı olabilir.")}}
 async function addPdf(f,opt){
   if(!pdfjs){toast("PDF okuyucu yüklenemedi. Uygulamayı kapatıp yeniden aç.");return}
   toast("Kitap hazırlanıyor…");

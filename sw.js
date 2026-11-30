@@ -1,5 +1,5 @@
 // Booker: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v31";
+const SURUM = "sayfa-sayfa-v32";
 const DOSYALAR = [
   "./",
   "index.html",
@@ -7,6 +7,8 @@ const DOSYALAR = [
   "lib/pdf.min.js",
   "lib/pdf.worker.min.js",
   "lib/pdf-lib.min.js",
+  "lib/unrar.min.js",
+  "lib/unrar.wasm",
   "simge/b-apple-touch-icon-120.png",
   "simge/b-apple-touch-icon-152.png",
   "simge/b-apple-touch-icon-167.png",

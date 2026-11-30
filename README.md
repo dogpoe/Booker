@@ -8,4 +8,4 @@ PDF kitapları telefonda ve bilgisayarda okumak için küçük bir web uygulamas
 - Fosforlu kalem ve altını çizme kalemi: çizgi satıra kendiliğinden oturur.
 - Notlar: klavyeyle yazı ya da parmakla çizim; çizilen satırlar notlara eklenebilir.
 
-pdf.js (Apache-2.0, Mozilla) `lib/` klasöründe. Literata, Lora ve Nunito yazı tipleri (SIL Open Font License 1.1) `yazi/` klasöründe.
+pdf.js (Apache-2.0, Mozilla), pdf-lib (MIT) ve node-unrar-js (MIT; içindeki UnRAR kodu UnRAR lisansıyla, Alexander Roshal) `lib/` klasöründe. Literata, Lora ve Nunito yazı tipleri (SIL Open Font License 1.1) `yazi/` klasöründe.
