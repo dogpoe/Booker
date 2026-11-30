@@ -1556,7 +1556,7 @@ function textEngine(spread){
       // The whole book is laid out once, off screen, only to learn where each paragraph falls
       // (page and height in its column). The screen then only ever holds one page's paragraphs.
       // The result is remembered per book and size, so the next opening skips this step.
-      const gkey="geo:"+cur.key,vkey=[TEXT_VERSION,fontPx,bookFont,cw,ch,gap,align,paras.length].join(",");
+      const gkey="geo:"+cur.key,vkey=["r2",TEXT_VERSION,fontPx,bookFont,cw,ch,gap,align,paras.length].join(",");
       const saved=LS.get(gkey,null);const hit=saved&&saved[vkey];
       if(hit){starts=hit.s;tops=hit.t;E.total=hit.T}
       else{
@@ -1565,7 +1565,11 @@ function textEngine(spread){
         const m=document.createElement("div");m.className="tcols";Object.assign(m.style,colStyle,{visibility:"hidden"});
         const frag=document.createDocumentFragment();for(let i=0;i<paras.length;i++){const el=document.createElement("p");const p=paras[i];el.className=(p.c||"")+(p.c!=="h"&&i>0&&paras[i-1].c==="h"?" ni":"");el.textContent=p.t;frag.append(el)}m.append(frag);viewA.view.append(m);
         const els=m.children;starts=new Array(els.length);tops=new Array(els.length);
-        for(let i=0;i<els.length;i++){starts[i]=Math.floor((els[i].offsetLeft+1)/geo.step)+1;tops[i]=els[i].offsetTop}
+        // where each paragraph begins, read from its first piece on screen (works the same in every browser version)
+        const mr=m.getBoundingClientRect();let ps=1,pt=0;
+        for(let i=0;i<els.length;i++){const q=els[i].getClientRects()[0];
+          if(q){ps=Math.floor((q.left-mr.left+1)/geo.step)+1;pt=Math.max(0,Math.round(q.top-mr.top))}
+          starts[i]=ps;tops[i]=pt}
         E.total=Math.max(1,Math.ceil((m.scrollWidth+gap)/geo.step));
         if(starts.length)E.total=Math.max(E.total,starts[starts.length-1]);
         m.remove();b.remove();
