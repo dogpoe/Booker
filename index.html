@@ -720,7 +720,9 @@ const GROUPS=[["okunuyor","Okuyorum"],["sirada","Sırada"],["bitti","Bitenler"]]
 function stateOf(b){return b.state||(b.finishedAt?"bitti":b.pos.updatedAt?"okunuyor":"sirada")}
 // how the book made the reader feel: six faces of the goddess
 const FEELS=["Kalbimi taşa çevirdi","Meraklandırdı","Öfkelendirdi","Aşık etti","Üzdü","Güldürdü"];
-function feelImg(n,cls){const i=document.createElement("img");i.src="simge/his-"+n+".webp";i.alt=FEELS[n-1]||"";i.title=FEELS[n-1]||"";i.className=cls||"feelmini";i.decoding="async";return i}
+// faces 1–6: the goddess, 7–12: the god; the same six feelings in the same order
+const feelName=n=>FEELS[(n-1)%6]||"";
+function feelImg(n,cls){const i=document.createElement("img");i.src="simge/his-"+n+".webp";i.alt=feelName(n);i.title=feelName(n);i.className=cls||"feelmini";i.decoding="async";return i}
 function progressText(b,L){const st=stateOf(b);if(st==="bitti")return"Bitti"+(b.rating?" · "+fmtRate(b.rating):"");
   return(!L.started?"Yeni":"%"+L.pct)+(b.rating?" · "+fmtRate(b.rating):"")}
 // shelf order the reader chose; books not in it yet come first, newest first
@@ -733,7 +735,7 @@ function saveOrder(box){const keys=[...box.querySelectorAll(".vol")].map(v=>v.da
   const order=LS.get("rafsira",[]).filter(k=>k);for(const k of keys)if(!order.includes(k))order.push(k);
   const slots=[];order.forEach((k,i)=>{if(set.has(k))slots.push(i)});keys.forEach((k,j)=>{order[slots[j]]=k});LS.set("rafsira",order)}
 function volEl(b){const L=bookLook(b);const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;
-  v.setAttribute("aria-label",b.name+", "+progressText(b,L)+(b.feel?", "+FEELS[b.feel-1]:""));
+  v.setAttribute("aria-label",b.name+", "+progressText(b,L)+(b.feel?", "+feelName(b.feel):""));
   const w=Math.round(Math.min(58,Math.max(34,30+(b.pages||100)/12))),h=150; // every spine stands the same height; only its thickness follows the page count
   v.style.setProperty("--w",w+"px");v.style.setProperty("--h",h+"px");v.style.setProperty("--c",L.col);v.style.setProperty("--fg",L.fg);
   const slot=document.createElement("div");slot.className="slot";
@@ -2428,10 +2430,12 @@ function renderRate(){const box=$("nRate");box.textContent="";const m=cur&&cur.m
   inp.addEventListener("input",()=>{m.rating=+inp.value;out.textContent=fmtRate(m.rating);clearTimeout(rateTimer);rateTimer=setTimeout(()=>metas.put(m),250)});
   const clr=el("button","rclear","Kaldır");clr.addEventListener("click",()=>{delete m.rating;rateOpen=false;metas.put(m);renderRate()});
   row.append(lab,inp,out,clr)}
-function feelRow(m){const w=el("div","feels","");const q=el("div","fq",m.feel?FEELS[m.feel-1]:"Sana ne hissettirdi?");const list=el("div","flist","");
-  FEELS.forEach((t,i)=>{const b=document.createElement("button");b.className="feel";b.setAttribute("aria-label",t);b.title=t;b.setAttribute("aria-pressed",String(m.feel===i+1));
-    b.append(feelImg(i+1,"feelimg"));b.addEventListener("click",()=>{if(m.feel===i+1)delete m.feel;else m.feel=i+1;metas.put(m);renderRate()});list.append(b)});
-  w.append(q,list);return w}
+function feelRow(m){const w=el("div","feels","");const q=el("div","fq",m.feel?feelName(m.feel):"Sana ne hissettirdi?");w.append(q);
+  for(const base of[0,6]){const list=el("div","flist","");
+    FEELS.forEach((t,i)=>{const n=base+i+1,b=document.createElement("button");b.className="feel";b.setAttribute("aria-label",t);b.title=t;b.setAttribute("aria-pressed",String(m.feel===n));
+      b.append(feelImg(n,"feelimg"));b.addEventListener("click",()=>{if(m.feel===n)delete m.feel;else m.feel=n;metas.put(m);renderRate()});list.append(b)});
+    w.append(list)}
+  return w}
 function openNotes(tab,rate){if(!ek)return;hidePop();rateOpen=!!rate;renderRate();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;setNoteMode(noteDraw);renderTabs();showNotesTab(tab||"notes")}
 function showNotesTab(t){if(t==="marks"&&pdfBook())setTimeout(()=>loadScript("lib/pdf-lib.min.js").catch(()=>{}),400);notesTab=t;$("nShowNotes").setAttribute("aria-pressed",String(t==="notes"));$("nShowMarks").setAttribute("aria-pressed",String(t==="marks"));
   const isN=t==="notes";$("nTabs").hidden=!isN;$("nTools").hidden=!isN;nPaper.hidden=!isN;$("nQuotes").hidden=!isN;$("nMarks").hidden=isN;$("nDel").hidden=!isN;
