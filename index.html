@@ -2150,6 +2150,11 @@ wrap.addEventListener("pointercancel",e=>{if(!ptr||e.pointerId!==ptr.id)return;c
   if(p.mode==="turn"){if(turn)decideTurn(0,true);else turnRelease={vx:0,cancel:true}}
   if(p.mode==="pen"&&eng&&eng.preview)eng.preview(p.pen.s?p.pen.s.n:eng.page,null)});
 
+// computer mouse: the wheel turns pages in the book view (one page per turn of the wheel)
+let wheelAcc=0,wheelLock=0,wheelT=0;
+wrap.addEventListener("wheel",e=>{if(!eng||eng.kind==="scroll"||eng.scroll||e.ctrlKey||Z)return;e.preventDefault();
+  const now=Date.now(),d=e.deltaMode===1?e.deltaY*33:e.deltaY;if(now-wheelT>250)wheelAcc=0;wheelT=now;if(now<wheelLock)return;
+  wheelAcc+=d;if(Math.abs(wheelAcc)>=50){const dir=wheelAcc>0?1:-1;wheelAcc=0;wheelLock=now+420;hidePop();setUI(false);step(dir)}},{passive:false});
 /* ============ enlarged page: pinch or double tap; drag to move around ============ */
 const zoomEl=$("zoom");let Z=null,zg=null,zTap=null,zSharpT=null;const zp=new Map();
 function zoomOpen(x,y,z){if(!eng||!eng.pageRect||Z)return false;const pr=eng.pageRect(x,y);if(!pr)return false;
