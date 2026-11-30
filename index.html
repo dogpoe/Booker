@@ -252,6 +252,7 @@ button{font:inherit;color:inherit}
 .app.pen:not(.ui) .tools{opacity:.8;padding:3px}
 .app.pen:not(.ui) .tools .swatches,.app.pen:not(.ui) .tools .tool[aria-pressed="false"]:not(.keep),.app.pen:not(.ui) .tools .ui-only{display:none!important}
 .tools .penonly{display:none}
+@media (pointer:fine){.app.reading:not(.pen) .stage,.app.reading:not(.pen) .spage,.app.reading:not(.pen) .tcol{cursor:text}}
 .tools #toolEr{display:none}.app.freepen .tools #toolEr{display:flex}
 .ercur{position:fixed;z-index:14;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid rgba(60,60,60,.7);background:rgba(255,255,255,.35);pointer-events:none}
 .m-sel{border-radius:2px}.app.pen .tools .penonly{display:flex}
@@ -2199,7 +2200,7 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav"))return;
   const hadPop=!pop.hidden;hidePop();
   if(!$("panel").hidden){ptr={id:e.pointerId,closePanel:true};return}
   ptr={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),lx:e.clientX,ly:e.clientY,lt:Date.now(),vx:0,mode:null,hadPop};
-  if(!tool&&eng&&!busy&&!e.target.closest(".fref")){const mine=ptr,x=e.clientX,y=e.clientY;mine.lp=setTimeout(()=>{mine.lp=0;if(ptr===mine&&!mine.mode)startSel(mine,x,y)},480)}
+  if(!tool&&eng&&!busy&&!e.target.closest(".fref")){const mine=ptr,x=e.clientX,y=e.clientY;mine.mouse=e.pointerType==="mouse";mine.lp=setTimeout(()=>{mine.lp=0;if(ptr===mine&&!mine.mode)startSel(mine,x,y)},480)}
   if(tool==="er"&&eng&&!busy){ptr.erase={before:ek.marks.slice(),changed:false};ptr.mode="erase";try{wrap.setPointerCapture(e.pointerId)}catch{}eraseAt(ptr.erase,e.clientX,e.clientY)}
   else if(tool&&eng&&!busy){
     if(eng.kind==="text"&&tool==="pen"){const pe=paraUnder(e.clientX,e.clientY);if(pe){const r=pe.getBoundingClientRect(),em=parseFloat(getComputedStyle(pe).fontSize)||16;
@@ -2210,6 +2211,8 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav"))return;
 });
 wrap.addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id||ptr.closePanel)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;
   const now=Date.now(),dt=now-ptr.lt;if(dt>0){const w=Math.exp(-dt/60);ptr.vx=w*ptr.vx+(1-w)*((e.clientX-ptr.lx)/dt)};ptr.lx=e.clientX;ptr.ly=e.clientY;ptr.lt=now;
+  // with a mouse, dragging over the text selects it right away (pages turn with the arrows, the wheel or a click on the edge)
+  if(ptr.lp&&ptr.mouse&&Math.hypot(dx,dy)>4){clearTimeout(ptr.lp);ptr.lp=0;startSel(ptr,ptr.x,ptr.y)}
   if(ptr.lp&&Math.hypot(dx,dy)>8){clearTimeout(ptr.lp);ptr.lp=0}
   if(ptr.mode==="erase"){eraseAt(ptr.erase,e.clientX,e.clientY);return}
   if(ptr.mode==="sel"){selMove(ptr,e.clientX,e.clientY);return}
