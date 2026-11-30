@@ -375,6 +375,7 @@ button{font:inherit;color:inherit}
 .tzoom svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
 .fref{color:var(--accent,#2C5D63);font-weight:700;cursor:pointer;padding:0 2px;border-radius:4px;background:rgba(44,93,99,.10)}
 .fnote{max-width:100%;font-family:var(--f-book);font-size:15px;max-height:min(45vh,340px);overflow-y:auto;overflow-wrap:anywhere;word-break:break-word;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-bottom:0}
+.fnote{overflow-x:hidden;padding-bottom:10px}.fnfade{position:absolute;left:4px;right:4px;bottom:4px;height:44px;border-radius:0 0 10px 10px;background:linear-gradient(to bottom,transparent,var(--ink));pointer-events:none}.fntext{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .fnote::-webkit-scrollbar{width:4px}.fnote::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:2px}
 .tcols p.fn.x,.tcol p.fn.x{text-indent:0;font-size:.8em;line-height:1.45;color:var(--ps,#7A766D);margin:.15em 0 .15em;text-align:left}
 .tcols p:not(.fn) + p.fn,.tcol p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid var(--ps,#bbb);border-image:linear-gradient(90deg,var(--ps,#bbb) 0 30%,transparent 30%) 1}
@@ -781,6 +782,8 @@ function askRemove(b){ask.textContent="";const sp=document.createElement("span")
     mk("danger","Raftan kaldır",async()=>{ask.hidden=true;const rec=await books.get(b.key),m=await metas.get(b.key);await books.del(b.key);await metas.del(b.key);renderShelf();
       toast("Kitap raftan kaldırıldı.",{label:"Geri getir",fn:async()=>{if(rec)await books.put(rec);if(m)await metas.put(m);renderShelf()}})}),
     mk("ghost","Vazgeç",()=>{ask.hidden=true}));
+  // on a computer this menu opens with one click, so it also offers the way into the book
+  if(!coarse)ask.append(mk("",bookLook(b).started?"Kaldığım yerden devam et":"Okumaya başla",()=>{ask.hidden=true;openBook(b.key)}));
   ask.hidden=false;ask.scrollIntoView({block:"nearest",behavior:"smooth"});if(navigator.vibrate)try{navigator.vibrate(15)}catch{}}
 /* edit a book's name and spine colour */
 const EDIT_COLORS=["#8C3A44","#B5523B","#C98B2E","#6B8E4E","#2F5D54","#3E7C8C","#35566A","#44506E","#574667","#7A4E6E","#6A4C3B","#5C5F66","#E6DFD0"];
@@ -2018,8 +2021,11 @@ function findFootnote(paras,i,n){const ok=p=>p.c==="fn"&&new RegExp("^\\s*"+n+"(
   for(let k=i;k<Math.min(paras.length,i+400);k++)if(ok(paras[k]))return paras[k];for(let k=i-1;k>=Math.max(0,i-400);k--)if(ok(paras[k]))return paras[k];return null}
 function showFootnote(ref,x,y){if(!eng||!eng.footnote)return false;const p=ref.closest("p[data-i]");if(!p)return false;const f=eng.footnote(+p.dataset.i,ref.dataset.fn);
   pop.textContent="";const n=document.createElement("div");n.className="popnote fnote";const b=document.createElement("b");b.textContent=ref.dataset.fn;
-  n.append(b,document.createTextNode(f?f.t.replace(new RegExp("^\\s*"+ref.dataset.fn+"[\\s.)]*"),""):"Bu dipnot bulunamadı."));pop.append(n);
-  pop.hidden=false;const w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+"px";let top=y-h-24;if(top<8)top=y+24;pop.style.top=Math.min(innerHeight-h-8,top)+"px";return true}
+  const tx=document.createElement("span");tx.className="fntext";tx.textContent=f?f.t.replace(new RegExp("^\\s*"+ref.dataset.fn+"[\\s.)]*"),""):"Bu dipnot bulunamadı.";n.append(b,tx);pop.append(n);
+  // a long note scrolls inside the window; its lower edge fades while there is more to read
+  const fade=document.createElement("div");fade.className="fnfade";pop.append(fade);
+  const more=()=>{fade.hidden=!(n.scrollTop+n.clientHeight<n.scrollHeight-2)};n.addEventListener("scroll",more,{passive:true});
+  pop.hidden=false;const w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+"px";let top=y-h-24;if(top<8)top=y+24;pop.style.top=Math.min(innerHeight-h-8,top)+"px";more();return true}
 // a table shown as a picture cut from the printed page
 const tblCache=new Map();
 function tableImg(p){const im=document.createElement("img");im.className="timg";im.alt="Tablo";im.style.aspectRatio=String(p.ar||1.5);
