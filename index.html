@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- only this app's own files may run or be loaded; nothing is sent anywhere -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Booker</title>
 <meta name="description" content="PDF kitapları sayfa çevirerek oku; kaldığın sayfa hatırlanır.">
 <meta name="theme-color" content="#15191C">
@@ -353,7 +355,10 @@ button{font:inherit;color:inherit}
 .sendopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:1px solid var(--rule);background:var(--desk-2);color:var(--ink);border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer}
 .sendopt b{font-size:16px}.sendopt span{font-size:13px;color:var(--ink-soft)}
 .sendopt:active{border-color:var(--accent)}
-.tcols p.fn,.tcol p.fn{text-indent:0;font-size:.8em;line-height:1.45;color:var(--ps,#7A766D);margin:.15em 0 .15em;text-align:left}
+.tcols p.fn,.tcol p.fn{display:none!important}
+.fref{color:var(--accent,#2C5D63);font-weight:700;cursor:pointer;padding:0 2px;border-radius:4px;background:rgba(44,93,99,.10)}
+.fnote{max-width:300px;font-family:var(--f-book);font-size:15px}
+.tcols p.fn.x,.tcol p.fn.x{text-indent:0;font-size:.8em;line-height:1.45;color:var(--ps,#7A766D);margin:.15em 0 .15em;text-align:left}
 .tcols p:not(.fn) + p.fn,.tcol p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid var(--ps,#bbb);border-image:linear-gradient(90deg,var(--ps,#bbb) 0 30%,transparent 30%) 1}
 .tcols p.fn + p:not(.fn),.tcol p.fn + p:not(.fn){margin-top:.8em}
 </style>
@@ -1413,7 +1418,7 @@ async function getBookText(){
 }
 
 /* ============ Yazı view ============ */
-const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.tcols p{position:relative}.tcols p.fn{text-indent:0;font-size:.8em;line-height:1.45;opacity:.75;margin:.15em 0;text-align:left}.tcols p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid currentColor}.tcols p.fn + p:not(.fn){margin-top:.8em}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}";
+const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.tcols p{position:relative}.tcols p.fn{display:none}.fref{font-weight:700;padding:0 2px}.tcols p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid currentColor}.tcols p.fn + p:not(.fn){margin-top:.8em}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}";
 const fontData={};
 function fontCSS(f){if(fontData[f])return fontData[f];
   const job=(async()=>{const txt=await(await fetch("yazi/fonts.css")).text();const fam="B "+f[0].toUpperCase()+f.slice(1);let out="";
@@ -1430,7 +1435,7 @@ function textEngine(spread){
     for(const m of list)for(const[i,s,e]of m.segs||[]){if(!idx.has(i))idx.set(i,[]);idx.get(i).push({s,e,m})}}
   function paraEl(i){const p=paras[i];const el=document.createElement("p");const h=p.c==="h";
     el.className=(p.c||"")+(!h&&i>0&&paras[i-1].c==="h"?" ni":"");el.dataset.i=i;
-    const ms=idx.get(i);if(!ms){el.textContent=p.t;addPens(el,i);return el}
+    const ms=idx.get(i);if(!ms){el.textContent=p.t;addPens(el,i);addRefs(el);return el}
     const t=p.t,cuts=new Set([0,t.length]);for(const x of ms){cuts.add(x.s);cuts.add(x.e)}const pts=[...cuts].sort((a,b)=>a-b);
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(b<=a)continue;const txt=t.slice(a,b);const on=ms.filter(x=>x.s<=a&&x.e>=b);
       if(!on.length){el.append(txt);continue}
@@ -1438,7 +1443,7 @@ function textEngine(spread){
       if(hl){sp.className="m-hl";sp.style.backgroundColor=hexA(hl.c,night?.38:.55)}
       if(ul||st){sp.classList.add("m-ul");sp.style.textDecorationLine=[ul?"underline":"",st?"line-through":""].join(" ").trim();sp.style.textDecorationColor=night?lighten((ul||st).c):(ul||st).c}
       sp.dataset.m=(st||ul||hl).id;el.append(sp)}
-    addPens(el,i);addBadges(el);return el}
+    addPens(el,i);addBadges(el);addRefs(el);return el}
   const E={kind:"text",total:1,page:1,
     async init(){
       const a=stageArea();
@@ -1527,7 +1532,7 @@ function textEngine(spread){
     preview(_n,extra){const was=prevSegs;buildIdx(extra);prevSegs=extra?extra.segs:[];
       const touched=new Set([...was.map(x=>x[0]),...prevSegs.map(x=>x[0])]);
       for(const i of touched){const old=colsA.querySelector('p[data-i="'+i+'"]');if(!old)continue;const nw=paraEl(i);nw.style.marginTop=old.style.marginTop;old.replaceWith(nw)}},
-    pageOfPara(i){return Math.min(E.total,Math.max(1,starts[i]||1))},paraP(i){return paras[i]?paras[i].p:1},
+    pageOfPara(i){return Math.min(E.total,Math.max(1,starts[i]||1))},paraP(i){return paras[i]?paras[i].p:1},footnote(i,n){return findFootnote(paras,i,n)},
     pageOfPdf(p){let i=paras.findIndex(x=>x.p>=p);if(i<0)i=paras.length-1;return E.pageOfPara(i)},
     visibleMarkIds(){const r=stage.getBoundingClientRect(),ids=new Set();
       for(const el of colsA.querySelectorAll("[data-m]")){const b=el.getBoundingClientRect();if(b.right>r.left&&b.left<r.right&&b.bottom>r.top&&b.top<r.bottom)ids.add(el.dataset.m)}return ids},
@@ -1743,7 +1748,7 @@ function textScrollEngine(){
     for(const m of list)for(const[i,s2,e2]of m.segs||[]){if(!idx.has(i))idx.set(i,[]);idx.get(i).push({s:s2,e:e2,m})}}
   function paraEl(i){const p=paras[i];const el=document.createElement("p");const h=p.c==="h";
     el.className=(p.c||"")+(!h&&i>0&&paras[i-1].c==="h"?" ni":"");el.dataset.i=i;
-    const ms=idx.get(i);if(!ms){el.textContent=p.t;addPens(el,i);return el}
+    const ms=idx.get(i);if(!ms){el.textContent=p.t;addPens(el,i);addRefs(el);return el}
     const t=p.t,cuts=new Set([0,t.length]);for(const x of ms){cuts.add(x.s);cuts.add(x.e)}const pts=[...cuts].sort((a,b)=>a-b);
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(b<=a)continue;const txt=t.slice(a,b);const on=ms.filter(x=>x.s<=a&&x.e>=b);
       if(!on.length){el.append(txt);continue}
@@ -1751,7 +1756,7 @@ function textScrollEngine(){
       if(hl){sp.className="m-hl";sp.style.backgroundColor=hexA(hl.c,night?.38:.55)}
       if(ul||st){sp.classList.add("m-ul");sp.style.textDecorationLine=[ul?"underline":"",st?"line-through":""].join(" ").trim();sp.style.textDecorationColor=night?lighten((ul||st).c):(ul||st).c}
       sp.dataset.m=(st||ul||hl).id;el.append(sp)}
-    addPens(el,i);addBadges(el);return el}
+    addPens(el,i);addBadges(el);addRefs(el);return el}
   const range=(a,b)=>{const out=[];for(let i=a;i<b;i++)out.push(paraEl(i));return out};
   const E={kind:"text",scroll:true,total:cur.pdfTotal,page:cur.pdfPage,
     async init(){sc=document.createElement("div");sc.className="scroller tscroll";col=document.createElement("div");col.className="tcol";sc.append(col);wrap.append(sc);
@@ -1795,7 +1800,7 @@ function textScrollEngine(){
     markAt(x,y){const el=document.elementFromPoint(x,y);const s2=el&&el.closest&&el.closest("[data-m]");if(!s2||!ek)return null;return ek.marks.find(m=>m.id===s2.dataset.m)||null},
     visibleMarkIds(){const r=sc.getBoundingClientRect(),ids=new Set();
       for(const el of col.querySelectorAll("[data-m]")){const b=el.getBoundingClientRect();if(b.bottom>r.top&&b.top<r.bottom)ids.add(el.dataset.m)}return ids},
-    pageOfPara(i){return paras[i]?paras[i].p:1},paraP(i){return paras[i]?paras[i].p:1},pageOfPdf(p){return p},
+    pageOfPara(i){return paras[i]?paras[i].p:1},paraP(i){return paras[i]?paras[i].p:1},footnote(i,n){return findFootnote(paras,i,n)},pageOfPdf(p){return p},
     prefetch(){},destroy(){if(sc)sc.remove()}};
   return E;
 }
@@ -1832,6 +1837,21 @@ function penSvg(m,live){const ys=m.pts.map(q=>q[1]),y0=Math.min(...ys)-1,y1=Math
   const path=document.createElementNS(NS,"path");path.setAttribute("d",d);path.setAttribute("stroke",night?lighten(m.c):m.c);path.setAttribute("stroke-width","2.4");
   path.setAttribute("fill","none");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");path.setAttribute("vector-effect","non-scaling-stroke");if(m.id)path.dataset.m=m.id;
   sv.append(path);return sv}
+/* footnotes in the text views: hidden from the running text; a tap on the raised number (¹) opens the note */
+const SUPS="⁰¹²³⁴⁵⁶⁷⁸⁹",SUP_RE=/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g;
+function addRefs(el){if(!SUP_RE.test(el.textContent)){SUP_RE.lastIndex=0;return}SUP_RE.lastIndex=0;if(el.classList.contains("fn"))return;
+  const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+  for(const tn of nodes){const t=tn.nodeValue;SUP_RE.lastIndex=0;if(!SUP_RE.test(t))continue;SUP_RE.lastIndex=0;const frag=document.createDocumentFragment();let last=0,m;
+    while((m=SUP_RE.exec(t))){if(m.index>last)frag.append(t.slice(last,m.index));const r=document.createElement("span");r.className="fref";r.textContent=m[0];
+      r.dataset.fn=[...m[0]].map(c=>SUPS.indexOf(c)).join("");frag.append(r);last=m.index+m[0].length}
+    if(last<t.length)frag.append(t.slice(last));tn.replaceWith(frag)}}
+// the footnote that belongs to number n, looked for from paragraph i onwards (then backwards)
+function findFootnote(paras,i,n){const ok=p=>p.c==="fn"&&new RegExp("^\\s*"+n+"(?!\\d)").test(p.t);
+  for(let k=i;k<Math.min(paras.length,i+400);k++)if(ok(paras[k]))return paras[k];for(let k=i-1;k>=Math.max(0,i-400);k--)if(ok(paras[k]))return paras[k];return null}
+function showFootnote(ref,x,y){if(!eng||!eng.footnote)return false;const p=ref.closest("p[data-i]");if(!p)return false;const f=eng.footnote(+p.dataset.i,ref.dataset.fn);
+  pop.textContent="";const n=document.createElement("div");n.className="popnote fnote";const b=document.createElement("b");b.textContent=ref.dataset.fn;
+  n.append(b,document.createTextNode(f?f.t.replace(new RegExp("^\\s*"+ref.dataset.fn+"[\\s.)]*"),""):"Bu dipnot bulunamadı."));pop.append(n);
+  pop.hidden=false;const w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+"px";let top=y-h-24;if(top<8)top=y+24;pop.style.top=Math.min(innerHeight-h-8,top)+"px";return true}
 function addBadges(el){if(!ek)return;const seen=new Set();const spans=[...el.querySelectorAll("span[data-m]")].reverse();
   for(const sp of spans){const m=ek.marks.find(x=>x.id===sp.dataset.m);if(!m||!m.note||seen.has(m.id))continue;seen.add(m.id);
     const w=document.createElement("span");w.className="nbw";const b=document.createElement("b");b.className="nb";b.textContent=noteNo(m);b.dataset.m=m.id;w.append(b);sp.after(w)}}
@@ -2028,6 +2048,7 @@ function hidePop(){pop.hidden=true;popMark=null}
 /* ============ gestures on the page ============ */
 let ptr=null;
 function tapAt(e,p){if(!eng)return;
+  const hit=document.elementFromPoint(e.clientX,e.clientY),ref=hit&&hit.closest&&hit.closest(".fref");if(ref&&showFootnote(ref,e.clientX,e.clientY))return;
   const m=eng.markAt&&eng.markAt(e.clientX,e.clientY);if(m){showPop(m,e.clientX,e.clientY);return}
   if(eng.kind==="scroll"||eng.scroll){clearTimeout(uiTimer);setUI(!app.classList.contains("ui"));return}
   const r=wrap.getBoundingClientRect();const x=(e.clientX-r.left)/r.width;
