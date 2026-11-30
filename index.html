@@ -689,7 +689,7 @@ function saveOrder(box){const keys=[...box.querySelectorAll(".vol")].map(v=>v.da
   const slots=[];order.forEach((k,i)=>{if(set.has(k))slots.push(i)});keys.forEach((k,j)=>{order[slots[j]]=k});LS.set("rafsira",order)}
 function volEl(b){const L=bookLook(b);const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;
   v.setAttribute("aria-label",b.name+", "+progressText(b,L));
-  const w=Math.round(Math.min(58,Math.max(34,30+(b.pages||100)/12))),h=Math.round(Math.min(160,Math.max(118,(b.ph||700)*.185)));
+  const w=Math.round(Math.min(58,Math.max(34,30+(b.pages||100)/12))),h=150; // every spine stands the same height; only its thickness follows the page count
   v.style.setProperty("--w",w+"px");v.style.setProperty("--h",h+"px");v.style.setProperty("--c",L.col);v.style.setProperty("--fg",L.fg);
   const slot=document.createElement("div");slot.className="slot";
   const sp=document.createElement("div");sp.className="spine";const st=document.createElement("span");st.className="st";st.textContent=b.name;sp.append(st);slot.append(sp);
