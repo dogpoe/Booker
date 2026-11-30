@@ -1,5 +1,5 @@
 // K.Ü.N.T.: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v56";
+const SURUM = "sayfa-sayfa-v57";
 const DOSYALAR = [
   "./",
   "index.html",
