@@ -1,7 +1,7 @@
 {
-  "name": "Booker",
-  "short_name": "Booker",
-  "description": "PDF kitapları sayfa çevirerek oku; kaldığın sayfa hatırlanır.",
+  "name": "K.Ü.N.T.",
+  "short_name": "K.Ü.N.T.",
+  "description": "Kitap ve belgeleri oku, altını çiz, not al; kaldığın sayfa hatırlanır.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
@@ -9,12 +9,12 @@
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#0C1413",
+  "background_color": "#FFE500",
   "theme_color": "#0C1413",
   "icons": [
-    { "src": "simge/b-simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "simge/b-simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "simge/b-simge-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
-    { "src": "simge/b-simge-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "simge/k-simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "simge/k-simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "simge/k-simge-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "simge/k-simge-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
