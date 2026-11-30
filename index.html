@@ -735,12 +735,16 @@ function fitTitle(st){const sp=st.parentElement;const H=sp.clientHeight-28,W=sp.
   for(let fs=13;fs>=6.5;fs-=.5){st.style.fontSize=fs+"px";if(st.scrollHeight<=H+1&&st.scrollWidth<=W+1)return}}
 /* tap opens; hold to pick the book up and move it; hold and let go in place for the book's menu */
 let drag=null;
-function bindVol(v,b){let timer=null,sx=0,sy=0;
+// with a mouse the book moves as soon as it is dragged; with a finger it is held a moment first (so the shelf can still scroll)
+function bindVol(v,b){let timer=null,sx=0,sy=0,mdown=null;
   v.addEventListener("pointerdown",e=>{if(e.button>0)return;sx=e.clientX;sy=e.clientY;clearTimeout(timer);
+    if(e.pointerType==="mouse"){mdown=e.pointerId;return}
     timer=setTimeout(()=>{startDrag(v,b,e.pointerId,sx,sy)},380)});
-  v.addEventListener("pointermove",e=>{if(timer&&!drag&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(timer);timer=null}});
-  v.addEventListener("pointerup",()=>{clearTimeout(timer);timer=null});
-  v.addEventListener("pointercancel",()=>{clearTimeout(timer);timer=null});
+  v.addEventListener("pointermove",e=>{
+    if(mdown!=null&&!drag&&Math.hypot(e.clientX-sx,e.clientY-sy)>5){const id=mdown;mdown=null;clearTimeout(pickT);startDrag(v,b,id,sx,sy);moveDrag(e);return}
+    if(timer&&!drag&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(timer);timer=null}});
+  v.addEventListener("pointerup",()=>{clearTimeout(timer);timer=null;mdown=null});
+  v.addEventListener("pointercancel",()=>{clearTimeout(timer);timer=null;mdown=null});
   v.addEventListener("contextmenu",e=>e.preventDefault());
   v.addEventListener("click",e=>{if(v.dataset.skip){delete v.dataset.skip;e.preventDefault();return}pickBook(e,b)})}
 // phone and tablet: a tap opens the book. Computer: a click shows the book's menu, a double click opens it
