@@ -156,7 +156,16 @@ button{font:inherit;color:inherit}
 .nrate{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px max(14px,var(--sl)) 0;flex:none;min-height:44px}
 .nrate .rrow{display:flex;align-items:center;gap:12px}
 .feels{display:flex;flex-direction:column;gap:6px}.fq{font-size:13px;color:var(--ink-soft);font-weight:600}
-.flist{display:flex;gap:8px;flex-wrap:wrap}
+.flist{display:flex;gap:8px;flex-wrap:nowrap}
+/* phone: the chosen face large above the rows, its name beside it; wide screen: large beside the rows */
+.fbody{display:flex;flex-direction:column;gap:10px}.frows{display:flex;flex-direction:column;gap:6px;flex:none}
+.fbig{order:-1;display:flex;align-items:center;gap:14px}
+.fbigimg{width:104px;height:104px;flex:none;border-radius:22%;display:block;box-shadow:0 8px 22px -10px var(--shadow);animation:fpop .2s ease-out}
+.fbigt{font:700 19px/1.25 var(--f-ui);color:var(--ink)}
+@media (min-width:600px){.fbody{flex-direction:row;align-items:center;gap:22px}.fbig{order:0;flex-direction:column;gap:8px}.fbigimg{width:170px;height:170px}.fbigt{font-size:15px;text-align:center}}
+@keyframes fpop{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:1}}
+@media (max-width:460px){.flist{gap:5px}.feel{width:42px;height:42px;border-radius:11px}}
+@media (max-width:360px){.feel{width:36px;height:36px;border-radius:10px}}
 .feel{width:48px;height:48px;padding:0;border:2px solid transparent;border-radius:13px;overflow:hidden;background:none;cursor:pointer;opacity:.6;transition:transform .15s,opacity .15s}
 .feel[aria-pressed="true"]{opacity:1;border-color:var(--accent);transform:scale(1.08)}
 .feel:hover{opacity:.9}.feelimg{width:100%;height:100%;display:block}
@@ -2449,11 +2458,14 @@ function renderRate(){const box=$("nRate");box.textContent="";const m=cur&&cur.m
   inp.addEventListener("input",()=>{m.rating=+inp.value;out.textContent=fmtRate(m.rating);clearTimeout(rateTimer);rateTimer=setTimeout(()=>metas.put(m),250)});
   const clr=el("button","rclear","Kaldır");clr.addEventListener("click",()=>{delete m.rating;rateOpen=false;metas.put(m);renderRate()});
   row.append(lab,inp,out,clr)}
-function feelRow(m){const w=el("div","feels","");const q=el("div","fq",feelOk(m.feel)?feelName(m.feel):"Sana ne hissettirdi?");w.append(q);
+function feelRow(m){const w=el("div","feels","");const q=el("div","fq","Sana ne hissettirdi?");w.append(q);
+  // the chosen face is shown large beside the rows, so it can be seen properly
+  const body=el("div","fbody",""),rows=el("div","frows","");body.append(rows);w.append(body);
+  if(feelOk(m.feel)){const big=el("div","fbig","");big.append(feelImg(m.feel,"fbigimg"),el("div","fbigt",feelName(m.feel)));body.append(big)}
   for(const base of[0,6,18,24]){const list=el("div","flist","");
     FEELS.forEach((t,i)=>{const n=base+i+1,b=document.createElement("button");b.className="feel";b.setAttribute("aria-label",t);b.title=t;b.setAttribute("aria-pressed",String(m.feel===n));
       b.append(feelImg(n,"feelimg"));b.addEventListener("click",()=>{if(m.feel===n)delete m.feel;else m.feel=n;metas.put(m);renderRate()});list.append(b)});
-    w.append(list)}
+    rows.append(list)}
   return w}
 function openNotes(tab,rate){if(!ek)return;hidePop();rateOpen=!!rate;renderRate();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;setNoteMode(noteDraw);renderTabs();showNotesTab(tab||"notes")}
 function showNotesTab(t){if(t==="marks"&&pdfBook())setTimeout(()=>loadScript("lib/pdf-lib.min.js").catch(()=>{}),400);notesTab=t;$("nShowNotes").setAttribute("aria-pressed",String(t==="notes"));$("nShowMarks").setAttribute("aria-pressed",String(t==="marks"));
