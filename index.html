@@ -7,8 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>K.Ü.N.T.</title>
 <meta name="description" content="PDF kitapları sayfa çevirerek oku; kaldığın sayfa hatırlanır.">
-<meta name="theme-color" content="#E4E8EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15191C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F4EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,9 +27,9 @@
    Three views: "Sayfa" turns PDF pages like paper, "Kaydır" stacks them vertically, "Yazı" reflows the text.
    The page bar sits at the top so it never meets the phone's bottom gesture bar. */
 :root{
-  --desk:#E4E8EA; --desk-2:#D6DCDF; --ink:#1B2328; --ink-soft:#56636B; --rule:#C3CCD1;
-  --accent:#2C5D63; --accent-ink:#FFFFFF; --paper:#FFFFFF; --shadow:rgba(20,32,38,.28); --danger:#A3372B;
-  --veil:rgba(228,232,234,.95);
+  --desk:#F6F4EC; --desk-2:#E9E5D6; --ink:#1B1B30; --ink-soft:#5F5B6E; --rule:#D9D4C3;
+  --accent:#1B1B30; --accent-ink:#FFE500; --hot:#E5445F; --paper:#FFFFFF; --shadow:rgba(27,27,48,.25); --danger:#C8304A;
+  --veil:rgba(246,244,236,.95);
   --text-paper:#FBFAF6; --text-ink:#22201C; --text-soft:#7A766D;
   --note-paper:#FFFDF6; --note-line:#D9E2E7;
   --f-display:Georgia,"Iowan Old Style","Times New Roman",serif;
@@ -39,12 +39,12 @@
   --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
 }
 @media (prefers-color-scheme: dark){:root{
-  --desk:#15191C; --desk-2:#1E2428; --ink:#E3E8EA; --ink-soft:#97A4AB; --rule:#2F383D;
-  --accent:#7FB5BA; --accent-ink:#0E1A1C; --paper:#F4F4F1; --shadow:rgba(0,0,0,.55); --danger:#E0796C;
-  --veil:rgba(21,25,28,.95); color-scheme:dark}}
+  --desk:#121214; --desk-2:#1E1E24; --ink:#F3F1E8; --ink-soft:#A9A79C; --rule:#2E2E36;
+  --accent:#FFE500; --accent-ink:#1B1B30; --hot:#FF5C7A; --paper:#F4F4F1; --shadow:rgba(0,0,0,.55); --danger:#FF6B81;
+  --veil:rgba(18,18,20,.95); color-scheme:dark}}
 /* reading screen surroundings chosen in the Aa menu: follow the device, or always light / dark */
-html[data-kenar="koyu"]{--desk:#15191C;--desk-2:#1E2428;--ink:#E3E8EA;--ink-soft:#97A4AB;--rule:#2F383D;--accent:#7FB5BA;--accent-ink:#0E1A1C;--shadow:rgba(0,0,0,.55);--danger:#E0796C;--veil:rgba(21,25,28,.95);color-scheme:dark}
-html[data-kenar="acik"]{--desk:#E4E8EA;--desk-2:#D6DCDF;--ink:#1B2328;--ink-soft:#56636B;--rule:#C3CCD1;--accent:#2C5D63;--accent-ink:#FFFFFF;--shadow:rgba(20,32,38,.28);--danger:#A3372B;--veil:rgba(228,232,234,.95);color-scheme:light}
+html[data-kenar="koyu"]{--desk:#121214;--desk-2:#1E1E24;--ink:#F3F1E8;--ink-soft:#A9A79C;--rule:#2E2E36;--accent:#FFE500;--accent-ink:#1B1B30;--hot:#FF5C7A;--shadow:rgba(0,0,0,.55);--danger:#FF6B81;--veil:rgba(18,18,20,.95);color-scheme:dark}
+html[data-kenar="acik"]{--desk:#F6F4EC;--desk-2:#E9E5D6;--ink:#1B1B30;--ink-soft:#5F5B6E;--rule:#D9D4C3;--accent:#1B1B30;--accent-ink:#FFE500;--hot:#E5445F;--shadow:rgba(27,27,48,.25);--danger:#C8304A;--veil:rgba(246,244,236,.95);color-scheme:light}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--desk);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.5;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -54,7 +54,7 @@ button{font:inherit;color:inherit}
 
 /* top bar */
 .bar{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--st)) max(12px,var(--sr)) 6px max(12px,var(--sl));border-bottom:1px solid var(--rule);min-height:52px;background:var(--desk)}
-.brand{font-family:var(--f-display);font-weight:600;font-size:20px;white-space:nowrap;padding-left:4px}
+.brand{font-family:var(--f-ui);font-weight:600;font-size:21px;letter-spacing:1px;white-space:nowrap;padding-left:4px}.brand i{font-style:normal;color:var(--hot)}
 .bar .title{flex:1;min-width:0;font-family:var(--f-display);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{border:1px solid transparent;background:transparent;border-radius:10px;height:42px;min-width:42px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--ink)}
 .icon-btn:hover{background:var(--desk-2)}
@@ -127,7 +127,7 @@ button{font:inherit;color:inherit}
 .st{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--fg);font-family:var(--f-display);font-weight:600;line-height:1.12;text-align:center;
   word-break:break-word;overflow:hidden;letter-spacing:.01em}
 .pct{height:calc(var(--row) - var(--line) - 2px);display:flex;align-items:center;font-size:11px;color:var(--ink-soft);opacity:.75;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.rib{position:absolute;left:calc(50% - 3px);top:calc(var(--line) - var(--h) - 12px);width:6px;height:16px;background:var(--accent);border-radius:1px;opacity:.9}
+.rib{position:absolute;left:calc(50% - 3px);top:calc(var(--line) - var(--h) - 12px);width:6px;height:16px;background:var(--hot);border-radius:1px;opacity:.95}
 .vol.moving{opacity:.25}
 .carry{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-90%) rotate(-4deg);filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
 .ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--desk-2);font-size:14px}
@@ -179,7 +179,7 @@ button{font:inherit;color:inherit}
 .brow .nm{font-family:var(--f-display);font-size:17px;line-height:1.25;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brow .mt{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;margin-top:2px}
 .brow .pbar{height:3px;border-radius:2px;background:var(--rule);margin-top:8px;overflow:hidden}
-.brow .pbar i{display:block;height:100%;background:var(--accent);opacity:.8}
+.brow .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--hot))}
 .brow .icon-btn{color:var(--ink-soft)}
 .tips{font-size:13px;color:var(--ink-soft);display:grid;gap:5px}
 .tips b{color:var(--ink);font-weight:600}
@@ -306,7 +306,7 @@ button{font:inherit;color:inherit}
 .mrow .icon-btn{height:38px;min-width:38px;color:var(--ink-soft)}
 .mrow .icon-btn[aria-pressed="true"]{color:var(--accent)}
 .toast button{margin-left:12px;border:0;background:transparent;color:var(--accent);font-weight:700;padding:4px 2px;cursor:pointer}
-@media (prefers-color-scheme: dark){.toast button{color:#2C5D63}}
+.toast button{color:var(--hot)}
 .ntools{display:flex;gap:8px;align-items:center;padding:0 max(12px,var(--sl)) 8px;flex-wrap:wrap;flex:none}
 .ntools .seg{min-width:170px}
 .nink{display:flex;gap:6px;align-items:center}
@@ -359,10 +359,10 @@ button{font:inherit;color:inherit}
 .pop{flex-direction:column;align-items:stretch;max-width:min(340px,calc(100vw - 16px));min-width:0}
 .poprow{display:flex;gap:2px}
 .popnote{display:flex;gap:8px;align-items:flex-start;padding:8px 10px 6px;font-size:14px;line-height:1.4;white-space:pre-wrap;border-bottom:1px solid rgba(255,255,255,.15)}
-.popnote b,.nbig{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#2E5E63;color:#fff;font:700 12px system-ui,sans-serif}
+.popnote b,.nbig{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--hot,#E5445F);color:#fff;font:700 12px system-ui,sans-serif}
 .nbw{display:inline-block;width:0;height:0;position:relative;vertical-align:baseline}
-.nb{position:absolute;left:2px;top:-1.45em;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:#2E5E63;color:#fff;font:700 10px/1 system-ui,sans-serif;text-indent:0;cursor:pointer}
-.notechip{position:fixed;z-index:8;left:max(12px,var(--sl));bottom:calc(14px + var(--sb));display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 14px;background:#2E5E63;color:#fff;font:600 14px var(--f-ui);box-shadow:0 8px 20px -8px rgba(0,0,0,.5);cursor:pointer;opacity:.92}
+.nb{position:absolute;left:2px;top:-1.45em;display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:var(--hot,#E5445F);color:#fff;font:700 10px/1 system-ui,sans-serif;text-indent:0;cursor:pointer}
+.notechip{position:fixed;z-index:8;left:max(12px,var(--sl));bottom:calc(14px + var(--sb));display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:9px 14px;background:var(--hot,#E5445F);color:#fff;font:600 14px var(--f-ui);box-shadow:0 8px 20px -8px rgba(0,0,0,.5);cursor:pointer;opacity:.92}
 .notechip svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pnSheet{max-height:80vh;overflow:auto}
 .pnItem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule)}
@@ -380,7 +380,7 @@ button{font:inherit;color:inherit}
 .tcols p.img,.tcol p.img{text-indent:0;margin:.8em 0;break-inside:avoid;position:relative;cursor:zoom-in}.timg{display:block;width:100%;height:auto}
 .tzoom{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:rgba(20,24,28,.62);display:grid;place-items:center;pointer-events:none}
 .tzoom svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
-.fref{color:var(--accent,#2C5D63);font-weight:700;cursor:pointer;padding:0 2px;border-radius:4px;background:rgba(44,93,99,.10)}
+.fref{color:#C8304A;font-weight:700;cursor:pointer;padding:0 2px;border-radius:4px;background:rgba(229,68,95,.12)}
 .fnote{max-width:100%;font-family:var(--f-book);font-size:15px;max-height:min(45vh,340px);overflow-y:auto;overflow-wrap:anywhere;word-break:break-word;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-bottom:0}
 .fnote{overflow-x:hidden;padding-bottom:10px}.fnfade{position:absolute;left:4px;right:4px;bottom:4px;height:44px;border-radius:0 0 10px 10px;background:linear-gradient(to bottom,transparent,var(--ink));pointer-events:none}.fntext{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .fnote::-webkit-scrollbar{width:4px}.fnote::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:2px}
@@ -395,7 +395,7 @@ button{font:inherit;color:inherit}
     <button class="icon-btn" id="btnLib" aria-label="Kitaplığa dön" hidden>
       <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl">Kitaplık</span>
     </button>
-    <div class="brand" id="brand">K.Ü.N.T.</div>
+    <div class="brand" id="brand">K<i>.</i>Ü<i>.</i>N<i>.</i>T<i>.</i></div>
     <div class="title" id="bookTitle"></div>
     <button class="icon-btn" id="btnAa" aria-expanded="false" aria-controls="panel" aria-label="Görünüm ve yazı boyutu" title="Görünüm ve yazı boyutu" hidden><span class="aa"><small>A</small>A</span></button>
     <button class="icon-btn" id="btnFull" aria-label="Tam ekran" title="Tam ekran" hidden>
@@ -2178,7 +2178,7 @@ async function exportPdf(onlyMarked,booker){await loadScript("lib/pdf-lib.min.js
     const imgs=[];let y=start();
     const wrapText=(txt,x,font,lh,maxW)=>{ctx.font=font;const words=txt.split(/\s+/);let line="";for(const w of words){const t=line?line+" "+w:w;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;line=w}else line=t}if(line){ctx.fillText(line,x,y);y+=lh}};
     for(const{k:n,m}of notes){if(y>PH-260){imgs.push(c.toDataURL("image/png"));y=start()}
-      ctx.fillStyle="#2E5E63";ctx.beginPath();ctx.arc(110,y-12,22,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 24px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(String(n),110,y-3);ctx.textAlign="left";
+      ctx.fillStyle="#E5445F";ctx.beginPath();ctx.arc(110,y-12,22,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 24px system-ui,sans-serif";ctx.textAlign="center";ctx.fillText(String(n),110,y-3);ctx.textAlign="left";
       ctx.fillStyle="#5E6B67";ctx.font="26px system-ui,sans-serif";ctx.fillText("Sayfa "+m.p+" · "+(TYPE_TR[m.t]||""),150,y);y+=44;
       if(m.s){ctx.fillStyle="#3A3A3A";wrapText("“"+m.s+"”",150,"italic 30px Georgia,serif",42,PW-240)}
       ctx.fillStyle="#1C2422";wrapText(m.note,150,"30px system-ui,sans-serif",42,PW-240);y+=36}
@@ -2218,7 +2218,7 @@ async function mergeMarks(key,marks){if(!marks||!marks.length)return;const e=(aw
 // notes are numbered through the book (page order), the same numbers as in the exported PDF
 function noteNo(m){if(!ek||!m.note)return 0;let k=0;for(const x of sortedMarks()){if(x.note)k++;if(x===m)return k}return 0}
 function noteAnchor(m){if(m.r&&m.r.length){const r=m.r[0];return[r[2],r[1]]}if(m.pts&&m.pts.length)return[Math.max(...m.pts.map(q=>q[0])),Math.min(...m.pts.map(q=>q[1]))];return null}
-function drawBadge(ctx,x,y,k,dpr){const rr=9*dpr;ctx.save();ctx.fillStyle="#2E5E63";ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fill();
+function drawBadge(ctx,x,y,k,dpr){const rr=9*dpr;ctx.save();ctx.fillStyle="#E5445F";ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#fff";ctx.font="bold "+(11*dpr)+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(k),x,y+.5*dpr);ctx.restore()}
 // the notes of what is on the screen now: a small button, and a sheet listing them
 function screenNotes(){if(!eng||!ek)return[];return marksOnScreen().filter(m=>m.note).sort((a,b)=>noteNo(a)-noteNo(b))}
