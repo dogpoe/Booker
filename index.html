@@ -251,7 +251,10 @@ button{font:inherit;color:inherit}
 /* while reading with a pen, only the chosen pen stays, small and see-through, so it hides little of the page */
 .app.pen:not(.ui) .tools{opacity:.8;padding:3px}
 .app.pen:not(.ui) .tools .swatches,.app.pen:not(.ui) .tools .tool[aria-pressed="false"]:not(.keep),.app.pen:not(.ui) .tools .ui-only{display:none!important}
-.tools .penonly{display:none}.app.pen .tools .penonly{display:flex}
+.tools .penonly{display:none}
+.tools #toolEr{display:none}.app.freepen .tools #toolEr{display:flex}
+.ercur{position:fixed;z-index:14;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid rgba(60,60,60,.7);background:rgba(255,255,255,.35);pointer-events:none}
+.m-sel{border-radius:2px}.app.pen .tools .penonly{display:flex}
 .tool{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;color:var(--ink)}
 .tool[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .tool .dot{position:absolute;right:6px;bottom:6px;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--veil)}
@@ -482,6 +485,9 @@ button{font:inherit;color:inherit}
     </button>
     <button class="tool" id="toolPen" aria-pressed="false" aria-label="Serbest kalem: sayfaya yaz, çiz" title="Serbest kalem: sayfaya yaz, çiz">
       <svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg><i class="dot" id="dotPen"></i>
+    </button>
+    <button class="tool keep" id="toolEr" aria-pressed="false" aria-label="Silgi: kalem çizgisini sil" title="Silgi: kalem çizgisini sil">
+      <svg viewBox="0 0 24 24"><path d="M8.5 19.5L3.8 14.8a1.5 1.5 0 0 1 0-2.1L12.7 3.8a1.5 1.5 0 0 1 2.1 0l5.4 5.4a1.5 1.5 0 0 1 0 2.1L12 19.5z"/><path d="M8 9.5l6.5 6.5M8.5 19.5H20"/></svg>
     </button>
     <div class="swatches" id="swatches" hidden></div>
     <button class="tool penonly keep" id="toolUndo" aria-label="Son çizgiyi geri al" title="Son çizgiyi geri al">
@@ -1207,7 +1213,7 @@ function paintMarks(ctx,n,cw,ch,cb,dpr,extra){if(!ek)return;const list=ek.marks.
   const sx=cw/(cb.x1-cb.x0),sy=ch/(cb.y1-cb.y0);
   for(const m of list)for(const r of m.r||[]){const x0=(r[0]-cb.x0)*sx,x1=(r[2]-cb.x0)*sx,y0=(r[1]-cb.y0)*sy,y1=(r[3]-cb.y0)*sy,lh=y1-y0;
     ctx.save();
-    if(m.t==="hl"){ctx.globalCompositeOperation=night?"source-over":"multiply";ctx.fillStyle=hexA(m.c,night?.36:.55);const pad=lh*.1;rrect(ctx,x0-pad,y0,x1-x0+2*pad,lh,lh*.22);ctx.fill()}
+    if(m.t==="hl"||m.t==="sel"){ctx.globalCompositeOperation=night?"source-over":"multiply";ctx.fillStyle=hexA(m.c,night?.36:.55);const pad=lh*.1;rrect(ctx,x0-pad,y0,x1-x0+2*pad,lh,lh*.22);ctx.fill()}
     else{ctx.strokeStyle=night?lighten(m.c):m.c;ctx.lineWidth=Math.max(1.6*dpr,lh*.08);ctx.lineCap="round";const y=m.t==="st"?y0+lh*.55:y1-lh*.04;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()}
     ctx.restore()}
   for(const m of list)if(m.t==="pen"&&m.pts&&m.pts.length){const P=m.pts.map(q=>[(q[0]-cb.x0)*sx,(q[1]-cb.y0)*sy]);
@@ -1412,12 +1418,12 @@ function columnSplit(items,w){if(items.length<20)return null;
     if(!best||crossRows.size<best.c)best={X,c:crossRows.size,L,R}}
   const tot=best.L+best.R;
   return best.c<=rows.size*.12&&best.L>tot*.2&&best.R>tot*.2?best.X:null}
-async function getBookText(){
+async function getBookText(progress){
   if(cur.kind&&cur.kind!=="pdf")return cur.rec.text||[];
   if(cur.rec.text&&cur.rec.textV===TEXT_VERSION)return cur.rec.text;
   const oldText=cur.rec.text&&cur.rec.text.length?cur.rec.text:null;
   const doc=cur.doc,N=doc.numPages,pages=[];
-  for(let i=1;i<=N;i++){
+  for(let i=1;i<=N;i++){if(progress&&(i%5===1||i===N))progress(i,N);
     const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
     const items=[];for(const it of tc.items){if(!it.str||!it.str.trim())continue;const t=it.transform;const sz=Math.hypot(t[2],t[3])||it.height||10;items.push({s:it.str,x:t[4],y:t[5],w:it.width,sz})}
     const X=columnSplit(items,vp.width);
@@ -1492,7 +1498,7 @@ async function getBookText(){
 }
 
 /* ============ Yazı view ============ */
-const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.tcols p{position:relative}.tcols p.fn{display:none}.fref{font-weight:700;padding:0 2px}.tcols p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid currentColor}.tcols p.fn + p:not(.fn){margin-top:.8em}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}";
+const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.tcols p{position:relative}.tcols p.fn{display:none}.fref{font-weight:700;padding:0 2px}.tcols p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid currentColor}.tcols p.fn + p:not(.fn){margin-top:.8em}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.pnote{position:absolute;left:0;width:100%;overflow:visible}";
 const fontData={};
 function fontCSS(f){if(fontData[f])return fontData[f];
   const job=(async()=>{const txt=await(await fetch("yazi/fonts.css")).text();const fam="B "+f[0].toUpperCase()+f.slice(1);let out="";
@@ -1513,7 +1519,7 @@ function textEngine(spread){
     const t=p.t,cuts=new Set([0,t.length]);for(const x of ms){cuts.add(x.s);cuts.add(x.e)}const pts=[...cuts].sort((a,b)=>a-b);
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(b<=a)continue;const txt=t.slice(a,b);const on=ms.filter(x=>x.s<=a&&x.e>=b);
       if(!on.length){el.append(txt);continue}
-      const sp=document.createElement("span");sp.textContent=txt;let hl=null,ul=null,st=null;for(const x of on){if(x.m.t==="hl")hl=x.m;else if(x.m.t==="st")st=x.m;else ul=x.m}
+      const sp=document.createElement("span");sp.textContent=txt;let hl=null,ul=null,st=null;for(const x of on){if(x.m.t==="hl"||x.m.t==="sel")hl=x.m;else if(x.m.t==="st")st=x.m;else ul=x.m}
       if(hl){sp.className="m-hl";sp.style.backgroundColor=hexA(hl.c,night?.38:.55)}
       if(ul||st){sp.classList.add("m-ul");sp.style.textDecorationLine=[ul?"underline":"",st?"line-through":""].join(" ").trim();sp.style.textDecorationColor=night?lighten((ul||st).c):(ul||st).c}
       sp.dataset.m=(st||ul||hl).id;el.append(sp)}
@@ -1524,7 +1530,7 @@ function textEngine(spread){
       const w=Math.min(a.w,coarse||innerWidth<700?a.w:Math.min(a.w,a.h*.72,720));
       stage.style.width=Math.floor(w)+"px";stage.style.height=Math.floor(a.h)+"px";
       const busyEl=document.createElement("div");busyEl.className="busy";busyEl.textContent="Metin hazırlanıyor…";base.append(busyEl);
-      try{paras=await getBookText()}catch{paras=[]}
+      try{paras=await getBookText((i,N)=>{busyEl.textContent="Kitap hazırlanıyor… %"+Math.round(i/N*100)})}catch{paras=[]}
       busyEl.remove();
       if(!paras.length){toast("Bu PDF'te okunabilir metin yok (taranmış olabilir). Sayfa görünümüne dönüldü.");face="orijinal";LS.set("yuz",face);mode=modeFor();await startEngine();return}
       buildIdx();
@@ -1543,7 +1549,8 @@ function textEngine(spread){
       const align=cw/fontPx<21?"left":"justify";
       const colStyle={left:padX+"px",top:padT+"px",width:cw+"px",height:ch+"px",columnWidth:cw+"px",columnGap:gap+"px",fontSize:fontPx+"px",textAlign:align,fontFamily:FONTS[bookFont]};
       // the typeface must be loaded before the book is measured, or pages would break in the wrong places
-      try{const fam=FONTS[bookFont].split(",")[0];await Promise.race([Promise.all([document.fonts.load(fontPx+"px "+fam,"Aa ğşİıçöü"),document.fonts.load("600 "+fontPx+"px "+fam,"Aa ğş")]),new Promise(r=>setTimeout(r,3000))])}catch{}
+      let fontOk=false;
+      try{const fam=FONTS[bookFont].split(",")[0];await Promise.race([Promise.all([document.fonts.load(fontPx+"px "+fam,"Aa ğşİıçöü"),document.fonts.load("600 "+fontPx+"px "+fam,"Aa ğş")]),new Promise(r=>setTimeout(r,3000))]);fontOk=document.fonts.check(fontPx+"px "+fam,"Aa ğş")}catch{}
       for(const c of[colsA,colsB])Object.assign(c.style,colStyle);
       // The whole book is laid out once, off screen, only to learn where each paragraph falls
       // (page and height in its column). The screen then only ever holds one page's paragraphs.
@@ -1562,7 +1569,7 @@ function textEngine(spread){
         if(starts.length)E.total=Math.max(E.total,starts[starts.length-1]);
         m.remove();b.remove();
         const keep={};if(saved)for(const k of Object.keys(saved).slice(-3))keep[k]=saved[k];
-        keep[vkey]={s:starts,t:tops,T:E.total};LS.set(gkey,keep)}
+        keep[vkey]={s:starts,t:tops,T:E.total};if(fontOk)LS.set(gkey,keep)}   // measured with a stand-in typeface: not kept
       let pi=cur.para;
       if(pi==null||pi>=paras.length){pi=paras.findIndex(p=>p.p>=cur.pdfPage);if(pi<0)pi=paras.length-1}
       E.page=Math.min(starts[pi]||1,E.total);if(spread)E.page=odd(E.page);
@@ -1582,13 +1589,16 @@ function textEngine(spread){
     ...(spread?{ids:true,spread:true,
       async neighbor(id,dir){const t=id+2*dir;return t>=1&&t<=E.total?t:null},
       canStep(dir){return dir>0?E.page+2<=E.total:E.page>1},atEnd(){return E.page+1>=E.total},uiPage(){return E.page},
-      async jump(n){E.page=odd(Math.min(E.total,Math.max(1,n)));E.render(colsA,folioA,E.page)},
+      async jump(n){E.page=odd(Math.min(E.total,Math.max(1,n)));E.render(colsA,folioA,E.page);E.heal()},
       // one page (column) as a picture, cut from the picture of its two-page spread
       async pageImg(c){if(c<1||c>E.total){const x=document.createElement("canvas");x.width=x.height=2;const g=x.getContext("2d");g.fillStyle=THEMES[tone].pg;g.fillRect(0,0,2,2);return x}
         const first=odd(c),im=await E.image(first);if(!im)throw new Error("no picture");const half=document.createElement("canvas");half.width=Math.round(im.width/2);half.height=im.height;
         half.getContext("2d").drawImage(im,c===first?0:im.width-half.width,0,half.width,im.height,0,0,half.width,im.height);return half},
-      setPair(l){E.render(colsA,folioA,l);return Promise.resolve()}}:{}),
-    setBase(n){E.render(colsA,folioA,n);E.prefetch(n);return Promise.resolve()},
+      setPair(l){E.render(colsA,folioA,l);E.heal();return Promise.resolve()}}:{}),
+    setBase(n){E.render(colsA,folioA,n);E.prefetch(n);E.heal();return Promise.resolve()},
+    // a page that comes out empty means the remembered layout no longer fits this screen: measure the book again (once)
+    heal(){if(healed||!paras||!paras.length)return;requestAnimationFrame(()=>{if(healed||!eng||eng!==E||E.page>=E.total-1||!blankView())return;healed=true;
+      try{LS.set("geo:"+cur.key,null)}catch{}imgCache.clear();E.track();busy=true;E.layout().catch(()=>{}).finally(()=>{busy=false;updateUI()})})},
     // the page drawn as a picture (an SVG of the same text, fonts embedded), so turning it costs no text layout
     image(n){const g=geo;const key=[n,bookFont,fontPx,tone,g.w,g.h,mver].join("|");if(imgCache.has(key))return imgCache.get(key);
       const job=(async()=>{const fcss=await fontCSS(bookFont);
@@ -1633,6 +1643,9 @@ function textEngine(spread){
     async relayout(){const keep=cur.para;imgCache.clear();await E.layout();cur.para=keep},
     destroy(){stage.classList.remove("spread")}};
   function odd(n){return Math.max(1,n%2?n:n-1)}
+  let healed=false;
+  function blankView(){const r=stage.getBoundingClientRect();if(!r.width)return false;
+    for(const p of colsA.querySelectorAll("p"))for(const q of p.getClientRects())if(q.width>0&&q.height>0&&q.right>r.left+2&&q.left<r.right-2&&q.bottom>r.top&&q.top<r.bottom)return false;return true}
   function mkView(){const view=document.createElement("div");view.className="tview";const cols=document.createElement("div");cols.className="tcols";const folio=document.createElement("div");folio.className="tfolio";view.append(cols,folio);return{view,cols,folio}}
   function paraAt(n){let lo=0,hi=starts.length-1,ans=0;while(lo<=hi){const m=(lo+hi)>>1;if(starts[m]<=n){ans=m;lo=m+1}else hi=m-1}
     let i=ans;while(i>0&&starts[i-1]===n)i--;return starts[i]===n?i:ans}
@@ -1729,7 +1742,7 @@ function drawReflow(ctx,lay,n,top,h,ox,oy,dpr,extra){
   for(const m of ms)for(const rc of m.r||[])for(const r of lay.rows){if(r.y+r.h<top||r.y>top+h)continue;
     for(const it of r.items){if(it.img||it.top>=rc[3]||it.bot<=rc[1]||it.wx1<=rc[0]||it.wx0>=rc[2])continue;
       const a=Math.max(rc[0],it.wx0),b=Math.min(rc[2],it.wx1),k=it.dw/(it.wx1-it.wx0||1);const x0=(ox+it.dx+(a-it.wx0)*k)*dpr,x1=(ox+it.dx+(b-it.wx0)*k)*dpr,y0=(oy+it.dy-top)*dpr,y1=y0+it.dh*dpr;
-      ctx.save();if(m.t==="hl"){ctx.globalCompositeOperation=night?"source-over":"multiply";ctx.fillStyle=hexA(m.c,night?.36:.55);ctx.fillRect(x0-2*dpr,y0,x1-x0+4*dpr,y1-y0)}
+      ctx.save();if(m.t==="hl"||m.t==="sel"){ctx.globalCompositeOperation=night?"source-over":"multiply";ctx.fillStyle=hexA(m.c,night?.36:.55);ctx.fillRect(x0-2*dpr,y0,x1-x0+4*dpr,y1-y0)}
       else{const yy=m.t==="st"?y0+(y1-y0)*.55:y1;ctx.strokeStyle=night?lighten(m.c):m.c;ctx.lineWidth=Math.max(1.6*dpr,(y1-y0)*.08);ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x1,yy);ctx.stroke()}ctx.restore()}}}
 // a screen point on a reflowed page back to the printed page (for pens and taps)
 function layPoint(lay,cx,cy){let best=null,bd=Infinity;for(const r of lay.rows)for(const it of r.items){if(it.img)continue;
@@ -1826,7 +1839,7 @@ function textScrollEngine(){
     const t=p.t,cuts=new Set([0,t.length]);for(const x of ms){cuts.add(x.s);cuts.add(x.e)}const pts=[...cuts].sort((a,b)=>a-b);
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(b<=a)continue;const txt=t.slice(a,b);const on=ms.filter(x=>x.s<=a&&x.e>=b);
       if(!on.length){el.append(txt);continue}
-      const sp=document.createElement("span");sp.textContent=txt;let hl=null,ul=null,st=null;for(const x of on){if(x.m.t==="hl")hl=x.m;else if(x.m.t==="st")st=x.m;else ul=x.m}
+      const sp=document.createElement("span");sp.textContent=txt;let hl=null,ul=null,st=null;for(const x of on){if(x.m.t==="hl"||x.m.t==="sel")hl=x.m;else if(x.m.t==="st")st=x.m;else ul=x.m}
       if(hl){sp.className="m-hl";sp.style.backgroundColor=hexA(hl.c,night?.38:.55)}
       if(ul||st){sp.classList.add("m-ul");sp.style.textDecorationLine=[ul?"underline":"",st?"line-through":""].join(" ").trim();sp.style.textDecorationColor=night?lighten((ul||st).c):(ul||st).c}
       sp.dataset.m=(st||ul||hl).id;el.append(sp)}
@@ -1835,7 +1848,7 @@ function textScrollEngine(){
   const E={kind:"text",scroll:true,total:cur.pdfTotal,page:cur.pdfPage,
     async init(){sc=document.createElement("div");sc.className="scroller tscroll";col=document.createElement("div");col.className="tcol";sc.append(col);wrap.append(sc);
       const b=document.createElement("div");b.className="busy";b.textContent="Metin hazırlanıyor…";sc.append(b);
-      try{paras=await getBookText()}catch{paras=[]}b.remove();
+      try{paras=await getBookText((i,N)=>{b.textContent="Kitap hazırlanıyor… %"+Math.round(i/N*100)})}catch{paras=[]}b.remove();
       if(!paras.length){toast("Bu PDF'te okunabilir metin yok (taranmış olabilir). Orijinal yazıya dönüldü.");face="orijinal";LS.set("yuz",face);mode=modeFor();await startEngine();return}
       buildIdx();await E.style();
       let pi=cur.para;if(pi==null||pi>=paras.length){pi=paras.findIndex(p=>p.p>=cur.pdfPage);if(pi<0)pi=0}
@@ -1881,18 +1894,19 @@ function textScrollEngine(){
 
 /* ============ pens ============ */
 const tools=$("tools"),swatches=$("swatches");
-function setTool(t,silent){tool=(t&&tool!==t)?t:null;app.classList.toggle("pen",!!tool);
-  for(const[id,k]of[["toolHl","hl"],["toolUl","ul"],["toolSt","st"],["toolPen","pen"]])$(id).setAttribute("aria-pressed",String(tool===k));
+function setTool(t,silent){tool=(t&&tool!==t)?t:null;app.classList.toggle("pen",!!tool);app.classList.toggle("freepen",tool==="pen"||tool==="er");if(erCur&&tool!=="er")erCur.hidden=true;
+  for(const[id,k]of[["toolHl","hl"],["toolUl","ul"],["toolSt","st"],["toolPen","pen"],["toolEr","er"]])$(id).setAttribute("aria-pressed",String(tool===k));
   renderSwatches();hidePop();
   if(tool&&eng&&eng.kind!=="text")pageLines(eng.page).catch(()=>{})}
 function renderSwatches(){$("dotHl").style.background=colors.hl;$("dotUl").style.background=colors.ul;$("dotSt").style.background=colors.st;$("dotPen").style.background=colors.pen;
-  swatches.textContent="";swatches.hidden=!tool;if(!tool)return;
+  swatches.textContent="";swatches.hidden=!TOOL_COLORS[tool];if(!TOOL_COLORS[tool])return;
   for(const c of TOOL_COLORS[tool]){const b=document.createElement("button");b.className="sw";b.style.background=c;b.setAttribute("aria-label","Renk");b.setAttribute("aria-pressed",String(colors[tool]===c));
     b.addEventListener("click",()=>{colors[tool]=c;LS.set("renk:"+tool,c);renderSwatches()});swatches.append(b)}}
 $("toolHl").addEventListener("click",()=>setTool("hl"));
 $("toolUl").addEventListener("click",()=>setTool("ul"));
 $("toolSt").addEventListener("click",()=>setTool("st"));
 $("toolPen").addEventListener("click",()=>setTool("pen"));
+$("toolEr").addEventListener("click",()=>setTool("er"));
 // free drawing belongs to the printed page, so it is offered only while the page itself is shown
 function syncPenTool(){$("toolPen").hidden=!eng}
 $("toolNotes").addEventListener("click",()=>openNotes("notes"));
@@ -1962,7 +1976,9 @@ function removeMarks(list,msg){if(!list.length){toast("Silinecek çizgi yok.");r
 function marksOnScreen(){if(!eng||!ek)return[];
   if(eng.kind==="text"){const ids=eng.visibleMarkIds();return ek.marks.filter(m=>ids.has(m.id))}
   const pg=eng.uiPage?eng.uiPage():eng.page,pages=eng.spread?[pg,pg+1]:[pg];return ek.marks.filter(m=>m.v==="pdf"&&pages.includes(m.p))}
-$("toolUndo").addEventListener("click",()=>{if(!ek||!ek.marks.length){toast("Geri alınacak çizgi yok.");return}
+$("toolUndo").addEventListener("click",()=>{
+  if(lastErase&&ek&&lastErase.at>=ek.marks.reduce((a,b)=>Math.max(a,b.at||0),0)){ek.marks=lastErase.before;lastErase=null;saveEk();refreshMarks();toast("Silinen geri getirildi.");return}
+  if(!ek||!ek.marks.length){toast("Geri alınacak çizgi yok.");return}
   const last=ek.marks.reduce((a,b)=>(b.at||0)>(a.at||0)?b:a);removeMarks([last],"Son çizgi geri alındı.")});
 $("toolClear").addEventListener("click",()=>{const l=marksOnScreen();removeMarks(l,l.length===1?"Bu sayfadaki çizgi silindi.":"Bu sayfadaki "+l.length+" çizgi silindi.")});
 // go to the place in the book where a mark (or a quote copied from it) is
@@ -2117,7 +2133,56 @@ function showPop(m,x,y){popMark=m;pop.textContent="";
   pop.hidden=false;const w=pop.offsetWidth,h=pop.offsetHeight;
   const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2));let top=y-h-28;if(top<8+parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--st")||0))top=y+28;
   pop.style.left=left+"px";pop.style.top=Math.min(innerHeight-h-8,top)+"px"}
-function hidePop(){pop.hidden=true;popMark=null}
+function hidePop(){pop.hidden=true;popMark=null;if(selMark)clearSel()}
+
+/* long press: choose words and copy them (phone: hold a finger; computer: hold the mouse button) */
+var selMark=null;
+function selPreview(m){if(!eng||!eng.preview)return;if(eng.kind==="text")eng.preview(0,m);else eng.preview(m?m.p:(selMark?selMark.p:eng.page),m)}
+function clearSel(){const m=selMark;selMark=null;if(!eng)return;if(eng.kind==="text")eng.preview(0,null);else if(m)eng.preview(m.p,null)}
+function startSel(p,x,y){if(!eng||busy)return;p.mode="sel";try{wrap.setPointerCapture(p.id)}catch{}try{navigator.vibrate&&navigator.vibrate(12)}catch{}
+  hidePop();setUI(false);
+  if(eng.kind==="text"){p.sel={A:eng.caret(x,y)};if(!p.sel.A){p.mode="none";return}}
+  else{const s=eng.hit&&eng.hit(x,y);if(!s){p.mode="none";return}p.sel={s};pageLines(s.n).then(L=>{p.sel.lines=L;selMove(p,p.lx,p.ly)},()=>{p.sel.lines=[]})}
+  selMove(p,x,y)}
+function selMove(p,x,y){const S=p.sel;if(!S||!eng)return;let m=null;
+  if(eng.kind==="text"){const c=eng.caret(x,y);if(c)S.B=c;if(S.A&&S.B){const r=eng.sel(S.A,S.B);if(r.segs.length)m={v:"yazi",t:"sel",c:"#4A8DFF",segs:r.segs,s:r.s,p:r.p}}}
+  else{if(!S.lines||!S.lines.length)return;const q=S.s.map(x,y);if(!S.A)S.A=locate(S.lines,S.s.u,S.s.v);const B=locate(S.lines,q.u,q.v);if(B)S.B=B;
+    if(S.A&&S.B){const r=pdfSel(S.lines,S.A,S.B);if(r.r.length)m={v:"pdf",t:"sel",c:"#4A8DFF",p:S.s.n,r:r.r,s:r.s}}}
+  if(m){selMark=m;selPreview(m)}}
+function endSel(p,e){const m=selMark;if(!m||!m.s){clearSel();return}
+  pop.textContent="";const b=document.createElement("button");b.textContent="Kopyala";
+  b.addEventListener("click",async ev=>{ev.stopPropagation();const ok=await copyText(m.s);hidePop();toast(ok?"Kopyalandı.":"Kopyalanamadı.")});
+  const row=document.createElement("div");row.className="poprow";row.append(b);pop.append(row);pop.hidden=false;
+  const w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+"px";let top=e.clientY-h-34;if(top<8)top=e.clientY+30;pop.style.top=Math.min(innerHeight-h-8,top)+"px";
+  selMark=m}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch{}
+  const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;left:-9999px;top:0;opacity:0";document.body.append(a);a.select();
+  let ok=false;try{ok=document.execCommand("copy")}catch{}a.remove();return ok}
+document.addEventListener("keydown",e=>{if(selMark&&!pop.hidden&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="c"){e.preventDefault();copyText(selMark.s).then(ok=>{hidePop();toast(ok?"Kopyalandı.":"Kopyalanamadı.")})}});
+wrap.addEventListener("contextmenu",e=>{if(cur)e.preventDefault()});
+wrap.addEventListener("touchmove",e=>{if(ptr&&(ptr.mode==="sel"||ptr.lp))e.cancelable&&ptr.mode==="sel"&&e.preventDefault()},{passive:false});
+
+/* eraser: rubs out parts of free pen lines on the page */
+var erCur=document.createElement("div");erCur.className="ercur";erCur.hidden=true;document.body.append(erCur);const ER_R=14;
+var lastErase=null,erRaf=0;
+function eraseAt(st,x,y){if(!eng||!ek)return;erCur.hidden=false;erCur.style.left=x+"px";erCur.style.top=y+"px";const out=[];let changed=false;
+  for(const m of ek.marks){if(m.t!=="pen"||!m.pts||m.pts.length<1){out.push(m);continue}
+    let near=null;
+    if(m.v==="yazi"){if(eng.kind!=="text"){out.push(m);continue}
+      const pe=[...document.querySelectorAll('.tview:not(.tflap) p[data-i="'+m.para+'"], .tcol p[data-i="'+m.para+'"]')].find(el=>el.getClientRects().length);
+      if(!pe){out.push(m);continue}const r=pe.getBoundingClientRect(),em=parseFloat(getComputedStyle(pe).fontSize)||16;
+      near=q=>Math.hypot(r.left+q[0]*r.width-x,r.top+q[1]*em-y)<ER_R}
+    else{if(eng.kind==="text"){out.push(m);continue}const h=eng.hit&&eng.hit(x,y);if(!h||h.n!==m.p){out.push(m);continue}
+      const du=Math.abs(h.map(x+ER_R,y).u-h.u)||1e-6,dv=Math.abs(h.map(x,y+ER_R).v-h.v)||1e-6;
+      near=q=>((q[0]-h.u)/du)**2+((q[1]-h.v)/dv)**2<1}
+    const keep=m.pts.map(q=>!near(q));if(keep.every(Boolean)){out.push(m);continue}
+    changed=true;let run=[],first=true;
+    const flush=()=>{if(run.length>1){const n={...m,id:first?m.id:uid(),pts:run};if(!first)delete n.note;out.push(n);first=false}run=[]};
+    m.pts.forEach((q,k)=>{if(keep[k])run.push(q);else flush()});flush()}
+  if(changed){ek.marks=out;st.changed=true;if(!erRaf)erRaf=requestAnimationFrame(()=>{erRaf=0;refreshMarks()})}}
+function eraseEnd(st){erCur.hidden=true;if(!st.changed)return;saveEk();lastErase={at:Date.now(),before:st.before};refreshMarks()}
+wrap.addEventListener("pointermove",e=>{if(tool==="er"&&e.pointerType==="mouse"&&!ptr){erCur.hidden=false;erCur.style.left=e.clientX+"px";erCur.style.top=e.clientY+"px"}});
+wrap.addEventListener("pointerleave",()=>{if(!ptr)erCur.hidden=true});
 
 /* ============ gestures on the page ============ */
 let ptr=null;
@@ -2134,7 +2199,9 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav"))return;
   const hadPop=!pop.hidden;hidePop();
   if(!$("panel").hidden){ptr={id:e.pointerId,closePanel:true};return}
   ptr={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),lx:e.clientX,ly:e.clientY,lt:Date.now(),vx:0,mode:null,hadPop};
-  if(tool&&eng&&!busy){
+  if(!tool&&eng&&!busy&&!e.target.closest(".fref")){const mine=ptr,x=e.clientX,y=e.clientY;mine.lp=setTimeout(()=>{mine.lp=0;if(ptr===mine&&!mine.mode)startSel(mine,x,y)},480)}
+  if(tool==="er"&&eng&&!busy){ptr.erase={before:ek.marks.slice(),changed:false};ptr.mode="erase";try{wrap.setPointerCapture(e.pointerId)}catch{}eraseAt(ptr.erase,e.clientX,e.clientY)}
+  else if(tool&&eng&&!busy){
     if(eng.kind==="text"&&tool==="pen"){const pe=paraUnder(e.clientX,e.clientY);if(pe){const r=pe.getBoundingClientRect(),em=parseFloat(getComputedStyle(pe).fontSize)||16;
         const pt=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/em];ptr.pen={textPen:true,pe,i:+pe.dataset.i,r,em,pts:[pt]}}else ptr.pen={textPen:true}}
     else if(eng.kind==="text"){ptr.pen={A:eng.caret(e.clientX,e.clientY),B:null}}
@@ -2143,6 +2210,9 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav"))return;
 });
 wrap.addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id||ptr.closePanel)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;
   const now=Date.now(),dt=now-ptr.lt;if(dt>0){const w=Math.exp(-dt/60);ptr.vx=w*ptr.vx+(1-w)*((e.clientX-ptr.lx)/dt)};ptr.lx=e.clientX;ptr.ly=e.clientY;ptr.lt=now;
+  if(ptr.lp&&Math.hypot(dx,dy)>8){clearTimeout(ptr.lp);ptr.lp=0}
+  if(ptr.mode==="erase"){eraseAt(ptr.erase,e.clientX,e.clientY);return}
+  if(ptr.mode==="sel"){selMove(ptr,e.clientX,e.clientY);return}
   if(ptr.pen){if(!ptr.mode&&Math.hypot(dx,dy)>6){ptr.mode="pen";try{wrap.setPointerCapture(e.pointerId)}catch{}}
     if(ptr.mode==="pen"){const pp=ptr.pen;pp.ev={clientX:e.clientX,clientY:e.clientY};if(!pp.raf)pp.raf=requestAnimationFrame(()=>{pp.raf=0;if(pp.ev&&eng)penMove(pp,pp.ev)})}return}
   if(ptr.mode==="turn"){if(turn){turn.P={x:turn.P0.x+dx*2,y:turn.P0.y+dy*.8};drawTurn()}return}
@@ -2154,8 +2224,11 @@ wrap.addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id||ptr.close
       if(turnRelease){const r=turnRelease;turnRelease=null;decideTurn(r.vx,r.cancel)}
       else if(ptr===mine){t.P={x:t.P0.x+(mine.lx-mine.x)*2,y:t.P0.y};drawTurn()}})}
 });
-wrap.addEventListener("pointerup",e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=ptr;ptr=null;
+wrap.addEventListener("pointerup",e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=ptr;ptr=null;if(p.lp){clearTimeout(p.lp);p.lp=0}
   if(p.closePanel){closePanel();return}
+  if(p.mode==="erase"){eraseEnd(p.erase);return}
+  if(p.mode==="sel"){endSel(p,e);return}
+  if(p.mode==="none")return;
   if(p.mode==="pen"){penEnd(p.pen,e);return}
   if(p.mode==="turn"){const vx=Date.now()-p.lt>120?0:p.vx;if(turn)decideTurn(vx);else turnRelease={vx};return}
   if(!eng)return;
@@ -2166,7 +2239,8 @@ wrap.addEventListener("pointerup",e=>{if(!ptr||e.pointerId!==ptr.id)return;const
       if(tapWait&&now-tapWait.t<320&&Math.hypot(pt.clientX-tapWait.x,pt.clientY-tapWait.y)<40){clearTimeout(tapWait.timer);tapWait=null;zoomOpen(pt.clientX,pt.clientY,2.5);return}
       if(tapWait)clearTimeout(tapWait.timer);tapWait={t:now,x:pt.clientX,y:pt.clientY,timer:setTimeout(()=>{tapWait=null;tapAt(pt,p)},270)};return}
     tapAt(e,p)}});
-wrap.addEventListener("pointercancel",e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=ptr;ptr=null;
+wrap.addEventListener("pointercancel",e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=ptr;ptr=null;if(p.lp){clearTimeout(p.lp);p.lp=0}
+  if(p.mode==="erase")eraseEnd(p.erase);if(p.mode==="sel")clearSel();
   if(p.mode==="turn"){if(turn)decideTurn(0,true);else turnRelease={vx:0,cancel:true}}
   if(p.mode==="pen"&&eng&&eng.preview)eng.preview(p.pen.s?p.pen.s.n:eng.page,null)});
 
