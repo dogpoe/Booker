@@ -43,6 +43,9 @@
   --accent:#FFE500; --accent-ink:#1B1B30; --hot:#FF5C7A; --paper:#F4F4F1; --shadow:rgba(0,0,0,.55); --danger:#FF6B81;
   --veil:rgba(18,18,20,.95); color-scheme:dark}}
 /* reading screen surroundings chosen in the Aa menu: follow the device, or always light / dark */
+/* day / night chosen in the app (button on the shelf); the reading screen's own choice below wins while reading */
+html[data-tema="gece"]{--desk:#121214;--desk-2:#1E1E24;--ink:#F3F1E8;--ink-soft:#A9A79C;--rule:#2E2E36;--accent:#FFE500;--accent-ink:#1B1B30;--hot:#FF5C7A;--shadow:rgba(0,0,0,.55);--danger:#FF6B81;--veil:rgba(18,18,20,.95);color-scheme:dark}
+html[data-tema="gunduz"]{--desk:#F6F4EC;--desk-2:#E9E5D6;--ink:#1B1B30;--ink-soft:#5F5B6E;--rule:#D9D4C3;--accent:#1B1B30;--accent-ink:#FFE500;--hot:#E5445F;--shadow:rgba(27,27,48,.25);--danger:#C8304A;--veil:rgba(246,244,236,.95);color-scheme:light}
 html[data-kenar="koyu"]{--desk:#121214;--desk-2:#1E1E24;--ink:#F3F1E8;--ink-soft:#A9A79C;--rule:#2E2E36;--accent:#FFE500;--accent-ink:#1B1B30;--hot:#FF5C7A;--shadow:rgba(0,0,0,.55);--danger:#FF6B81;--veil:rgba(18,18,20,.95);color-scheme:dark}
 html[data-kenar="acik"]{--desk:#F6F4EC;--desk-2:#E9E5D6;--ink:#1B1B30;--ink-soft:#5F5B6E;--rule:#D9D4C3;--accent:#1B1B30;--accent-ink:#FFE500;--hot:#E5445F;--shadow:rgba(27,27,48,.25);--danger:#C8304A;--veil:rgba(246,244,236,.95);color-scheme:light}
 *{box-sizing:border-box}
@@ -399,6 +402,7 @@ button{font:inherit;color:inherit}
     <div class="brand" id="brand"><span class="bw">K<i>.</i>Ü<i>.</i>N<i>.</i>T<i>.</i></span><span class="tagline">Kitap Üzerine Not Tut</span></div>
     <div class="title" id="bookTitle"></div>
     <button class="icon-btn" id="btnAa" aria-expanded="false" aria-controls="panel" aria-label="Görünüm ve yazı boyutu" title="Görünüm ve yazı boyutu" hidden><span class="aa"><small>A</small>A</span></button>
+    <button class="icon-btn" id="btnTema" aria-label="Gece / gündüz" title="Gece / gündüz"><svg viewBox="0 0 24 24" id="temaIcon"></svg></button>
     <button class="icon-btn" id="btnFull" aria-label="Tam ekran" title="Tam ekran" hidden>
       <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
@@ -648,6 +652,17 @@ let mode=LS.get("mod","sayfa");          // "sayfa" | "kaydir" | "yazi"
 if(!["sayfa","kaydir","yazi"].includes(mode))mode="sayfa";
 let fontPx=LS.get("punto",coarse||innerWidth<700?18:19);
 var kenar=LS.get("kenar","oto");
+// day / night for the whole app: follow the device, or always light / dark
+var tema=LS.get("tema","oto");
+const TEMA_ICON={oto:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  gunduz:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  gece:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'};
+function applyTema(){const h=document.documentElement;if(tema==="oto")delete h.dataset.tema;else h.dataset.tema=tema;
+  const metas=document.querySelectorAll('meta[name="theme-color"]');
+  if(metas.length===2){metas[0].content=tema==="gece"?"#121214":"#F6F4EC";metas[1].content=tema==="gunduz"?"#F6F4EC":"#121214"}
+  const ic=document.getElementById("temaIcon");if(ic)ic.innerHTML=TEMA_ICON[tema];
+  const b=document.getElementById("btnTema");if(b)b.setAttribute("aria-label",tema==="oto"?"Görünüm: cihaz ayarına göre":tema==="gece"?"Görünüm: gece":"Görünüm: gündüz")}
+applyTema();
 function applyKenar(){const on=!!cur&&kenar!=="oto";if(on)document.documentElement.dataset.kenar=kenar;else delete document.documentElement.dataset.kenar}
 let cropOn=true;   // empty margins are always trimmed
 let tone=LS.get("ton",null)||(LS.get("gece",false)?"gece":"kitap");   // "beyaz" | "kitap" | "gece"
@@ -1019,7 +1034,7 @@ async function openBook(key,pre){
   ek=(await ekler.get(key))||{key,marks:[],notes:[]};if(!ek.marks)ek.marks=[];if(!ek.notes)ek.notes=[];
   rasters.clear();ptext.clear();
   lib.hidden=true;reader.hidden=false;app.classList.add("reading");$("tools").hidden=false;
-  for(const id of["btnLib","btnAa"])$(id).hidden=false;$("brand").hidden=true;
+  for(const id of["btnLib","btnAa"])$(id).hidden=false;$("brand").hidden=true;$("btnTema").hidden=true;
   $("btnFull").hidden=standalone||!document.documentElement.requestFullscreen;
   $("bookTitle").textContent=cur.name;applyKenar();
   LS.set("son",key);
@@ -1028,9 +1043,11 @@ async function openBook(key,pre){
   flashUI(2500);
 }
 function closeBook(){$("noteChip").hidden=true;closePanel();hidePop();closeNotes();setTool(null,true);flushEk();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;$("tools").hidden=true;
-  for(const id of["btnLib","btnAa","btnFull"])$(id).hidden=true;$("brand").hidden=false;$("bookTitle").textContent="";
+  for(const id of["btnLib","btnAa","btnFull"])$(id).hidden=true;$("brand").hidden=false;$("btnTema").hidden=false;$("bookTitle").textContent="";
   LS.set("son",null);if(eng)eng.destroy();eng=null;delete document.documentElement.dataset.kenar;if(cur){try{cur.doc.destroy()}catch{}}cur=null;ek=null;base.textContent="";rasters.clear();ptext.clear();renderShelf();releaseWake()}
 $("btnLib").addEventListener("click",closeBook);
+$("btnTema").addEventListener("click",()=>{tema=tema==="oto"?"gece":tema==="gece"?"gunduz":"oto";LS.set("tema",tema);applyTema();
+  toast(tema==="gece"?"Gece modu":tema==="gunduz"?"Gündüz modu":"Cihazın ayarına göre")});
 
 async function startEngine(){
   mode=modeFor();
