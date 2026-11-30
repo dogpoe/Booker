@@ -742,7 +742,13 @@ function bindVol(v,b){let timer=null,sx=0,sy=0;
   v.addEventListener("pointerup",()=>{clearTimeout(timer);timer=null});
   v.addEventListener("pointercancel",()=>{clearTimeout(timer);timer=null});
   v.addEventListener("contextmenu",e=>e.preventDefault());
-  v.addEventListener("click",e=>{if(v.dataset.skip){delete v.dataset.skip;e.preventDefault();return}ask.hidden=true;openBook(b.key)})}
+  v.addEventListener("click",e=>{if(v.dataset.skip){delete v.dataset.skip;e.preventDefault();return}pickBook(e,b)})}
+// phone and tablet: a tap opens the book. Computer: a click shows the book's menu, a double click opens it
+let pickT=null;
+function pickBook(e,b){clearTimeout(pickT);
+  if(coarse||e.detail===0){ask.hidden=true;openBook(b.key);return}
+  if(e.detail>=2){ask.hidden=true;openBook(b.key);return}
+  pickT=setTimeout(()=>askRemove(b),260)}
 function startDrag(v,b,id,x,y){ask.hidden=true;const g=v.querySelector(".spine").cloneNode(true);g.classList.add("carry");
   for(const p of["--w","--h","--c","--fg"])g.style.setProperty(p,v.style.getPropertyValue(p));
   g.style.left=x+"px";g.style.top=y+"px";document.body.append(g);v.classList.add("moving");v.dataset.skip="1";
@@ -795,7 +801,7 @@ function rowEl(b){const L=bookLook(b);const r=document.createElement("div");r.cl
   r.querySelector(".mt").textContent=st==="bitti"?"Bitti"+(b.finishedAt?" · "+new Date(b.finishedAt).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}):"")+rate
     :L.started?"Sayfa "+b.pos.page+" / "+b.pages+" · %"+L.pct+" · "+when(b.pos.updatedAt)+rate:b.pages+" sayfa · Yeni"+rate;
   r.querySelector(".pbar i").style.width=(st==="bitti"?100:L.started?L.pct:0)+"%";
-  r.addEventListener("click",e=>{if(e.target.closest(".icon-btn"))return;openBook(b.key)});
+  r.addEventListener("click",e=>{if(e.target.closest(".icon-btn"))return;pickBook(e,b)});
   r.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===r)openBook(b.key)});
   r.querySelector(".mn").addEventListener("click",e=>{e.stopPropagation();askRemove(b)});return r}
 function when(t){const d=(Date.now()-t)/1000;if(d<90)return"az önce";if(d<3600)return Math.round(d/60)+" dk önce";if(d<86400)return Math.round(d/3600)+" saat önce";return new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}
@@ -2580,7 +2586,7 @@ let tt=null;function toast(m,act){const t=$("toast");t.textContent=m;t.hidden=fa
   if(act){const b=document.createElement("button");b.textContent=act.label;b.addEventListener("click",()=>{t.hidden=true;act.fn()});t.append(b)}
   tt=setTimeout(()=>t.hidden=true,act?6000:3200)}
 
-(async()=>{await openIDB();await migrateMeta();await renderShelf();const last=LS.get("son",null);if(last&&await books.get(last))openBook(last)})();
+(async()=>{await openIDB();await migrateMeta();await renderShelf()})();   // the app always opens on the shelf; a book opens where it was left
 })();
 </script>
 </body>
