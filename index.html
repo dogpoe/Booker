@@ -367,6 +367,7 @@ button{font:inherit;color:inherit}
 .sendopt b{font-size:16px}.sendopt span{font-size:13px;color:var(--ink-soft)}
 .sendopt:active{border-color:var(--accent)}
 .tcols p.fn,.tcol p.fn{display:none!important}
+.tcols p.img,.tcol p.img{text-indent:0;margin:.8em 0;break-inside:avoid}.timg{display:block;width:100%;height:auto}
 .fref{color:var(--accent,#2C5D63);font-weight:700;cursor:pointer;padding:0 2px;border-radius:4px;background:rgba(44,93,99,.10)}
 .fnote{max-width:300px;font-family:var(--f-book);font-size:15px}
 .tcols p.fn.x,.tcol p.fn.x{text-indent:0;font-size:.8em;line-height:1.45;color:var(--ps,#7A766D);margin:.15em 0 .15em;text-align:left}
@@ -580,7 +581,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 addEventListener("unhandledrejection",e=>{const r=e.reason;if(!cur||r&&/RenderingCancelled|Worker was destroyed|Transport destroyed/.test((r.name||"")+" "+(r.message||"")))e.preventDefault()});
 const coarse=matchMedia("(pointer:coarse)").matches;
 const app=$("app");
-const TEXT_VERSION=4;   // 3: footnotes and their reference numbers are kept; 4: two-column pages read column by column
+const TEXT_VERSION=6;   // 3: footnotes and their reference numbers are kept; 4: two-column pages read column by column
 const FONT_MIN=13,FONT_MAX=32;
 const HL_COLORS=["#FFE14D","#8EE07A","#FF9AC8","#7CC8FF"];
 const UL_COLORS=["#D23B2E","#2A5BD7","#1B2328","#1E8A4C"];
@@ -1366,6 +1367,8 @@ function pageLines(n){if(ptext.has(n))return ptext.get(n);
       if(Math.abs(t[1])>Math.abs(t[0])*.2||Math.abs(t[2])>Math.abs(t[3])*.2)continue; // skip rotated text
       const sz=Math.abs(t[3])||Math.hypot(t[2],t[3]);if(!sz||!it.width)continue;
       its.push({s:it.str,x:t[4],y:t[5],w:it.width*vp.scale,sz})}
+    if(cur.trFix==null){let bad=0,good=0;for(const it of its){bad+=(it.s.match(/[ýÝðÐþÞ]/g)||[]).length;good+=(it.s.match(/[ıİğĞşŞ]/g)||[]).length}if(bad>=5&&bad>good*3)cur.trFix=true}
+    if(cur.trFix)for(const it of its)it.s=fixTr(it.s);
     its.sort((a,b)=>a.y-b.y||a.x-b.x);
     const rows=[];for(const it of its){const R=rows[rows.length-1];if(R&&Math.abs(R.y-it.y)<Math.min(R.sz,it.sz)*.45){R.its.push(it);R.sz=Math.max(R.sz,it.sz)}else rows.push({y:it.y,sz:it.sz,its:[it]})}
     const lines=[];
@@ -1411,14 +1414,33 @@ function remapMarks(oldP,newP){const map=new Array(oldP.length);let j=0;
   for(const n of ek.notes||[])for(const q of n.quotes||[])if(q.v==="yazi"&&q.para!=null&&map[q.para]!=null)q.para=map[q.para];
   LS.set(posKey(cur.key),{...localPos(cur.key),para:cur.para!=null&&map[cur.para]!=null?map[cur.para]:cur.para});if(cur.para!=null&&map[cur.para]!=null)cur.para=map[cur.para];
   saveEk()}
+const TR_MAP={"ý":"ı","Ý":"İ","ð":"ğ","Ð":"Ğ","þ":"ş","Þ":"Ş","›":"ı","‹":"İ"};
+const fixTr=s=>s.replace(/[ýÝðÐþÞ›‹]/g,c=>TR_MAP[c]);
+// rows of three or more cells, one under another: a table (x/y in PDF units)
+function tableRegions(items){const rows=[];
+  for(const it of [...items].sort((a,b)=>(b.y-a.y)||(a.x-b.x))){const R=rows[rows.length-1];if(R&&Math.abs(R.y-it.y)<Math.max(R.sz,it.sz)*.5){R.its.push(it);R.sz=Math.max(R.sz,it.sz)}else rows.push({y:it.y,sz:it.sz,its:[it]})}
+  for(const R of rows){R.its.sort((a,b)=>a.x-b.x);let cells=1;for(let k=1;k<R.its.length;k++){const a=R.its[k-1],b=R.its[k];if(b.x-(a.x+a.w)>Math.max(a.sz,b.sz)*1.2)cells++}R.cells=cells;
+    R.x0=R.its[0].x;R.x1=Math.max(...R.its.map(i=>i.x+i.w))}
+  const regs=[];let g=null;
+  for(const R of rows){const tab=R.cells>=3;
+    if(tab&&g&&g.last.y-R.y<R.sz*3.2){g.rows.push(R);g.last=R}
+    else{if(g&&g.rows.length>=3)regs.push(g);g=tab?{rows:[R],last:R}:null}}
+  if(g&&g.rows.length>=3)regs.push(g);
+  return regs.map(g=>({x0:Math.min(...g.rows.map(r=>r.x0)),x1:Math.max(...g.rows.map(r=>r.x1)),y0:Math.min(...g.rows.map(r=>r.y)),y1:Math.max(...g.rows.map(r=>r.y)),sz:Math.max(...g.rows.map(r=>r.sz))}))}
 // a page set in two columns: the x of the white gap between them, or null
 function columnSplit(items,w){if(items.length<20)return null;
-  const rows=new Set(items.map(it=>Math.round(it.y)));if(rows.size<12)return null;let best=null;
-  for(let f=.3;f<=.701;f+=.01){const X=w*f;const crossRows=new Set();let L=0,R=0;
-    for(const it of items){if(it.x<X-1&&it.x+it.w>X+1)crossRows.add(Math.round(it.y));else if(it.x+it.w<=X+1)L+=it.s.length;else R+=it.s.length}
-    if(!best||crossRows.size<best.c)best={X,c:crossRows.size,L,R}}
-  const tot=best.L+best.R;
-  return best.c<=rows.size*.12&&best.L>tot*.2&&best.R>tot*.2?best.X:null}
+  const rowsM=new Map();for(const it of items){const k=Math.round(it.y);if(!rowsM.has(k))rowsM.set(k,[]);rowsM.get(k).push(it)}
+  const rows=[...rowsM.values()];if(rows.length<12)return null;const cands=[];
+  for(let f=.3;f<=.701;f+=.01){const X=w*f;let cross=0,both=0,L=0,R=0;
+    for(const r of rows){let c=false,le=-Infinity,ri=Infinity;
+      for(const it of r){if(it.x<X-1&&it.x+it.w>X+1){c=true;break}if(it.x+it.w<=X+1){le=Math.max(le,it.x+it.w);L+=it.s.length}else{ri=Math.min(ri,it.x);R+=it.s.length}}
+      if(c)cross++;else if(le>-Infinity&&ri<Infinity&&ri-le>(r[0].sz||10)*.9)both++}   // text on both sides of a real gap
+    cands.push({X,cross,both,L,R})}
+  const ok=c=>{const tot=c.L+c.R;return c.L>tot*.2&&c.R>tot*.2};
+  // two columns: hardly anything runs across the gap, or many rows have text on both sides of it (a title or abstract may still run across)
+  const clean=cands.filter(c=>ok(c)&&c.cross<=rows.length*.12).sort((a,b)=>a.cross-b.cross)[0];if(clean)return clean.X;
+  const shared=cands.filter(c=>ok(c)&&c.both>=Math.max(5,rows.length*.2)&&c.cross<=rows.length*.6).sort((a,b)=>b.both-a.both||a.cross-b.cross)[0];
+  return shared?shared.X:null}
 async function getBookText(progress){
   if(cur.kind&&cur.kind!=="pdf")return cur.rec.text||[];
   if(cur.rec.text&&cur.rec.textV===TEXT_VERSION)return cur.rec.text;
@@ -1427,26 +1449,43 @@ async function getBookText(progress){
   for(let i=1;i<=N;i++){if(progress&&(i%5===1||i===N))progress(i,N);
     const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
     const items=[];for(const it of tc.items){if(!it.str||!it.str.trim())continue;const t=it.transform;const sz=Math.hypot(t[2],t[3])||it.height||10;items.push({s:it.str,x:t[4],y:t[5],w:it.width,sz})}
+    // tables: kept as a picture of the printed table, in their place in the text
+    const regs=tableRegions(items);for(const g of regs){for(let k=items.length-1;k>=0;k--){const it=items[k];if(it.x>=g.x0-1&&it.x+it.w<=g.x1+1&&it.y>=g.y0-1&&it.y<=g.y1+1)items.splice(k,1)}}
     const X=columnSplit(items,vp.width);
+    for(const g of regs){const pad=4,x0=Math.max(0,g.x0-pad),x1=Math.min(vp.width,g.x1+pad),top=Math.min(vp.height,g.y1+g.sz+pad),bot=Math.max(0,g.y0-g.sz*.35-pad);
+      items.push({s:"",x:x0,y:top,w:x1-x0,sz:g.sz,img:{b:[x0/vp.width,1-top/vp.height,x1/vp.width,1-bot/vp.height],ar:(x1-x0)/(top-bot)}})}
     const mk=list=>{list.sort((a,b)=>(b.y-a.y)||(a.x-b.x));const out=[];for(const it of list){const L=out[out.length-1];
-        if(L&&Math.abs(L.y-it.y)<Math.max(L.sz,it.sz)*.5){L.items.push(it);L.sz=Math.max(L.sz,it.sz)}else out.push({y:it.y,sz:it.sz,items:[it]})}
-      for(const L of out){L.items.sort((a,b)=>a.x-b.x);L.x=L.items[0].x;const last=L.items[L.items.length-1];L.x1=last.x+last.w}return out};
+        if(L&&!L.img&&!it.img&&Math.abs(L.y-it.y)<Math.max(L.sz,it.sz)*.5){L.items.push(it);L.sz=Math.max(L.sz,it.sz)}else out.push({y:it.y,sz:it.sz,items:it.img?[]:[it],img:it.img,ix:it.x,iw:it.w})}
+      for(const L of out){if(L.img){L.x=L.ix;L.x1=L.ix+L.iw;continue}L.items.sort((a,b)=>a.x-b.x);L.x=L.items[0].x;const last=L.items[L.items.length-1];L.x1=last.x+last.w}return out};
     let lines;
     if(X==null){lines=mk(items);for(const L of lines)L.col=0}
     else{ // two columns: left column, then right column; lines across both (title, wide figures) keep their place between them
-      const sp=[],lc=[],rc=[];for(const it of items)(it.x<X-1&&it.x+it.w>X+1?sp:it.x+it.w<=X+1?lc:rc).push(it);
+      const sp=[],lc=[],rc=[];for(const it of items)(it.x<X-1&&it.x+it.w>X+1?sp:it.x+it.w<=X+1?lc:rc).push(it);   // (a table picture goes where its box lies)
       const S=mk(sp),Lc=mk(lc),Rc=mk(rc);for(const L of S)L.col=0;for(const L of Lc)L.col=1;for(const L of Rc)L.col=2;
       lines=[];let li=0,ri=0;
       for(const sl of S){while(li<Lc.length&&Lc[li].y>sl.y)lines.push(Lc[li++]);while(ri<Rc.length&&Rc[ri].y>sl.y)lines.push(Rc[ri++]);lines.push(sl)}
       while(li<Lc.length)lines.push(Lc[li++]);while(ri<Rc.length)lines.push(Rc[ri++])}
     pages.push({w:vp.width,h:vp.height,lines});
   }
+  // old Turkish fonts: ğ ı ş İ stored as ð ý þ Ý (the page looks right, the text inside does not); put the letters right
+  {let bad=0,good=0;for(const p of pages)for(const L of p.lines)for(const it of L.items){bad+=(it.s.match(/[ýÝðÐþÞ]/g)||[]).length;good+=(it.s.match(/[ıİğĞşŞ]/g)||[]).length}
+    cur.trFix=bad>=10&&bad>good*3;if(cur.trFix)for(const p of pages)for(const L of p.lines)for(const it of L.items)it.s=fixTr(it.s)}
   const sizes=[];for(const p of pages)for(const L of p.lines)for(const it of L.items)sizes.push(Math.round(it.sz*2)/2);
   const freq={};for(const s of sizes)freq[s]=(freq[s]||0)+1;
   const body=+Object.keys(freq).sort((a,b)=>freq[b]-freq[a])[0]||10;
-  const norm=s=>s.replace(/\d+/g,"").replace(/\s+/g," ").trim().toLowerCase();
-  const rep={};for(const p of pages){const seen=new Set();for(const L of p.lines.slice(0,2).concat(p.lines.slice(-2))){const k=norm(L.items.map(i=>i.s).join(" "));if(k&&!seen.has(k)){seen.add(k);rep[k]=(rep[k]||0)+1}}}
-  const isRunning=L=>{const k=norm(L.items.map(i=>i.s).join(" "));return k.length>0&&k.length<70&&rep[k]>Math.max(3,pages.length*.15)};
+  const norm=s=>s.toLocaleLowerCase("tr").replace(/[^a-zçğıöşüâîûéèäëïü]/g,"");   // letters only: page numbers, spacing and punctuation differ from page to page
+  // (the line or two at the top, or the last line, set apart from the text by a wider gap)
+  for(const p of pages){const ls=[...p.lines].sort((a,b)=>b.y-a.y),z=new Set(),gap=(a,b)=>a&&b&&Math.abs(a.y-b.y)>body*2.4;
+    for(let k=0;k<Math.min(3,ls.length-1);k++)if(gap(ls[k],ls[k+1])){for(let m=0;m<=k;m++)z.add(ls[m]);break}
+    for(let k=ls.length-1;k>Math.max(0,ls.length-5);k--)if(gap(ls[k-1],ls[k])){for(let m=k;m<ls.length;m++)z.add(ls[m]);break}
+    // the very first and last line in a type size of their own
+    for(const L of[ls[0],ls[ls.length-1]])if(L&&Math.abs(L.sz-body)>body*.06)z.add(L);p.edge=z}
+  function edgeZone(L,p){return p.edge.has(L)}
+  // a footnote ("5 Ibid.") is compared with its number, so the same short note on many pages is not taken for a running head
+  const lineKey=L=>{const raw=L.items.map(i=>i.s).join(" ").trim();return /^(\d{1,3}|[*†‡])\s/.test(raw)?"#"+raw.toLocaleLowerCase("tr").replace(/\s+/g,""):norm(raw)};
+  const rep={};for(const p of pages){const seen=new Set();for(const L of p.lines.filter(L=>edgeZone(L,p))){const k=lineKey(L);if(k&&!seen.has(k)){seen.add(k);rep[k]=(rep[k]||0)+1}}}
+  // running heads and feet live in the top or bottom margin of the page
+  const isRunning=(L,p)=>{if(!edgeZone(L,p))return false;const k=lineKey(L);return k.length>0&&k.length<160&&L.sz<=body*1.1&&rep[k]>=Math.max(2,pages.length*.15)};
   const paras=[];let curP=null,prevShort=false;
   // footnotes of a page wait until the paragraph running across the page break has ended, then follow it
   let pend=[];const flushNotes=()=>{for(const f of pend)paras.push({t:f.t,p:f.p,c:"fn"});pend=[]};
@@ -1454,14 +1493,17 @@ async function getBookText(progress){
   const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹",toSup=d=>d.replace(/\d/g,c=>SUP[+c]);
   pages.forEach((p,pi)=>{
     const pgNo=pi+1;
-    let ls=p.lines.filter(L=>!isRunning(L));
+    let ls=p.lines.filter(L=>!isRunning(L,p));
     if(ls.length&&/^\d{1,4}$/.test(ls[ls.length-1].items.map(i=>i.s).join("").trim()))ls=ls.slice(0,-1);
-    let cut=ls.length;for(let i=ls.length-1;i>=0;i--){if(ls[i].sz<body*.88)cut=i;else break}
+    let cut=ls.length;for(let i=ls.length-1;i>=0;i--){if(ls[i].sz<body*.88&&!ls[i].img)cut=i;else break}
+    if(cut<Math.max(3,ls.length*.3))cut=ls.length;   // a page mostly in small type (a reference list): text, not footnotes
     // the small type at the foot of the page: the book's footnotes, kept as notes of this page
     const foot=ls.slice(cut);ls=ls.slice(0,cut);const pnotes=[];
     if(foot.length){const fl=Math.min(...foot.map(L=>L.x));let cur2=null;
+      const mark=t=>/^(\d{1,3}|[*†‡])(\s|[.)]|$)/.test(t)||/^[¹²³⁴⁵⁶⁷⁸⁹⁰]/.test(t);
+      const numbered=foot.some(L=>mark(L.items.map(i=>i.s).join(" ").trim()));
       for(const L of foot){const t=L.items.map(i=>i.s).join(" ").replace(/\s+/g," ").trim();if(!t)continue;
-        if(!cur2||/^(\d{1,3}|[*†‡])[\s.)]/.test(t)||/^[¹²³⁴⁵⁶⁷⁸⁹⁰]/.test(t)||L.x-fl>L.sz*.8){cur2={t,p:pgNo};pnotes.push(cur2)}
+        if(!cur2||mark(t)||(!numbered&&L.x-fl>L.sz*.8)){cur2={t,p:pgNo};pnotes.push(cur2)}
         else cur2.t=/[a-zçğıöşü][-‐­]$/i.test(cur2.t)?cur2.t.slice(0,-1)+t:cur2.t+" "+t}}
     if(!ls.length){pend.push(...pnotes);return}
     // margins of each column (or of the page when there is one column)
@@ -1470,8 +1512,9 @@ async function getBookText(progress){
     // the usual distance between two lines of body text; a wider one means a new paragraph (articles often have no indents)
     const pitches=[];for(let k=1;k<ls.length;k++){const a=ls[k-1],b=ls[k];if(a.col===b.col&&Math.abs(a.sz-body)<body*.15&&Math.abs(b.sz-body)<body*.15){const d=a.y-b.y;if(d>0&&d<body*3)pitches.push(d)}}
     pitches.sort((a,b)=>a-b);const pitch=pitches.length>4?pitches[pitches.length>>1]:0;
-    let prevY=null,prevCol=null;
-    ls.forEach(L=>{const {left,right}=edges[L.col]||edges[0]||{left:0,right:p.w};if(L.col!==prevCol){prevY=null;prevCol=L.col}
+    let prevY=null,prevCol=null,prevX=null,prevX2=null,inBlock=false;
+    ls.forEach(L=>{const {left,right}=edges[L.col]||edges[0]||{left:0,right:p.w};if(L.col!==prevCol){prevY=null;prevX=null;prevX2=null;inBlock=false;prevCol=L.col}
+      if(L.img){push("",pgNo,"img");curP.b=L.img.b;curP.ar=L.img.ar;prevY=null;prevX=null;inBlock=false;prevShort=false;return}
       const words=L.items;
       let txt="";for(let k=0;k<words.length;k++){const it=words[k];const prev=words[k-1];
         // a small number in the line is a footnote reference: keep it, raised (¹ ²)
@@ -1481,25 +1524,30 @@ async function getBookText(progress){
       const indent=L.x-left;const width=L.x1-L.x;
       const centered=Math.abs((L.x+L.x1)/2-(left+right)/2)<body*1.2&&width<(right-left)*.7&&indent>body*2;
       const big=L.sz>body*1.18;
-      const lastShort=prevShort;prevShort=width<(right-left)-body*4&&/[.!?:;…"”»)]$/.test(txt);   // a line that stops well before the margin ended its paragraph
+      const lastShort=prevShort;prevShort=width<(right-left)-body*4&&/[.!?:;…"”»)][⁰¹²³⁴⁵⁶⁷⁸⁹]*$/.test(txt);   // a line that stops well before the margin ended its paragraph
       const gap=prevY!=null&&(pitch?(prevY-L.y)>pitch*1.3:(prevY-L.y)>L.sz*2.1);prevY=L.y;
       if(centered||big){
         if(curP&&curP.c==="h"&&curP.p===pgNo&&!gap)curP.t+=" "+txt;else push(txt,pgNo,"h");return}
-      const startsNew=lastShort||indent>body*.9||/^[—–-]\s/.test(txt)&&indent>body*.3||gap||!curP||curP.c==="h";
+      const lx=prevX,lx2=prevX2;prevX2=prevX;prevX=L.x;
+      // back to the margin after a block of lines that were all indented (a quotation)
+      const indented=indent>body*.9&&(lx==null||L.x-lx>body*.5),outdent=inBlock&&lx-L.x>body*.9;
+      const startsNew=curP&&curP.c==="img"||lastShort||indented||outdent||/^[—–-]\s/.test(txt)&&indent>body*.3||gap||!curP||curP.c==="h";
+      // inside a block: this line continues a paragraph and stands exactly under the line before it, away from the margin
+      inBlock=!startsNew&&lx!=null&&Math.abs(L.x-lx)<body*.3&&indent>body*.9;
       if(startsNew){push(txt,pgNo,/^[—–]/.test(txt)?"d":"")}
       else{ if(/[a-zçğıöşüâîû]\s?[-‐­]$/i.test(curP.t)&&/^[a-zçğıöşüâîû]/.test(txt))curP.t=curP.t.replace(/\s?[-‐­]$/,"")+txt;else curP.t+=" "+txt}
     });
     pend.push(...pnotes);
   });
   flushNotes();
-  const out=paras.filter(p=>p.t.trim());
+  const out=paras.filter(p=>p.c==="img"||p.t.trim());
   if(oldText)remapMarks(oldText,out);
   cur.rec.text=out;cur.rec.textV=TEXT_VERSION;books.put(cur.rec);
   return out;
 }
 
 /* ============ Yazı view ============ */
-const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.tcols p{position:relative}.tcols p.fn{display:none}.fref{font-weight:700;padding:0 2px}.tcols p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid currentColor}.tcols p.fn + p:not(.fn){margin-top:.8em}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.pnote{position:absolute;left:0;width:100%;overflow:visible}";
+const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.tcols p{position:relative}.tcols p.fn{display:none}.fref{font-weight:700;padding:0 2px}.tcols p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid currentColor}.tcols p.fn + p:not(.fn){margin-top:.8em}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.pnote{position:absolute;left:0;width:100%;overflow:visible}.tcols p.img{text-indent:0;margin:.8em 0;break-inside:avoid}.timg{display:block;width:100%;height:auto}";
 const fontData={};
 function fontCSS(f){if(fontData[f])return fontData[f];
   const job=(async()=>{const txt=await(await fetch("yazi/fonts.css")).text();const fam="B "+f[0].toUpperCase()+f.slice(1);let out="";
@@ -1516,6 +1564,7 @@ function textEngine(spread){
     for(const m of list)for(const[i,s,e]of m.segs||[]){if(!idx.has(i))idx.set(i,[]);idx.get(i).push({s,e,m})}}
   function paraEl(i){const p=paras[i];const el=document.createElement("p");const h=p.c==="h";
     el.className=(p.c||"")+(!h&&i>0&&paras[i-1].c==="h"?" ni":"");el.dataset.i=i;
+    if(p.c==="img"){el.append(tableImg(p));return el}
     const ms=idx.get(i);if(!ms){el.textContent=p.t;addPens(el,i);addRefs(el);return el}
     const t=p.t,cuts=new Set([0,t.length]);for(const x of ms){cuts.add(x.s);cuts.add(x.e)}const pts=[...cuts].sort((a,b)=>a-b);
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(b<=a)continue;const txt=t.slice(a,b);const on=ms.filter(x=>x.s<=a&&x.e>=b);
@@ -1563,7 +1612,7 @@ function textEngine(spread){
         const b=document.createElement("div");b.className="busy";b.textContent="Yazı diziliyor…";base.append(b);
         await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r()}};requestAnimationFrame(()=>requestAnimationFrame(f));setTimeout(f,120)});
         const m=document.createElement("div");m.className="tcols";Object.assign(m.style,colStyle,{visibility:"hidden"});
-        const frag=document.createDocumentFragment();for(let i=0;i<paras.length;i++){const el=document.createElement("p");const p=paras[i];el.className=(p.c||"")+(p.c!=="h"&&i>0&&paras[i-1].c==="h"?" ni":"");el.textContent=p.t;frag.append(el)}m.append(frag);viewA.view.append(m);
+        const frag=document.createDocumentFragment();for(let i=0;i<paras.length;i++){const el=document.createElement("p");const p=paras[i];el.className=(p.c||"")+(p.c!=="h"&&i>0&&paras[i-1].c==="h"?" ni":"");if(p.c==="img")el.append(tableImg(p));else el.textContent=p.t;frag.append(el)}m.append(frag);viewA.view.append(m);
         const els=m.children;starts=new Array(els.length);tops=new Array(els.length);
         // where each paragraph begins, read from its first piece on screen (works the same in every browser version)
         const mr=m.getBoundingClientRect();let ps=1,pt=0;
@@ -1585,7 +1634,8 @@ function textEngine(spread){
     // paragraph's offset in its column keeps line and column breaks identical to the full layout.
     render(cols,folio,n){const N=starts.length;
       let lo=0,hi=N;while(lo<hi){const m=(lo+hi)>>1;if(starts[m]<n)lo=m+1;else hi=m}
-      const i0=Math.max(0,lo-1);let i1=lo;while(i1<N&&starts[i1]<=n+(spread?1:0))i1++;i1=Math.min(N,i1+4);
+      let i0=Math.max(0,lo-1);while(i0>0&&paras[i0].c==="fn")i0--;   // footnotes are hidden here: start from the text paragraph before them
+      let i1=lo;while(i1<N&&starts[i1]<=n+(spread?1:0))i1++;i1=Math.min(N,i1+4);
       const k=starts[i0]||1;const sp=document.createElement("div");sp.style.height=(tops[i0]||0)+"px";
       const nodes=[sp];for(let i=i0;i<i1;i++){const c=paraEl(i);if(i===i0)c.style.marginTop="0";nodes.push(c)}
       cols.replaceChildren(...nodes);
@@ -1840,6 +1890,7 @@ function textScrollEngine(){
     for(const m of list)for(const[i,s2,e2]of m.segs||[]){if(!idx.has(i))idx.set(i,[]);idx.get(i).push({s:s2,e:e2,m})}}
   function paraEl(i){const p=paras[i];const el=document.createElement("p");const h=p.c==="h";
     el.className=(p.c||"")+(!h&&i>0&&paras[i-1].c==="h"?" ni":"");el.dataset.i=i;
+    if(p.c==="img"){el.append(tableImg(p));return el}
     const ms=idx.get(i);if(!ms){el.textContent=p.t;addPens(el,i);addRefs(el);return el}
     const t=p.t,cuts=new Set([0,t.length]);for(const x of ms){cuts.add(x.s);cuts.add(x.e)}const pts=[...cuts].sort((a,b)=>a-b);
     for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(b<=a)continue;const txt=t.slice(a,b);const on=ms.filter(x=>x.s<=a&&x.e>=b);
@@ -1945,6 +1996,14 @@ function showFootnote(ref,x,y){if(!eng||!eng.footnote)return false;const p=ref.c
   pop.textContent="";const n=document.createElement("div");n.className="popnote fnote";const b=document.createElement("b");b.textContent=ref.dataset.fn;
   n.append(b,document.createTextNode(f?f.t.replace(new RegExp("^\\s*"+ref.dataset.fn+"[\\s.)]*"),""):"Bu dipnot bulunamadı."));pop.append(n);
   pop.hidden=false;const w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+"px";let top=y-h-24;if(top<8)top=y+24;pop.style.top=Math.min(innerHeight-h-8,top)+"px";return true}
+// a table shown as a picture cut from the printed page
+const tblCache=new Map();
+function tableImg(p){const im=document.createElement("img");im.className="timg";im.alt="Tablo";im.style.aspectRatio=String(p.ar||1.5);
+  tableSrc(p).then(u=>{if(u)im.src=u},()=>{});return im}
+function tableSrc(p){if(!cur||!cur.doc)return Promise.resolve(null);const key=cur.key+"|"+p.p+"|"+p.b.join(",")+"|"+tone;if(tblCache.has(key))return tblCache.get(key);
+  const W=1100,H=Math.max(20,Math.round(W/(p.ar||1.5)));
+  const job=renderPage(p.p,W,H,{x0:p.b[0],y0:p.b[1],x1:p.b[2],y1:p.b[3]},1).then(c=>c.toDataURL("image/jpeg",.88));
+  tblCache.set(key,job);job.catch(()=>tblCache.delete(key));while(tblCache.size>24)tblCache.delete(tblCache.keys().next().value);return job}
 function addBadges(el){if(!ek)return;const seen=new Set();const spans=[...el.querySelectorAll("span[data-m]")].reverse();
   for(const sp of spans){const m=ek.marks.find(x=>x.id===sp.dataset.m);if(!m||!m.note||seen.has(m.id))continue;seen.add(m.id);
     const w=document.createElement("span");w.className="nbw";const b=document.createElement("b");b.className="nb";b.textContent=noteNo(m);b.dataset.m=m.id;w.append(b);sp.after(w)}}
