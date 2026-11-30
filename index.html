@@ -573,7 +573,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 addEventListener("unhandledrejection",e=>{const r=e.reason;if(!cur||r&&/RenderingCancelled|Worker was destroyed|Transport destroyed/.test((r.name||"")+" "+(r.message||"")))e.preventDefault()});
 const coarse=matchMedia("(pointer:coarse)").matches;
 const app=$("app");
-const TEXT_VERSION=3;   // 3: footnotes and their reference numbers are kept
+const TEXT_VERSION=4;   // 3: footnotes and their reference numbers are kept; 4: two-column pages read column by column
 const FONT_MIN=13,FONT_MAX=32;
 const HL_COLORS=["#FFE14D","#8EE07A","#FF9AC8","#7CC8FF"];
 const UL_COLORS=["#D23B2E","#2A5BD7","#1B2328","#1E8A4C"];
@@ -647,7 +647,7 @@ const modeFor=()=>{if(picBook()){if(reading==="kaydir")return"kaydir";return lan
   if(face==="orijinal"&&reading==="kitap"&&landOn()&&land==="cift")return"spread";if(face!=="orijinal")return reading==="kaydir"?"yazikaydir":(landOn()&&land==="cift"?"yazispread":"yazi");
   if(reading==="kaydir")return sizeOrig>0?"reflowkaydir":"kaydir";
   if(sizeOrig>0)return"reflow";
-  if(landOn())return land==="cift"?"spread":"reflow";   // landscape, printed size: page to full width, or two pages
+  if(landOn())return land==="cift"?"spread":coarse?"reflow":"sayfa";   // landscape, printed size: two pages, or one page (phone turned: page to full width; computer: whole page)
   return"sayfa"};
 mode=modeFor();
 let tool=null;                            // null | "hl" (fosforlu) | "ul" (altını çiz)
@@ -1404,6 +1404,14 @@ function remapMarks(oldP,newP){const map=new Array(oldP.length);let j=0;
   for(const n of ek.notes||[])for(const q of n.quotes||[])if(q.v==="yazi"&&q.para!=null&&map[q.para]!=null)q.para=map[q.para];
   LS.set(posKey(cur.key),{...localPos(cur.key),para:cur.para!=null&&map[cur.para]!=null?map[cur.para]:cur.para});if(cur.para!=null&&map[cur.para]!=null)cur.para=map[cur.para];
   saveEk()}
+// a page set in two columns: the x of the white gap between them, or null
+function columnSplit(items,w){if(items.length<20)return null;
+  const rows=new Set(items.map(it=>Math.round(it.y)));if(rows.size<12)return null;let best=null;
+  for(let f=.3;f<=.701;f+=.01){const X=w*f;const crossRows=new Set();let L=0,R=0;
+    for(const it of items){if(it.x<X-1&&it.x+it.w>X+1)crossRows.add(Math.round(it.y));else if(it.x+it.w<=X+1)L+=it.s.length;else R+=it.s.length}
+    if(!best||crossRows.size<best.c)best={X,c:crossRows.size,L,R}}
+  const tot=best.L+best.R;
+  return best.c<=rows.size*.12&&best.L>tot*.2&&best.R>tot*.2?best.X:null}
 async function getBookText(){
   if(cur.kind&&cur.kind!=="pdf")return cur.rec.text||[];
   if(cur.rec.text&&cur.rec.textV===TEXT_VERSION)return cur.rec.text;
@@ -1412,10 +1420,18 @@ async function getBookText(){
   for(let i=1;i<=N;i++){
     const pg=await doc.getPage(i);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
     const items=[];for(const it of tc.items){if(!it.str||!it.str.trim())continue;const t=it.transform;const sz=Math.hypot(t[2],t[3])||it.height||10;items.push({s:it.str,x:t[4],y:t[5],w:it.width,sz})}
-    items.sort((a,b)=>(b.y-a.y)||(a.x-b.x));
-    const lines=[];for(const it of items){const L=lines[lines.length-1];
-      if(L&&Math.abs(L.y-it.y)<Math.max(L.sz,it.sz)*.5){L.items.push(it);L.sz=Math.max(L.sz,it.sz)}else lines.push({y:it.y,sz:it.sz,items:[it]})}
-    for(const L of lines){L.items.sort((a,b)=>a.x-b.x);L.x=L.items[0].x;const last=L.items[L.items.length-1];L.x1=last.x+last.w}
+    const X=columnSplit(items,vp.width);
+    const mk=list=>{list.sort((a,b)=>(b.y-a.y)||(a.x-b.x));const out=[];for(const it of list){const L=out[out.length-1];
+        if(L&&Math.abs(L.y-it.y)<Math.max(L.sz,it.sz)*.5){L.items.push(it);L.sz=Math.max(L.sz,it.sz)}else out.push({y:it.y,sz:it.sz,items:[it]})}
+      for(const L of out){L.items.sort((a,b)=>a.x-b.x);L.x=L.items[0].x;const last=L.items[L.items.length-1];L.x1=last.x+last.w}return out};
+    let lines;
+    if(X==null){lines=mk(items);for(const L of lines)L.col=0}
+    else{ // two columns: left column, then right column; lines across both (title, wide figures) keep their place between them
+      const sp=[],lc=[],rc=[];for(const it of items)(it.x<X-1&&it.x+it.w>X+1?sp:it.x+it.w<=X+1?lc:rc).push(it);
+      const S=mk(sp),Lc=mk(lc),Rc=mk(rc);for(const L of S)L.col=0;for(const L of Lc)L.col=1;for(const L of Rc)L.col=2;
+      lines=[];let li=0,ri=0;
+      for(const sl of S){while(li<Lc.length&&Lc[li].y>sl.y)lines.push(Lc[li++]);while(ri<Rc.length&&Rc[ri].y>sl.y)lines.push(Rc[ri++]);lines.push(sl)}
+      while(li<Lc.length)lines.push(Lc[li++]);while(ri<Rc.length)lines.push(Rc[ri++])}
     pages.push({w:vp.width,h:vp.height,lines});
   }
   const sizes=[];for(const p of pages)for(const L of p.lines)for(const it of L.items)sizes.push(Math.round(it.sz*2)/2);
@@ -1424,7 +1440,7 @@ async function getBookText(){
   const norm=s=>s.replace(/\d+/g,"").replace(/\s+/g," ").trim().toLowerCase();
   const rep={};for(const p of pages){const seen=new Set();for(const L of p.lines.slice(0,2).concat(p.lines.slice(-2))){const k=norm(L.items.map(i=>i.s).join(" "));if(k&&!seen.has(k)){seen.add(k);rep[k]=(rep[k]||0)+1}}}
   const isRunning=L=>{const k=norm(L.items.map(i=>i.s).join(" "));return k.length>0&&k.length<70&&rep[k]>Math.max(3,pages.length*.15)};
-  const paras=[];let curP=null;
+  const paras=[];let curP=null,prevShort=false;
   // footnotes of a page wait until the paragraph running across the page break has ended, then follow it
   let pend=[];const flushNotes=()=>{for(const f of pend)paras.push({t:f.t,p:f.p,c:"fn"});pend=[]};
   const push=(t,pg,cls)=>{flushNotes();curP={t,p:pg,c:cls||""};paras.push(curP)};
@@ -1441,11 +1457,14 @@ async function getBookText(){
         if(!cur2||/^(\d{1,3}|[*†‡])[\s.)]/.test(t)||/^[¹²³⁴⁵⁶⁷⁸⁹⁰]/.test(t)||L.x-fl>L.sz*.8){cur2={t,p:pgNo};pnotes.push(cur2)}
         else cur2.t=/[a-zçğıöşü][-‐­]$/i.test(cur2.t)?cur2.t.slice(0,-1)+t:cur2.t+" "+t}}
     if(!ls.length){pend.push(...pnotes);return}
-    const bodyLines=ls.filter(L=>Math.abs(L.sz-body)<body*.15);
-    const left=bodyLines.length?Math.min(...bodyLines.map(L=>L.x)):Math.min(...ls.map(L=>L.x));
-    const right=bodyLines.length?Math.max(...bodyLines.map(L=>L.x1)):p.w;
-    let prevY=null;
-    ls.forEach(L=>{
+    // margins of each column (or of the page when there is one column)
+    const edges={};for(const c of[0,1,2]){const cl=ls.filter(L=>L.col===c);if(!cl.length)continue;const bl=cl.filter(L=>Math.abs(L.sz-body)<body*.15);
+      edges[c]={left:bl.length?Math.min(...bl.map(L=>L.x)):Math.min(...cl.map(L=>L.x)),right:bl.length?Math.max(...bl.map(L=>L.x1)):p.w}}
+    // the usual distance between two lines of body text; a wider one means a new paragraph (articles often have no indents)
+    const pitches=[];for(let k=1;k<ls.length;k++){const a=ls[k-1],b=ls[k];if(a.col===b.col&&Math.abs(a.sz-body)<body*.15&&Math.abs(b.sz-body)<body*.15){const d=a.y-b.y;if(d>0&&d<body*3)pitches.push(d)}}
+    pitches.sort((a,b)=>a-b);const pitch=pitches.length>4?pitches[pitches.length>>1]:0;
+    let prevY=null,prevCol=null;
+    ls.forEach(L=>{const {left,right}=edges[L.col]||edges[0]||{left:0,right:p.w};if(L.col!==prevCol){prevY=null;prevCol=L.col}
       const words=L.items;
       let txt="";for(let k=0;k<words.length;k++){const it=words[k];const prev=words[k-1];
         // a small number in the line is a footnote reference: keep it, raised (¹ ²)
@@ -1455,10 +1474,11 @@ async function getBookText(){
       const indent=L.x-left;const width=L.x1-L.x;
       const centered=Math.abs((L.x+L.x1)/2-(left+right)/2)<body*1.2&&width<(right-left)*.7&&indent>body*2;
       const big=L.sz>body*1.18;
-      const gap=prevY!=null&&(prevY-L.y)>L.sz*2.1;prevY=L.y;
+      const lastShort=prevShort;prevShort=width<(right-left)-body*4&&/[.!?:;…"”»)]$/.test(txt);   // a line that stops well before the margin ended its paragraph
+      const gap=prevY!=null&&(pitch?(prevY-L.y)>pitch*1.3:(prevY-L.y)>L.sz*2.1);prevY=L.y;
       if(centered||big){
         if(curP&&curP.c==="h"&&curP.p===pgNo&&!gap)curP.t+=" "+txt;else push(txt,pgNo,"h");return}
-      const startsNew=indent>body*.9||/^[—–-]\s/.test(txt)&&indent>body*.3||gap||!curP||curP.c==="h";
+      const startsNew=lastShort||indent>body*.9||/^[—–-]\s/.test(txt)&&indent>body*.3||gap||!curP||curP.c==="h";
       if(startsNew){push(txt,pgNo,/^[—–]/.test(txt)?"d":"")}
       else{ if(/[a-zçğıöşüâîû]\s?[-‐­]$/i.test(curP.t)&&/^[a-zçğıöşüâîû]/.test(txt))curP.t=curP.t.replace(/\s?[-‐­]$/,"")+txt;else curP.t+=" "+txt}
     });
