@@ -720,9 +720,9 @@ const GROUPS=[["okunuyor","Okuyorum"],["sirada","Sırada"],["bitti","Bitenler"]]
 function stateOf(b){return b.state||(b.finishedAt?"bitti":b.pos.updatedAt?"okunuyor":"sirada")}
 // how the book made the reader feel: six faces of the goddess
 const FEELS=["Kalbimi taşa çevirdi","Meraklandırdı","Öfkelendirdi","Aşık etti","Üzdü","Güldürdü"];
-// faces 1–6: the goddess, 7–12: the god, 19–24: the dog, 25–30: the cat (13–18 are not used); the same six feelings in the same order
+// faces 1–6: the goddess, 7–12: the god; the same six feelings in the same order
 const feelName=n=>FEELS[(n-1)%6]||"";
-const feelOk=n=>(n>=1&&n<=12)||(n>=19&&n<=30);
+const feelOk=n=>n>=1&&n<=12;
 function feelImg(n,cls){const i=document.createElement("img");i.src="simge/his-"+n+".webp";i.alt=feelName(n);i.title=feelName(n);i.className=cls||"feelmini";i.decoding="async";return i}
 function progressText(b,L){const st=stateOf(b);if(st==="bitti")return"Bitti"+(b.rating?" · "+fmtRate(b.rating):"");
   return(!L.started?"Yeni":"%"+L.pct)+(b.rating?" · "+fmtRate(b.rating):"")}
@@ -2432,7 +2432,7 @@ function renderRate(){const box=$("nRate");box.textContent="";const m=cur&&cur.m
   const clr=el("button","rclear","Kaldır");clr.addEventListener("click",()=>{delete m.rating;rateOpen=false;metas.put(m);renderRate()});
   row.append(lab,inp,out,clr)}
 function feelRow(m){const w=el("div","feels","");const q=el("div","fq",feelOk(m.feel)?feelName(m.feel):"Sana ne hissettirdi?");w.append(q);
-  for(const base of[0,6,18,24]){const list=el("div","flist","");
+  for(const base of[0,6]){const list=el("div","flist","");
     FEELS.forEach((t,i)=>{const n=base+i+1,b=document.createElement("button");b.className="feel";b.setAttribute("aria-label",t);b.title=t;b.setAttribute("aria-pressed",String(m.feel===n));
       b.append(feelImg(n,"feelimg"));b.addEventListener("click",()=>{if(m.feel===n)delete m.feel;else m.feel=n;metas.put(m);renderRate()});list.append(b)});
     w.append(list)}
