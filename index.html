@@ -2189,7 +2189,14 @@ function zUp(e){const q=zp.get(e.pointerId);if(!q)return;zp.delete(e.pointerId);
 document.addEventListener("pointerup",zUp);document.addEventListener("pointercancel",zUp);
 $("zoomX").addEventListener("click",zoomClose);
 addEventListener("resize",()=>{if(Z)zoomClose()});
-document.addEventListener("keydown",e=>{if(Z&&e.key==="Escape"){e.stopPropagation();zoomClose()}},true);
+// keyboard while enlarged: Esc closes, ←/→ close and turn the page, ↑/↓ move the page
+document.addEventListener("keydown",e=>{if(!Z)return;
+  if(e.key==="Escape"){e.stopPropagation();zoomClose()}
+  else if(["ArrowRight","ArrowLeft","PageDown","PageUp"," "].includes(e.key))zoomClose();
+  else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();e.stopPropagation();Z.ty+=(e.key==="ArrowDown"?-1:1)*innerHeight*.2;zClamp();zApply(true)}},true);
+// mouse wheel while enlarged: bigger / smaller around the pointer; small enough closes it
+zoomEl.addEventListener("wheel",e=>{if(!Z)return;e.preventDefault();const d=e.deltaMode===1?e.deltaY*33:e.deltaY,z=Z.z*Math.exp(-d*.0018);
+  if(z<1.02){zoomClose();return}zoomTo(z,e.clientX,e.clientY,false)},{passive:false});
 
 /* ============ notes ============ */
 const notesEl=$("notes"),nPaper=$("nPaper"),nText=$("nText"),nCanvas=$("nCanvas"),nBody=$("nBody"),nInk=$("nInk");
