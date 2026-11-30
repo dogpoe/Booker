@@ -349,7 +349,7 @@ button{font:inherit;color:inherit}
 .mact .btn{display:inline-flex;align-items:center;gap:6px}
 .sheet textarea{width:100%;min-height:110px;font:16px/1.45 var(--f-ui);color:var(--ink);background:var(--desk-2);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;resize:vertical}
 .sheet .mq{font:15px/1.4 var(--f-book);color:var(--ink-soft);margin:0 0 10px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.pop{flex-direction:column;align-items:stretch;max-width:min(340px,calc(100vw - 16px))}
+.pop{flex-direction:column;align-items:stretch;max-width:min(340px,calc(100vw - 16px));min-width:0}
 .poprow{display:flex;gap:2px}
 .popnote{display:flex;gap:8px;align-items:flex-start;padding:8px 10px 6px;font-size:14px;line-height:1.4;white-space:pre-wrap;border-bottom:1px solid rgba(255,255,255,.15)}
 .popnote b,.nbig{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#2E5E63;color:#fff;font:700 12px system-ui,sans-serif}
@@ -374,7 +374,8 @@ button{font:inherit;color:inherit}
 .tzoom{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:rgba(20,24,28,.62);display:grid;place-items:center;pointer-events:none}
 .tzoom svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
 .fref{color:var(--accent,#2C5D63);font-weight:700;cursor:pointer;padding:0 2px;border-radius:4px;background:rgba(44,93,99,.10)}
-.fnote{max-width:300px;font-family:var(--f-book);font-size:15px}
+.fnote{max-width:100%;font-family:var(--f-book);font-size:15px;max-height:min(45vh,340px);overflow-y:auto;overflow-wrap:anywhere;word-break:break-word;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;border-bottom:0}
+.fnote::-webkit-scrollbar{width:4px}.fnote::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:2px}
 .tcols p.fn.x,.tcol p.fn.x{text-indent:0;font-size:.8em;line-height:1.45;color:var(--ps,#7A766D);margin:.15em 0 .15em;text-align:left}
 .tcols p:not(.fn) + p.fn,.tcol p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid var(--ps,#bbb);border-image:linear-gradient(90deg,var(--ps,#bbb) 0 30%,transparent 30%) 1}
 .tcols p.fn + p:not(.fn),.tcol p.fn + p:not(.fn){margin-top:.8em}
