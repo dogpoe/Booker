@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- only this app's own files may run or be loaded; nothing is sent anywhere -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob:; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Okudum</title>
+<title>Okudum.</title>
 <meta name="description" content="PDF kitapları sayfa çevirerek oku; kaldığın sayfa hatırlanır.">
 <meta name="theme-color" content="#F2F7FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1D29" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Okudum">
+<meta name="apple-mobile-web-app-title" content="Okudum.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="yazi/fonts.css">
 <link rel="icon" type="image/png" sizes="32x32" href="simge/k-favicon-32.png">
@@ -981,7 +981,7 @@ async function toJpeg(d){try{const bm=await createImageBitmap(new Blob([d]));con
   const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));return b?new Uint8Array(await b.arrayBuffer()):null}catch{return null}}
 async function addComic(f){const title=f.name.replace(/\.(cbz|cbr)$/i,"");toast("Çizgi roman hazırlanıyor…");
   try{const buf=await f.arrayBuffer();const imgs=await comicImages(buf);if(!imgs.length){toast("Bu dosyada resim bulunamadı.");return}
-    await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;const pdf=await L.PDFDocument.create();pdf.setTitle(title);pdf.setProducer("Okudum");
+    await loadScript("lib/pdf-lib.min.js");const L=window.PDFLib;const pdf=await L.PDFDocument.create();pdf.setTitle(title);pdf.setProducer("Okudum.");
     for(let i=0;i<imgs.length;i++){const d=imgs[i].data;imgs[i].data=null;let img=null;
       try{img=d[0]===0xFF&&d[1]===0xD8?await pdf.embedJpg(d):d[0]===0x89&&d[1]===0x50?await pdf.embedPng(d):null}catch{img=null}
       if(!img){const j=await toJpeg(d);if(!j)continue;img=await pdf.embedJpg(j)}
