@@ -78,11 +78,13 @@ export async function ekler(sayfa) {   // işaretler ve notlar: tek kayıt
 
 // Aa menüsünden yazı tipini seçer ("orijinal" | "literata" | "lora" | "nunito")
 export async function yuzSec(sayfa, yuz) {
+  if (!(await sayfa.isVisible("#btnAa"))) await araclariAc(sayfa);
   await sayfa.click("#btnAa"); await bekle(300);
   await sayfa.click(`[data-face="${yuz}"]`); await bekle(1200);
   await sayfa.keyboard.press("Escape"); await bekle(400);
 }
 export async function boyutSec(sayfa, i) {
+  if (!(await sayfa.isVisible("#btnAa"))) await araclariAc(sayfa);
   await sayfa.click("#btnAa"); await bekle(300);
   await sayfa.click(`[data-size="${i}"]`); await bekle(1200);
   await sayfa.keyboard.press("Escape"); await bekle(400);

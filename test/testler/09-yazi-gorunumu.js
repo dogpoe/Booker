@@ -36,7 +36,7 @@ export default async function ({ tr, url }) {
   const s = new Sonuc();
   for (const [dosya, ad, etiket] of [["roman.pdf", "roman", "roman"], ["makale.pdf", "makale", "makale"], ["siir.pdf", "siir", "şiir"], ["makale-iki-sutun-a4.pdf", "makale", "iki sütunlu makale (A4)"]]) {
     await guvenli(s, "hiza:" + dosya, "koruma", `Hizalama (${etiket})`, async () => {
-      const { sayfa, ctx } = await yeniOturum(tr, url);
+      const { sayfa, ctx } = await yeniOturum(tr, url, { telefon: false });   // geniş ekran: uygulama bu durumda iki yana yaslar
       try {
         await ac(sayfa, dosya); await yuzSec(sayfa, "literata");
         const paras = await cikarilanMetin(sayfa); if (!paras) { s.yapilamadi("hiza:" + dosya, "koruma", `Hizalama (${etiket})`, "metin çıkarılamadı"); return; }
@@ -47,7 +47,7 @@ export default async function ({ tr, url }) {
           const ok = b.hiza === "justify" ? yasliMi(g.al) : b.hiza === "center" ? g.al === "center" : solaMi(g.al); if (ok) d.dogru++; else d.yanlis.push(`"${g.t.slice(0, 22)}" ${g.al}`); }
         const rapor = t => { const d = say[t]; return d ? `${d.dogru}/${d.toplam}${d.yanlis.length ? " yanlış: " + d.yanlis.slice(0, 3).join("; ") : ""}` : "bulunamadı"; };
         const tam = t => say[t] && say[t].dogru === say[t].toplam;
-        if (say["govde-yasli"]) s.kayit(`hiza:${dosya}:govde`, "koruma", `${etiket}: düz yazı paragrafları iki yana yaslı kalır`, tam("govde-yasli"), rapor("govde-yasli"));
+        if (say["govde-yasli"]) s.kayit(`hiza:${dosya}:govde`, "koruma", `${etiket}: geniş ekranda düz yazı paragrafları iki yana yaslı kalır`, tam("govde-yasli"), rapor("govde-yasli"));
         if (say["baslik-ortali"]) s.kayit(`hiza:${dosya}:baslik-ortali`, "koruma", `${etiket}: orijinalde ortalı başlıklar ortalı kalır`, tam("baslik-ortali"), rapor("baslik-ortali"));
         if (say["baslik-sola"]) s.kayit(`hiza:${dosya}:alt-baslik`, "hedef", `${etiket}: orijinalde sola yaslı başlıklar sola yaslı kalır`, tam("baslik-sola"), rapor("baslik-sola"));
         if (say["sola-yasli-degil"]) s.kayit(`hiza:${dosya}:sola`, "hedef", `${etiket}: orijinalde sola yaslı satır iki yana yaslanmaz`, tam("sola-yasli-degil"), rapor("sola-yasli-degil"));
@@ -61,9 +61,21 @@ export default async function ({ tr, url }) {
     });
   }
 
+  // Telefon (dar ekran): uygulama satır genişliği < 21 punto olunca sola yaslıyor (kodda bilinçli kural); orijinal yaslıysa vizyon yaslı kalmasını ister
+  await guvenli(s, "hiza:telefon", "hedef", "Telefonda hizalama", async () => {
+    const { sayfa, ctx } = await yeniOturum(tr, url);
+    try {
+      await ac(sayfa, "roman.pdf"); await yuzSec(sayfa, "literata"); await cikarilanMetin(sayfa);
+      const { goz } = await topla(sayfa);
+      const uzun = [...goz.values()].filter(g => !g.c.includes("h") && g.t.length > 120);
+      const yasli = uzun.filter(g => yasliMi(g.al)).length;
+      s.kayit("hiza:telefon:govde", "hedef", "Telefonda da orijinali iki yana yaslı olan düz yazı yaslı kalır", uzun.length > 0 && yasli === uzun.length, `${yasli}/${uzun.length} uzun paragraf yaslı (uygulama dar ekranda bilerek sola yaslıyor)`);
+    } finally { await ctx.close(); }
+  });
+
   // Yazı tipi ve punto değişince aynı kitap: metin kaybolmaz, tekrarlanmaz
   await guvenli(s, "tip", "koruma", "Yazı tipi/punto değişimi", async () => {
-    const { sayfa, ctx } = await yeniOturum(tr, url);
+    const { sayfa, ctx } = await yeniOturum(tr, url, { telefon: false });
     try {
       await ac(sayfa, "roman.pdf"); await yuzSec(sayfa, "literata");
       const paras = await cikarilanMetin(sayfa);
