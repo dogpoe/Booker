@@ -741,8 +741,9 @@ function bookLook(b){let hsh=0;for(const ch of b.key)hsh=(hsh*31+ch.charCodeAt(0
   const n=parseInt(col.slice(1),16),lum=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255;
   return{col,fg:lum>.6?"#2A2016":"#F7F1E4",pct:Math.round((b.pos.page/(b.pages||1))*100),started:!!(b.pos.updatedAt)}}
 const fmtRate=v=>String(v).replace(".",",");
-const GROUPS=[["okunuyor","Okuyorum"],["sirada","Sırada"],["bitti","Bitenler"]];
-function stateOf(b){return b.state||(b.finishedAt?"bitti":b.pos.updatedAt?"okunuyor":"sirada")}
+const GROUPS=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenler"]];
+// a new book goes to "Okuyorum"; only the reader moves it to "Okunacaklar" (from the book's menu)
+function stateOf(b){return b.state||(b.finishedAt?"bitti":"okunuyor")}
 // how the book made the reader feel: six faces of the goddess
 const FEELS=["Kalbimi taşa çevirdi","Meraklandırdı","Öfkelendirdi","Aşık etti","Üzdü","Güldürdü"];
 // faces 1–6: the goddess, 7–12: the god, 19–24: the dog, 25–30: the cat (13–18 are not used); the same six feelings in the same order
@@ -802,21 +803,25 @@ function moveDrag(e){const d=drag;d.g.style.left=e.clientX+"px";d.g.style.top=e.
   if(t&&t!==d.v&&t.parentElement===d.box){const r=t.getBoundingClientRect();if(e.clientX<r.left+r.width/2)t.before(d.v);else t.after(d.v)}}
 function endDrag(e){const d=drag;drag=null;d.g.remove();d.v.classList.remove("moving");
   setTimeout(()=>{delete d.v.dataset.skip},350);
-  if(d.moved)saveOrder(d.box);else if(e)askRemove(d.b)}
+  if(d.moved)saveOrder(d.box);else if(e)askRemove(d.b,true)}
 document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
 // while a book is carried, follow the finger over the whole page (moving the book in the shelf drops pointer capture)
 document.addEventListener("pointermove",e=>{if(drag)moveDrag(e)});
 document.addEventListener("pointerup",e=>{if(drag)endDrag(e)});
 document.addEventListener("pointercancel",()=>{if(drag)endDrag(null)});
 async function setState(b,st){const m=(await metas.get(b.key))||metaOf(b);
-  if(st==="bitti"){m.state="bitti";m.finishedAt=m.finishedAt||Date.now()}else{m.state="okunuyor";delete m.finishedAt}
+  if(st==="bitti"){m.state="bitti";m.finishedAt=m.finishedAt||Date.now()}else{m.state=st==="sirada"?"sirada":"okunuyor";delete m.finishedAt}
+  toast(st==="bitti"?"Bitenler rafına kondu.":st==="sirada"?"Okunacaklar rafına kondu.":"Okuyorum rafına kondu.")
   await metas.put(m);renderShelf()}
-function askRemove(b){ask.textContent="";const sp=document.createElement("span");sp.textContent="“"+b.name+"”";
-  const mk=(cls,txt,fn)=>{const x=document.createElement("button");x.className="btn small "+cls;x.textContent=txt;x.addEventListener("click",fn);return x};
+function askRemove(b,held){ask.textContent="";const sp=document.createElement("span");sp.textContent="“"+b.name+"”";
+  // the finger lifted at the end of a long press must not press a button of the menu that just appeared under it
+  const opened=held?Date.now():0;
+  const mk=(cls,txt,fn)=>{const x=document.createElement("button");x.className="btn small "+cls;x.textContent=txt;x.addEventListener("click",e=>{if(Date.now()-opened<450){e.preventDefault();return}fn(e)});return x};
   const done=stateOf(b)==="bitti";
   ask.append(sp,
     mk("","Düzenle",()=>{ask.hidden=true;editBook(b)}),
     mk("ghost",done?"Yeniden oku":"Bitti olarak işaretle",()=>{ask.hidden=true;setState(b,done?"okunuyor":"bitti")}),
+    stateOf(b)==="sirada"?mk("ghost","Okuyorum'a taşı",()=>{ask.hidden=true;setState(b,"okunuyor")}):mk("ghost","Okunacaklara koy",()=>{ask.hidden=true;setState(b,"sirada")}),
     mk("danger","Raftan kaldır",async()=>{ask.hidden=true;const rec=await books.get(b.key),m=await metas.get(b.key);await books.del(b.key);await metas.del(b.key);renderShelf();
       toast("Kitap raftan kaldırıldı.",{label:"Geri getir",fn:async()=>{if(rec)await books.put(rec);if(m)await metas.put(m);renderShelf()}})}),
     mk("ghost","Vazgeç",()=>{ask.hidden=true}));
@@ -1076,7 +1081,7 @@ function savePos(){if(!cur)return;LS.set(posKey(cur.key),{page:cur.pdfPage,para:
   const end=eng&&(eng.kind==="text"&&!eng.scroll?(eng.atEnd?eng.atEnd():eng.page>=eng.total):eng.ids?cur.pdfPage>=cur.pdfTotal&&eng.atEnd():cur.pdfPage>=cur.pdfTotal);
   const m=cur.meta;if(end&&m&&!m.finishedAt){m.finishedAt=Date.now();delete m.state;metas.put(m);
     if(m.rating==null)toast("Kitabı bitirdin.",{label:"Puan ver",fn:()=>openNotes("notes",true)})}
-  else if(!end&&m&&m.state==="sirada"){delete m.state;metas.put(m)}}
+}
 let posTimer=null;function savePosSoon(){clearTimeout(posTimer);posTimer=setTimeout(savePos,400)}
 function updateUI(){if(!eng)return;setTimeout(syncNoteChip,0);const pg=eng.uiPage?eng.uiPage():eng.page;slider.max=eng.total;pageTotal.textContent=eng.total;slider.value=pg;if(document.activeElement!==pageInput)pageInput.value=pg;$("navPrev").disabled=pg<=1&&!(eng.ids&&eng.page%1e4>0);$("navNext").disabled=pg>=eng.total&&!eng.ids}
 
