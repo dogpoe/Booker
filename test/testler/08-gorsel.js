@@ -2,7 +2,7 @@
 // Tasarım, renk, yazı tipi, yerleşim ve okuma ekranının görünümü değişirse burada fark çıkar.
 import fs from "node:fs";
 import path from "node:path";
-import { yeniOturum, ac, bekle, Sonuc, guvenli, yuzSec, boyutSec, araclariAc, kutuyaSurukle, kitaplığaDon, pikselFarki } from "../yardimci/ortam.js";
+import { yeniOturum, ac, bekle, Sonuc, guvenli, yuzSec, boyutSec, araclariAc, kutuyaSurukle, kitaplığaDon, pikselFarki, aracSec, tikla } from "../yardimci/ortam.js";
 
 const ESIK = 0.002;   // piksellerin en çok %0,2'si farklı olabilir (yazı kenarı yumuşatma farkları için)
 
@@ -40,18 +40,18 @@ export default async function ({ tr, url, temelCizgi, yaz }) {
       await cek(sayfa, "telefon-roman-orijinal-s1");
       await araclariAc(sayfa); await bekle(500);
       await cek(sayfa, "telefon-roman-orijinal-araclar");
-      await sayfa.click("#toolHl"); await kutuyaSurukle(sayfa, 200);
+      await aracSec(sayfa, "#toolHl"); await kutuyaSurukle(sayfa, 200);
       await cek(sayfa, "telefon-roman-isaretli");
-      await sayfa.click("#toolNotes"); await bekle(900);
+      await aracSec(sayfa, "#toolNotes"); await bekle(900);
       await cek(sayfa, "telefon-notlar");
       await sayfa.click("#nClose"); await bekle(400);
-      await sayfa.click("#btnAa"); await bekle(500);
+      await araclariAc(sayfa); await tikla(sayfa, "#btnAa"); await bekle(500);
       await cek(sayfa, "telefon-ayar-paneli");
       await sayfa.keyboard.press("Escape"); await bekle(300);
       await yuzSec(sayfa, "literata"); await cek(sayfa, "telefon-roman-yazi-literata");
       await boyutSec(sayfa, 3); await cek(sayfa, "telefon-roman-yazi-cok-buyuk");
       await yuzSec(sayfa, "nunito"); await cek(sayfa, "telefon-roman-yazi-nunito-buyuk");
-      await sayfa.click("#btnAa"); await bekle(400); await sayfa.click('[data-theme="gece"]'); await bekle(1200); await sayfa.keyboard.press("Escape"); await bekle(600);
+      await araclariAc(sayfa); await tikla(sayfa, "#btnAa"); await bekle(400); await tikla(sayfa, '[data-theme="gece"]'); await bekle(1200); await sayfa.keyboard.press("Escape"); await bekle(600);
       await cek(sayfa, "telefon-roman-gece");
     } finally { await ctx.close(); }
   });

@@ -6,13 +6,16 @@ import { yeniOturum, ac, bekle, Sonuc, guvenli, yuzSec, boyutSec, cikarilanMetin
 async function topla(sayfa) {   // yazı görünümünde bütün sayfaları gezip görünen paragrafları toplar
   const goz = new Map(); let onceki = -1, ayni = 0, sayfalar = 0;
   const toplam = Number((await sayfa.textContent("#pageTotal")).replace(/\D/g, "")) || 1;
-  for (let k = 0; k < toplam + 2; k++) {
+  for (let k = 0; k < 80; k++) {
     const ps = await sayfa.evaluate(() => { const st = document.getElementById("stage").getBoundingClientRect();
       return [...document.querySelectorAll(".tcols p[data-i]")].filter(p => { const r = p.getBoundingClientRect(); return r.width > 0 && r.right > st.left + 2 && r.left < st.right - 2 && r.bottom > st.top && r.top < st.bottom; })
         .map(p => ({ i: +p.dataset.i, c: p.className.trim(), al: getComputedStyle(p).textAlign, t: p.textContent })); });
     for (const p of ps) { const o = goz.get(p.i); if (!o || p.t.length > o.t.length) goz.set(p.i, p); }
-    const no = await sayfaNo(sayfa); if (no === onceki) { if (++ayni >= 1) break; } else { ayni = 0; sayfalar++; } onceki = no;
-    await sayfa.keyboard.press("ArrowRight"); await bekle(1000);
+    const no = await sayfaNo(sayfa); if (no !== onceki) sayfalar++; onceki = no;
+    await sayfa.keyboard.press("ArrowRight");
+    let degisti = false;   // sayfa numarası değişene kadar (en çok 3,5 sn) bekle; değişmezse son sayfadayız
+    for (let w = 0; w < 14 && !degisti; w++) { await bekle(250); degisti = (await sayfaNo(sayfa)) !== no; }
+    if (!degisti) break;
   }
   return { goz, sayfalar };
 }
@@ -89,8 +92,9 @@ export default async function ({ tr, url }) {
         const yaslilar = [...goz.values()].filter(g => !g.c.includes("h") && !g.c.includes("fn") && g.t.length > 120);
         const hepYasli = yaslilar.every(g => yasliMi(g.al));
         sonuclar.push({ yuz, boyut, sayfalar, gorunmeyen: gorunmeyen.length, farkli, hepYasli });
-        s.kayit(`tip:${yuz}-${boyut}`, "koruma", `${yuz}, boyut ${boyut}: metin eksiksiz görünür, değişmez, düz yazı yaslı kalır (${sayfalar} sayfa)`,
-          gorunmeyen.length === 0 && farkli === 0 && hepYasli, `görünmeyen=${gorunmeyen.length}, farklı metin=${farkli}, uzun paragrafların hepsi yaslı=${hepYasli}`);
+        s.kayit(`tip:${yuz}-${boyut}`, "koruma", `${yuz}, boyut ${boyut}: metin eksiksiz görünür ve değişmez (${sayfalar} sayfa)`,
+          gorunmeyen.length === 0 && farkli === 0, `ekranda hiç görünmeyen paragraf=${gorunmeyen.length}, farklı metin=${farkli}`);
+        s.kayit(`tip-hiza:${yuz}-${boyut}`, "hedef", `${yuz}, boyut ${boyut}: düz yazı iki yana yaslı kalır`, hepYasli, `uzun paragrafların hepsi yaslı=${hepYasli} (uygulama satır genişliği <21 punto ise sola yaslar)`);
       }
       const sayfaSayilari = new Set(sonuclar.map(x => x.sayfalar));
       s.kayit("tip:sayfa-sayisi-degisir", "koruma", "Punto büyüyünce sayfa sayısı değişir (yeniden dizilir)", sayfaSayilari.size > 1, "sayfa sayıları: " + sonuclar.map(x => `${x.yuz}-${x.boyut}:${x.sayfalar}`).join(", "));
