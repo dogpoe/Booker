@@ -107,6 +107,8 @@ button{font:inherit;color:inherit}
 .pick{display:flex}
 .pick .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;font-size:16px}
 .pick svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.case.dropto{outline:2px dashed var(--hot);outline-offset:4px;border-radius:8px;background:color-mix(in srgb,var(--hot) 6%,transparent)}
+.dropnote{align-self:center;color:var(--ink-soft);font-size:13px;opacity:.7;padding:0 6px}
 .library.over .case{outline:3px dashed var(--accent);outline-offset:4px}
 .install{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:12px;border:1px solid var(--rule)}
 .install p{margin:0;flex:1 1 220px;min-width:0}
@@ -804,13 +806,20 @@ function pickBook(e,b){clearTimeout(pickT);
 function startDrag(v,b,id,x,y){ask.hidden=true;const g=v.querySelector(".spine").cloneNode(true);g.classList.add("carry");
   for(const p of["--w","--h","--c","--fg"])g.style.setProperty(p,v.style.getPropertyValue(p));
   g.style.left=x+"px";g.style.top=y+"px";document.body.append(g);v.classList.add("moving");v.dataset.skip="1";
-  try{v.setPointerCapture(id)}catch{}drag={v,b,g,box:v.parentElement,x0:x,y0:y,moved:false};if(navigator.vibrate)try{navigator.vibrate(12)}catch{}}
+  try{v.setPointerCapture(id)}catch{}drag={v,b,g,box:v.parentElement,from:v.parentElement,x0:x,y0:y,moved:false};if(navigator.vibrate)try{navigator.vibrate(12)}catch{}}
 function moveDrag(e){const d=drag;d.g.style.left=e.clientX+"px";d.g.style.top=e.clientY+"px";if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>10)d.moved=true;
   const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest&&el.closest(".vol");
+  // over another shelf (Okuyorum, Okunacaklar, Bitenler): the book goes onto that shelf
+  const sec=el&&el.closest&&el.closest(".lsec"),row=sec&&sec.querySelector(".case[data-group]");
+  if(row&&row!==d.box&&d.from.dataset.group){d.box.classList.remove("dropto");d.box=row;if(row!==d.from)row.classList.add("dropto");
+    const nt=row.querySelector(".dropnote");if(nt)nt.remove();const more=row.querySelector(".more");more?more.before(d.v):row.append(d.v)}
+  if(row===d.from)d.from.classList.remove("dropto");
   if(t&&t!==d.v&&t.parentElement===d.box){const r=t.getBoundingClientRect();if(e.clientX<r.left+r.width/2)t.before(d.v);else t.after(d.v)}}
 function endDrag(e){const d=drag;drag=null;d.g.remove();d.v.classList.remove("moving");
   setTimeout(()=>{delete d.v.dataset.skip},350);
-  if(d.moved)saveOrder(d.box);else if(e)askRemove(d.b,true)}
+  d.box.classList.remove("dropto");
+  if(d.moved){saveOrder(d.box);const to=d.box.dataset.group;if(to&&to!==d.from.dataset.group&&to!==stateOf(d.b))setState(d.b,to);else if(to&&to!==d.from.dataset.group)renderShelf()}
+  else if(e)askRemove(d.b,true)}
 document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
 // while a book is carried, follow the finger over the whole page (moving the book in the shelf drops pointer capture)
 document.addEventListener("pointermove",e=>{if(drag)moveDrag(e)});
@@ -866,7 +875,8 @@ function rowEl(b){const L=bookLook(b);const r=document.createElement("div");r.cl
 function when(t){const d=(Date.now()-t)/1000;if(d<90)return"az önce";if(d<3600)return Math.round(d/60)+" dk önce";if(d<86400)return Math.round(d/3600)+" saat önce";return new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
 // one shelf row: as many books as fit, then "+N ›" for the rest (no sideways scrolling)
-function shelfRow(list,group){const row=el("div","case row1");for(const b of list)row.append(volEl(b));
+function shelfRow(list,group){const row=el("div","case row1");row.dataset.group=group;for(const b of list)row.append(volEl(b));
+  if(!list.length)row.append(el("div","dropnote","Kitabı buraya sürükleyebilirsin"));
   requestAnimationFrame(()=>{for(const st of row.querySelectorAll(".st"))fitTitle(st);
     const W=row.clientWidth,vols=[...row.querySelectorAll(".vol")];if(!vols.length)return;
     const last=vols[vols.length-1];if(last.offsetLeft+last.offsetWidth<=W)return;
@@ -904,7 +914,7 @@ async function renderShelf(){
       shelf.append(h);if(open)shelf.append(view?view(bs):wrapShelf(bs))}
     return}
   let any=false;
-  for(const[k,t]of GROUPS){const list=g[k].filter(match);if(!list.length)continue;any=true;
+  for(const[k,t]of GROUPS){const list=g[k].filter(match);if(!list.length&&(view||q))continue;any=any||list.length>0;
     const sec=el("section","lsec");const h=el("div","lsh");h.append(el("h3","",t));
     if(view&&list.length>6){const m=el("button","morel","Tümü ("+list.length+") ›");m.addEventListener("click",()=>{libGroup=k;renderShelf();lib.scrollTop=0});h.append(m)}
     sec.append(h,view?view(list.slice(0,6)):shelfRow(list,k));shelf.append(sec)}
