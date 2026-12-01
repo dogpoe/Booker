@@ -299,7 +299,16 @@ button{font:inherit;color:inherit}
 .notes{position:fixed;inset:0;z-index:30;background:var(--desk);display:flex;flex-direction:column}
 .nbar{display:flex;align-items:center;gap:6px;padding:calc(6px + var(--st)) max(10px,var(--sr)) 6px max(10px,var(--sl));border-bottom:1px solid var(--rule);min-height:52px}
 .nbar h2{flex:1;margin:0;font-family:var(--f-display);font-weight:600;font-size:19px}
-.ntabs{display:flex;gap:6px;overflow-x:auto;padding:8px max(12px,var(--sl));flex:none}
+.ntabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;flex:none;max-width:760px;margin:0 auto}
+.nsec{max-width:760px;margin:18px auto 8px;font:700 13px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.nsecrow{max-width:760px;margin:18px auto 0;display:flex;align-items:center;justify-content:space-between}.nsecrow .nsec{margin:0}
+.nempty{max-width:760px;margin:0 auto;color:var(--ink-soft);font-size:14px;padding:2px 0 6px}
+.nbody .nrate{padding:6px 0 0;max-width:760px;margin:0 auto}
+.picklist{display:flex;flex-direction:column;gap:2px;max-height:min(52vh,460px);overflow:auto;margin:0 -4px}
+.spick{display:flex;gap:12px;align-items:flex-start;padding:9px 6px;border-radius:10px;cursor:pointer;font-size:14.5px;line-height:1.35}
+.spick:hover{background:var(--desk-2)}.spick input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--accent)}
+.spick small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:2px}.pickall{font-size:13.5px;color:var(--accent);font-weight:600;border:0;background:none;padding:4px 6px;cursor:pointer;align-self:flex-start}
+.picknote{font-size:12.5px;color:var(--ink-soft);margin:6px 2px 0}
 .ntab{flex:none;min-width:40px;height:36px;border:1px solid var(--rule);background:transparent;border-radius:999px;padding:0 12px;cursor:pointer;font-variant-numeric:tabular-nums}
 .ntab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
 .nswitch{padding:8px max(12px,var(--sl)) 0;flex:none}
@@ -320,7 +329,7 @@ button{font:inherit;color:inherit}
 .mrow .icon-btn[aria-pressed="true"]{color:var(--accent)}
 .toast button{margin-left:12px;border:0;background:transparent;color:var(--accent);font-weight:700;padding:4px 2px;cursor:pointer}
 .toast button{color:var(--hot)}
-.ntools{display:flex;gap:8px;align-items:center;padding:0 max(12px,var(--sl)) 8px;flex-wrap:wrap;flex:none}
+.ntools{display:flex;gap:8px;align-items:center;padding:0 0 8px;flex-wrap:wrap;flex:none;max-width:760px;margin:0 auto}
 .ntools .seg{min-width:170px}
 .nink{display:flex;gap:6px;align-items:center}
 .nink .sw{width:28px;height:28px}
@@ -578,24 +587,22 @@ button{font:inherit;color:inherit}
     <header class="nbar">
       <button class="icon-btn" id="nClose" aria-label="Kitaba dön"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Kitap</span></button>
       <h2>Notlar</h2>
-      <button class="icon-btn" id="nDel" aria-label="Bu not sayfasını sil" title="Bu not sayfasını sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
+      <button class="icon-btn" id="nShare" aria-label="Paylaş" title="Paylaş"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
     </header>
-    <div class="nrate" id="nRate"></div>
-    <div class="nswitch"><div class="seg two" role="group" aria-label="Notlar bölümü">
-      <button id="nShowNotes" aria-pressed="true">Notlarım</button>
-      <button id="nShowMarks" aria-pressed="false">Çizgiler</button>
-    </div></div>
-    <div class="ntabs" id="nTabs"></div>
-    <div class="ntools" id="nTools">
-      <div class="seg two" role="group" aria-label="Yazma ya da çizme">
-        <button id="nWrite" aria-pressed="true">Klavye</button>
-        <button id="nDraw" aria-pressed="false">Kalem</button>
-      </div>
-      <div class="nink" id="nInk" hidden></div>
-    </div>
     <div class="nbody" id="nBody">
-      <div class="quotes" id="nQuotes"></div>
-      <div class="mlist" id="nMarks" hidden></div>
+      <div class="nrate" id="nRate"></div>
+      <h3 class="nsec" id="nMarksHead">Çizgilerim</h3>
+      <div class="mlist" id="nMarks"></div>
+      <div class="nsecrow"><h3 class="nsec">Not sayfalarım</h3>
+        <button class="icon-btn" id="nDel" aria-label="Bu not sayfasını sil" title="Bu not sayfasını sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>
+      <div class="ntabs" id="nTabs"></div>
+      <div class="ntools" id="nTools">
+        <div class="seg two" role="group" aria-label="Yazma ya da çizme">
+          <button id="nWrite" aria-pressed="true">Klavye</button>
+          <button id="nDraw" aria-pressed="false">Kalem</button>
+        </div>
+        <div class="nink" id="nInk" hidden></div>
+      </div>
       <div class="npaper write" id="nPaper"><textarea id="nText" placeholder="Buraya yaz…" aria-label="Not"></textarea><canvas id="nCanvas"></canvas></div>
     </div>
   </div>
@@ -2113,7 +2120,7 @@ function penEnd(p,e){if(p.raf){cancelAnimationFrame(p.raf);p.raf=0}penMove(p,e);
   showPop(m,e.clientX,e.clientY)}
 
 /* removing marks: one, the last one, all on this page, or all; each can be brought back from the message */
-function refreshMarks(){if(!eng)return;setTimeout(syncNoteChip,60);if(eng.kind==="text")eng.refresh();else if(eng.kind==="flat")eng.refresh();else eng.repaint();if(!notesEl.hidden&&notesTab==="marks")renderMarkList()}
+function refreshMarks(){if(!eng)return;setTimeout(syncNoteChip,60);if(eng.kind==="text")eng.refresh();else if(eng.kind==="flat")eng.refresh();else eng.repaint();if(!notesEl.hidden)renderMarkList()}
 function removeMarks(list,msg){if(!list.length){toast("Silinecek çizgi yok.");return}
   const gone=new Set(list),before=ek.marks.slice();ek.marks=ek.marks.filter(m=>!gone.has(m));saveEk();refreshMarks();hidePop();
   toast(msg,{label:"Geri getir",fn:()=>{ek.marks=before;saveEk();refreshMarks()}})}
@@ -2133,8 +2140,8 @@ function jumpTo(q){closeNotes();if(!eng)return;let n;
 
 function editMarkNote(m){const d=$("mnote"),t=$("mnoteT");$("mnoteQ").textContent=m.s?"“"+m.s+"”":"Sayfa "+m.p;t.value=m.note||"";$("mnoteDel").hidden=!m.note;
   const close=()=>{d.hidden=true};$("mnoteNo").onclick=close;
-  $("mnoteOk").onclick=()=>{const v=t.value.trim();if(v)m.note=v;else delete m.note;saveEk();close();refreshMarks();if(!notesEl.hidden&&notesTab==="marks")renderMarkList();toast(v?"Not kaydedildi.":"Not silindi.")};
-  $("mnoteDel").onclick=()=>{delete m.note;saveEk();close();refreshMarks();if(!notesEl.hidden&&notesTab==="marks")renderMarkList();toast("Not silindi.")};
+  $("mnoteOk").onclick=()=>{const v=t.value.trim();if(v)m.note=v;else delete m.note;saveEk();close();refreshMarks();if(!notesEl.hidden)renderMarkList();toast(v?"Not kaydedildi.":"Not silindi.")};
+  $("mnoteDel").onclick=()=>{delete m.note;saveEk();close();refreshMarks();if(!notesEl.hidden)renderMarkList();toast("Not silindi.")};
   d.hidden=false;setTimeout(()=>t.focus(),50)}
 
 /* ============ sending: marked PDF or a Word list for the author; a Booker file for friends ============ */
@@ -2159,6 +2166,17 @@ function sendSheet(state,o){const d=$("send"),body=$("sendBody"),act=$("sendAct"
   if(state==="choose"){$("sendTitle").textContent="Paylaş";
     for(const[t,sub,fn]of o.opts){const x=document.createElement("button");x.className="sendopt";x.innerHTML="<b></b><span></span>";x.firstChild.textContent=t;x.lastChild.textContent=sub;x.addEventListener("click",fn);body.append(x)}
     btn("ghost","Vazgeç",()=>{d.hidden=true});return}
+  if(state==="pick"){$("sendTitle").textContent="Neleri paylaşacaksın?";const list=el("div","picklist",""),boxes=[];
+    const all=el("button","pickall","Tümünü kaldır");body.append(all,list);
+    for(const it of o.items){const l=document.createElement("label");l.className="spick";const cb=document.createElement("input");cb.type="checkbox";cb.checked=true;
+      const t=document.createElement("div");t.append(document.createTextNode(it.label));const sm=document.createElement("small");sm.textContent=it.sub;t.append(sm);l.append(cb,t);list.append(l);boxes.push([cb,it])}
+    const sync=()=>{const n=boxes.filter(b=>b[0].checked).length;all.textContent=n===boxes.length?"Tümünü kaldır":"Tümünü seç";send.disabled=!n;word.disabled=!boxes.some(b=>b[0].checked&&(b[1].kind==="mark"||(b[1].n.text||"").trim()))};
+    all.addEventListener("click",()=>{const on=!boxes.every(b=>b[0].checked);boxes.forEach(b=>b[0].checked=on);sync()});list.addEventListener("change",sync);
+    if(cur&&cur.noCopy)body.append(el("p","picknote","Bu belgenin yayıncısı kopyalamaya izin vermiyor: alıntı metinleri gitmez, yalnız sayfa numaraları ve kendi notların gider."));
+    const picked=()=>boxes.filter(b=>b[0].checked).map(b=>b[1]);
+    btn("ghost","Vazgeç",()=>{d.hidden=true});
+    const word=document.createElement("button");word.className="btn ghost";word.textContent="Word";word.addEventListener("click",()=>{const p=picked();runExport(()=>exportDocx(p))});act.append(word);
+    const send=document.createElement("button");send.className="btn";send.textContent=navigator.share?"Gönder":"Kopyala";send.addEventListener("click",()=>sendPicked(picked()));act.append(send);sync();return}
   if(state==="busy"){$("sendTitle").textContent="Hazırlanıyor…";const p=document.createElement("p");p.className="busyline";p.textContent=o&&o.msg||"Bir kaç saniye sürebilir.";body.append(p);return}
   if(state==="ready"){$("sendTitle").textContent="Dosya hazır";const p=document.createElement("p");p.innerHTML="<b></b><br><span></span>";p.firstChild.textContent=o.name;p.lastChild.textContent=fmtSize(o.blob.size);body.append(p);
     const file=new File([o.blob],o.name,{type:o.mime});const canShare=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file]})}catch{return false}})());
@@ -2202,26 +2220,49 @@ async function locateOnPage(m){const norm=t=>t.replace(/[-‐­]\s+/g,"").replac
     const sel=pdfSel(lines,{l:nm[a][0],k:nm[a][1]},{l:nm[e][0],k:nm[e][1]+1});if(sel.r.length)return{p,r:sel.r}}
   return null}
 // a Word list of every mark: page, kind, the words (struck, underlined or highlighted as marked) and the note
-// sharing is for quotes only: the marked words with their page numbers and notes, never the book's pages
-function quotesText(){const out=[cur.name,""];for(const m of sortedMarks()){if(!m.s&&!m.note)continue;
-    out.push("s. "+m.p+(m.s?" — “"+m.s+"”":" — "+(TYPE_TR[m.t]||"")));if(m.note)out.push("Not: "+m.note);out.push("")}
+// sharing: the reader ticks what goes — marked passages (with their notes) and note pages (typed or handwritten).
+// The book's pages never go; from a copy-protected PDF only page numbers and the reader's own notes go, not the words.
+function shareItems(){const out=[];
+  for(const m of sortedMarks()){const words=m.s&&!cur.noCopy;if(!words&&!m.note)continue;
+    out.push({kind:"mark",m,label:words?"“"+m.s+"”":(m.note||""),sub:"Sayfa "+m.p+" · "+(TYPE_TR[m.t]||"")+(words&&m.note?" · notlu":"")})}
+  ek.notes.forEach((n,i)=>{const t=(n.text||"").trim(),d=(n.strokes||[]).some(x=>!x.erase);if(!t&&!d)return;
+    out.push({kind:"page",n,i,label:"Not sayfası "+(i+1),sub:[t?"yazı":"",d?"el yazısı / çizim":""].filter(Boolean).join(" + ")+(t?" · "+t.slice(0,60)+(t.length>60?"…":""):"")})});
+  return out}
+function shareText(items){const out=[cur.name,""];
+  for(const it of items){if(it.kind==="mark"){const m=it.m,words=m.s&&!cur.noCopy;out.push("s. "+m.p+(words?" — “"+m.s+"”":""));if(m.note)out.push((words?"Not: ":"Notum: ")+m.note);out.push("")}
+    else if((it.n.text||"").trim()){out.push("Not sayfası "+(it.i+1)+":");out.push(it.n.text.trim());out.push("")}}
   out.push("BibloSofya ile");return out.join("\n")}
-async function shareQuotes(){const t=quotesText();
-  if(navigator.share){try{await navigator.share({title:cur.name,text:t});$("send").hidden=true;return}catch(e){if(e&&e.name==="AbortError")return}}
-  const ok=await copyText(t);$("send").hidden=true;toast(ok?"Alıntılar kopyalandı. WhatsApp'a ya da e-postaya yapıştırabilirsin.":"Kopyalanamadı.")}
-const LOCKED_MSG="Bu belgenin yayıncısı kopyalamaya izin vermiyor. Bu yüzden bu belgeden alıntı paylaşılamaz ve kopyalanamaz.";
-async function exportDocx(){const x=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// a handwritten note page as a picture
+async function notePng(n,i){const W=1080;let maxY=.4;for(const st of n.strokes)for(const q of st.p)maxY=Math.max(maxY,q[1]);const H=Math.round(Math.min(3.5,maxY+.08)*W);
+  const ink=document.createElement("canvas");ink.width=W;ink.height=H;const ic=ink.getContext("2d");for(const st of n.strokes)paintStroke(ic,st,W);
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#FFFDF6";x.fillRect(0,0,W,H);x.drawImage(ink,0,0);
+  const b=await new Promise(r=>c.toBlob(r,"image/png"));return new File([b],safeName(cur.name)+" - not sayfası "+(i+1)+".png",{type:"image/png"})}
+async function sendPicked(items){const text=shareText(items),files=[];
+  for(const it of items)if(it.kind==="page"&&(it.n.strokes||[]).some(x=>!x.erase))files.push(await notePng(it.n,it.i));
+  const hasText=items.some(it=>it.kind==="mark"||(it.n.text||"").trim());
+  if(navigator.share){try{const data={title:cur.name};if(hasText)data.text=text;if(files.length&&navigator.canShare&&navigator.canShare({files}))data.files=files;
+      await navigator.share(data);$("send").hidden=true;if(files.length&&!data.files)files.forEach(f=>save({blob:f,name:f.name}));return}
+    catch(e){if(e&&e.name==="AbortError")return}}
+  let ok=true;if(hasText)ok=await copyText(text);for(const f of files)save({blob:f,name:f.name});$("send").hidden=true;
+  toast(hasText?(ok?"Kopyalandı"+(files.length?", el yazısı sayfaları indirildi":"")+". WhatsApp'a ya da e-postaya yapıştırabilirsin.":"Kopyalanamadı."):"El yazısı sayfaları indirildi.")}
+function openShare(){if(!ek)return;flushEk();const items=shareItems();
+  if(!items.length){sendSheet("error",{title:"Paylaşılacak bir şey yok",msg:cur.noCopy?"Bu belgenin yayıncısı kopyalamaya izin vermiyor; alıntı metni paylaşılamaz. Notların ve not sayfaların paylaşılabilir, ama henüz yok.":"Altını çizdiğin bir yer ya da yazdığın bir not henüz yok."});return}
+  sendSheet("pick",{items})}
+async function exportDocx(items){const x=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const para=(runs,opts)=>'<w:p>'+(opts||"")+runs+'</w:p>',run=(t,pr)=>'<w:r>'+(pr?'<w:rPr>'+pr+'</w:rPr>':'')+'<w:t xml:space="preserve">'+x(t)+'</w:t></w:r>';
-  let body=para(run(cur.name,'<w:b/><w:sz w:val="36"/>'))+para(run("Düzeltmeler ve notlar · "+new Date().toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}),'<w:color w:val="5E6B67"/>'));
-  for(const m of sortedMarks()){const pr={st:'<w:strike/>',ul:'<w:u w:val="single"/>',hl:'<w:highlight w:val="yellow"/>'}[m.t]||"";
-    body+=para(run("Sayfa "+m.p+" · "+(TYPE_TR[m.t]||""),'<w:b/><w:color w:val="2E5E63"/>'),'<w:pPr><w:spacing w:before="240"/></w:pPr>');
-    if(m.s)body+=para(run("“",'')+run(m.s,pr+'<w:i/>')+run("”",''));
+  let body=para(run(cur.name,'<w:b/><w:sz w:val="36"/>'))+para(run("Alıntılar ve notlar · "+new Date().toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}),'<w:color w:val="5E6B67"/>'));
+  for(const it of items||shareItems()){
+    if(it.kind==="page"){const t=(it.n.text||"").trim();if(!t)continue;body+=para(run("Not sayfası "+(it.i+1),'<w:b/><w:color w:val="6E1228"/>'),'<w:pPr><w:spacing w:before="240"/></w:pPr>');
+      for(const line of t.split(/\n/))body+=para(run(line,''));continue}
+    const m=it.m,pr={st:'<w:strike/>',ul:'<w:u w:val="single"/>',hl:'<w:highlight w:val="yellow"/>'}[m.t]||"";
+    body+=para(run("Sayfa "+m.p+" · "+(TYPE_TR[m.t]||""),'<w:b/><w:color w:val="6E1228"/>'),'<w:pPr><w:spacing w:before="240"/></w:pPr>');
+    if(m.s&&!cur.noCopy)body+=para(run("“",'')+run(m.s,pr+'<w:i/>')+run("”",''));
     if(m.note)body+=para(run("Not: ",'<w:b/>')+run(m.note,''))}
   const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr/></w:body></w:document>';
   const blob=makeZip([{name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
     {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
     {name:"word/document.xml",data:doc}])[1];
-  await deliver(blob,safeName(cur.name)+" - düzeltmeler.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document")}
+  await deliver(blob,safeName(cur.name)+" - notlar.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document")}
 async function importBooker(f){toast("Kitap hazırlanıyor…");
   try{const buf=await f.arrayBuffer();const z=await unzip(buf);const info=JSON.parse(await z.text("booker.json"));if(!info||info.app!=="booker")throw 0;
     const data=await z.raw(info.file);if(!data)throw 0;const file=new File([data],safeName(info.name)+"."+info.kind,{type:info.kind==="pdf"?"application/pdf":""});
@@ -2252,7 +2293,6 @@ const pop=$("pop");let popMark=null;
 function showPop(m,x,y){popMark=m;pop.textContent="";
   if(m.note){const n=document.createElement("div");n.className="popnote";const b=document.createElement("b");b.textContent=noteNo(m);n.append(b,document.createTextNode(m.note));pop.append(n)}
   const mk=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",ev=>{ev.stopPropagation();fn()});pop.append(b)};
-  mk(m.inNote?"Notlarda ✓":"Notlara ekle",()=>{addMarksToNotes([m]);hidePop()});
   mk(m.note?"Notu düzenle":"Not ekle",()=>{hidePop();editMarkNote(m)});
   mk("Sil",()=>removeMarks([m],"Çizgi silindi."));
   const row=document.createElement("div");row.className="poprow";row.append(...[...pop.querySelectorAll(":scope>button")]);pop.append(row);
@@ -2438,7 +2478,7 @@ const notesEl=$("notes"),nPaper=$("nPaper"),nText=$("nText"),nCanvas=$("nCanvas"
 let noteIdx=0,noteDraw=false,penColor=LS.get("notrenk",NOTE_COLORS[0]),eraser=false,paperW=0,paperH=0,committed=null;
 const newNote=()=>({id:uid(),text:"",strokes:[],at:Date.now()});
 function curNote(){if(!ek.notes.length)ek.notes.push(newNote());noteIdx=Math.min(Math.max(0,noteIdx),ek.notes.length-1);return ek.notes[noteIdx]}
-let notesTab="notes",rateOpen=false,rateTimer=null;
+let rateOpen=false,rateTimer=null;
 // rating 1..10 in half steps; until one is given only "Puan ver" shows
 function renderRate(){const box=$("nRate");box.textContent="";const m=cur&&cur.meta;if(!m)return;
   if(m.rating==null&&m.feel==null&&!rateOpen){const b=el("button","ratego","Puan ver ›");b.addEventListener("click",()=>{rateOpen=true;renderRate()});box.append(b);return}
@@ -2457,56 +2497,29 @@ function feelRow(m){const w=el("div","feels","");const q=el("div","fq","Sana ne 
       b.append(feelImg(n,"feelimg"));b.addEventListener("click",()=>{if(m.feel===n)delete m.feel;else m.feel=n;metas.put(m);renderRate()});list.append(b)});
     rows.append(list)}
   return w}
-function openNotes(tab,rate){if(!ek)return;hidePop();rateOpen=!!rate;renderRate();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;setNoteMode(noteDraw);renderTabs();showNotesTab(tab||"notes")}
-function showNotesTab(t){notesTab=t;$("nShowNotes").setAttribute("aria-pressed",String(t==="notes"));$("nShowMarks").setAttribute("aria-pressed",String(t==="marks"));
-  const isN=t==="notes";$("nTabs").hidden=!isN;$("nTools").hidden=!isN;nPaper.hidden=!isN;$("nQuotes").hidden=!isN;$("nMarks").hidden=isN;$("nDel").hidden=!isN;
-  $("nShowMarks").textContent="Çizgiler"+(ek&&ek.marks.length?" ("+ek.marks.length+")":"");
-  if(isN){sizePaper(true);loadNote()}else renderMarkList()}
-$("nShowNotes").addEventListener("click",()=>showNotesTab("notes"));
-$("nShowMarks").addEventListener("click",()=>showNotesTab("marks"));
-// quotes copied into a note page: tap one to open the book at that place
-function renderQuotes(){const box=$("nQuotes");box.textContent="";const n=curNote();
-  for(const q of n.quotes||[]){const b=document.createElement("div");b.className="quote";b.setAttribute("role","button");b.tabIndex=0;
-    b.innerHTML='<i class="qc"></i><div><div class="qt"></div><span class="qp"></span></div><button class="icon-btn" aria-label="Alıntıyı nottan çıkar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-    b.querySelector(".qc").style.background=q.c||"var(--accent)";b.querySelector(".qt").textContent=q.s?"“"+q.s+"”":"Metinsiz işaret";b.querySelector(".qp").textContent="Sayfa "+q.p+" ›";
-    b.addEventListener("click",e=>{if(e.target.closest(".icon-btn"))return;jumpTo(q)});
-    b.querySelector(".icon-btn").addEventListener("click",e=>{e.stopPropagation();n.quotes=n.quotes.filter(x=>x!==q);const m=ek.marks.find(x=>x.id===q.id);if(m)m.inNote=false;saveEk();renderQuotes()});
-    box.append(b)}}
+function openNotes(_tab,rate){if(!ek)return;hidePop();rateOpen=!!rate;renderRate();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;
+  setNoteMode(noteDraw);renderTabs();renderMarkList();nBody.scrollTop=0;requestAnimationFrame(()=>{sizePaper(true);loadNote()})}
 // every mark in the book, by page: tap to go there, copy to the open note page, or delete
 function renderMarkList(){const box=$("nMarks");box.textContent="";const list=ek.marks.slice().sort((a,b)=>(a.p-b.p)||((a.at||0)-(b.at||0)));
-  $("nShowMarks").textContent="Çizgiler"+(list.length?" ("+list.length+")":"");
-  const head=document.createElement("div");head.className="mhead";
-  head.innerHTML='<span></span>';head.firstChild.textContent=list.length?"Altını çizdiğin ve boyadığın yerler. Dokununca o sayfaya gider.":"Henüz çizgi yok. Kitapta sağdaki kalemlerle çizebilirsin.";
-  if(list.length){const all=document.createElement("button");all.className="btn ghost small";all.textContent="Tümünü sil";
-    all.addEventListener("click",()=>{if(!confirm("Bu kitaptaki "+list.length+" çizginin hepsi silinsin mi?"))return;removeMarks(ek.marks.slice(),"Tüm çizgiler silindi.")});head.append(all)}
-  box.append(head);
-  if(list.length){const act=document.createElement("div");act.className="mact";
-    const b1=document.createElement("button");b1.className="btn small";b1.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Paylaş';
-    b1.addEventListener("click",()=>{if(cur.noCopy){sendSheet("error",{title:"Paylaşılamaz",msg:LOCKED_MSG});return}
-      if(!ek.marks.some(m=>m.s||m.note)){sendSheet("error",{title:"Paylaşılacak alıntı yok",msg:"Paylaşılan şey alıntılardır: altını çizdiğin cümleler ve notların. Bu kitapta henüz yazılı bir alıntı ya da not yok."});return}
-      sendSheet("choose",{opts:[
-        ["Mesaj olarak","Alıntılar, sayfa numaraları ve notların; WhatsApp, e-posta…",()=>shareQuotes()],
-        ["Word dosyası","Aynı liste, düzenlenebilir belge olarak",()=>runExport(exportDocx)]]})});
-    act.append(b1);box.append(act)}
+  $("nMarksHead").textContent="Çizgilerim"+(list.length?" · "+list.length:"");
+  if(!list.length){box.append(el("div","nempty","Kitapta kalemlerle çizdiğin yerler burada toplanır. Dokununca o sayfaya gider."));return}
   for(const m of list){const r=document.createElement("div");r.className="mrow";
-    r.innerHTML='<i class="qc"></i><div style="min-width:0"><div class="qt"></div><div class="qp"></div></div><button class="icon-btn add"></button><button class="icon-btn del" aria-label="Çizgiyi sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
+    r.innerHTML='<i class="qc"></i><div style="min-width:0"><div class="qt"></div><div class="qp"></div></div><button class="icon-btn del" aria-label="Çizgiyi sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
     r.querySelector(".qc").style.background=m.c;r.querySelector(".qt").textContent=m.s?"“"+m.s+"”":m.t==="pen"?"Sayfaya kalemle çizim":"Metinsiz işaret";
     r.querySelector(".qp").textContent="Sayfa "+m.p+" · "+({hl:"Fosforlu",st:"Üstü çizili",pen:"Kalemle çizim"}[m.t]||"Altı çizili");
     if(m.note){const n=document.createElement("div");n.className="qn";n.textContent="Not: "+m.note;r.querySelector(".qp").after(n);n.addEventListener("click",e=>{e.stopPropagation();editMarkNote(m)})}
-    const add=r.querySelector(".add");add.setAttribute("aria-pressed",String(!!m.inNote));add.setAttribute("aria-label",m.inNote?"Notlarda":"Açık not sayfasına ekle");add.title=add.getAttribute("aria-label");
-    add.innerHTML=m.inNote?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
-    add.addEventListener("click",e=>{e.stopPropagation();if(!m.inNote){addMarksToNotes([m]);toast("Notlara eklendi (not sayfası "+(noteIdx+1)+").");renderMarkList()}});
     r.querySelector(".del").addEventListener("click",e=>{e.stopPropagation();removeMarks([m],"Çizgi silindi.")});
     r.addEventListener("click",()=>jumpTo({v:m.v,p:m.p,para:m.para!=null?m.para:(m.segs?m.segs[0][0]:null)}));
     box.append(r)}}
 function closeNotes(){if(notesEl.hidden)return;nText.blur();notesEl.hidden=true;flushEk()}
 $("nClose").addEventListener("click",closeNotes);
+$("nShare").addEventListener("click",openShare);
 function renderTabs(){const t=$("nTabs");t.textContent="";
   ek.notes.forEach((n,i)=>{const b=document.createElement("button");b.className="ntab";b.textContent=String(i+1);b.setAttribute("aria-label","Not sayfası "+(i+1));b.setAttribute("aria-pressed",String(i===noteIdx));
     b.addEventListener("click",()=>{noteIdx=i;LS.set("notsayfa:"+cur.key,i);renderTabs();loadNote()});t.append(b)});
   const add=document.createElement("button");add.className="ntab";add.textContent="+ Yeni sayfa";
   add.addEventListener("click",()=>{ek.notes.push(newNote());noteIdx=ek.notes.length-1;LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();loadNote()});t.append(add)}
-function loadNote(){const n=curNote();nText.value=n.text||"";renderQuotes();drawNote()}
+function loadNote(){const n=curNote();nText.value=n.text||"";drawNote()}
 nText.addEventListener("input",()=>{curNote().text=nText.value;saveEk()});
 $("nDel").addEventListener("click",()=>{const n=curNote();if((n.text||"").trim()||n.strokes.length){if(!confirm("Not sayfası "+(noteIdx+1)+" silinsin mi?"))return}
   ek.notes.splice(noteIdx,1);if(!ek.notes.length)ek.notes.push(newNote());noteIdx=Math.min(noteIdx,ek.notes.length-1);LS.set("notsayfa:"+cur.key,noteIdx);saveEk();renderTabs();loadNote();toast("Not sayfası silindi.")});
@@ -2556,12 +2569,6 @@ nCanvas.addEventListener("pointermove",e=>{if(!ns||e.pointerId!==ns.id)return;
 function endStroke(e){if(!ns||e.pointerId!==ns.id)return;const q=npt(e),l=ns.s.p[ns.s.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>.002)ns.s.p.push(q);
   const n=curNote();if(!ns.s.erase||n.strokes.some(x=>!x.erase))n.strokes.push(ns.s);saveEk();ns=null;drawNote()}
 nCanvas.addEventListener("pointerup",endStroke);nCanvas.addEventListener("pointercancel",endStroke);
-
-// a mark copied to a note page becomes a quote card that leads back to the page
-function addMarksToNotes(list){if(!list.length)return 0;const n=curNote();n.quotes=n.quotes||[];
-  for(const m of list){if(n.quotes.some(q=>q.id===m.id))continue;n.quotes.push({id:m.id,s:m.s,p:m.p,v:m.v,para:m.para!=null?m.para:(m.segs?m.segs[0][0]:null),c:m.c,t:m.t});m.inNote=true}
-  saveEk();if(!notesEl.hidden)renderQuotes();
-  if(notesEl.hidden)toast("Notlara eklendi (not sayfası "+(noteIdx+1)+").",{label:"Notları aç",fn:()=>openNotes("notes")});return list.length}
 
 /* ============ controls ============ */
 $("navPrev").addEventListener("click",()=>step(-1));
