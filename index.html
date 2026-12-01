@@ -401,6 +401,7 @@ button{font:inherit;color:inherit}
 .sendopt b{font-size:16px}.sendopt span{font-size:13px;color:var(--ink-soft)}
 .sendopt:active{border-color:var(--accent)}
 .tcols p.fn,.tcol p.fn{display:none!important}
+.tcols p.toc,.tcol p.toc{text-indent:0;text-align:left;margin:.15em 0}
 .tcols p.img,.tcol p.img{text-indent:0;margin:.8em 0;break-inside:avoid;position:relative;cursor:zoom-in}.timg{display:block;width:100%;height:auto}
 .tzoom{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:rgba(20,24,28,.62);display:grid;place-items:center;pointer-events:none}
 .tzoom svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
@@ -624,7 +625,7 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 addEventListener("unhandledrejection",e=>{const r=e.reason;if(!cur||r&&/RenderingCancelled|Worker was destroyed|Transport destroyed/.test((r.name||"")+" "+(r.message||"")))e.preventDefault()});
 const coarse=matchMedia("(pointer:coarse)").matches;
 const app=$("app");
-const TEXT_VERSION=6;   // 3: footnotes and their reference numbers are kept; 4: two-column pages read column by column
+const TEXT_VERSION=8;   // 3: footnotes and their reference numbers are kept; 4: two-column pages read column by column
 const FONT_MIN=13,FONT_MAX=32;
 const HL_COLORS=["#FFE14D","#8EE07A","#FF9AC8","#7CC8FF"];
 const UL_COLORS=["#D23B2E","#2A5BD7","#1B2328","#1E8A4C"];
@@ -1511,7 +1512,8 @@ const fixTr=s=>s.replace(/[ýÝðÐþÞ›‹]/g,c=>TR_MAP[c]);
 // rows of three or more cells, one under another: a table (x/y in PDF units)
 function tableRegions(items){const rows=[];
   for(const it of [...items].sort((a,b)=>(b.y-a.y)||(a.x-b.x))){const R=rows[rows.length-1];if(R&&Math.abs(R.y-it.y)<Math.max(R.sz,it.sz)*.5){R.its.push(it);R.sz=Math.max(R.sz,it.sz)}else rows.push({y:it.y,sz:it.sz,its:[it]})}
-  for(const R of rows){R.its.sort((a,b)=>a.x-b.x);let cells=1;for(let k=1;k<R.its.length;k++){const a=R.its[k-1],b=R.its[k];if(b.x-(a.x+a.w)>Math.max(a.sz,b.sz)*1.2)cells++}R.cells=cells;
+  const LEADER=/(\.\s?){4,}|[…·]{2,}|_{4,}/;
+  for(const R of rows){R.its.sort((a,b)=>a.x-b.x);let cells=1;if(R.its.some(it=>LEADER.test(it.s))){R.cells=0;R.x0=R.its[0].x;R.x1=R.its[0].x;continue}for(let k=1;k<R.its.length;k++){const a=R.its[k-1],b=R.its[k];if(b.x-(a.x+a.w)>Math.max(a.sz,b.sz)*1.2)cells++}R.cells=cells;
     R.x0=R.its[0].x;R.x1=Math.max(...R.its.map(i=>i.x+i.w))}
   const regs=[];let g=null;
   for(const R of rows){const tab=R.cells>=3;
@@ -1586,7 +1588,9 @@ async function getBookText(progress){
   pages.forEach((p,pi)=>{
     const pgNo=pi+1;
     let ls=p.lines.filter(L=>!isRunning(L,p));
-    if(ls.length&&/^\d{1,4}$/.test(ls[ls.length-1].items.map(i=>i.s).join("").trim()))ls=ls.slice(0,-1);
+    // a page number alone on the first or last line (12, or i, iv, xii in the front pages) is not text
+    const pnum=L=>/^(\d{1,4}|[ivxlcdm]{1,7})$/i.test(L.items.map(i=>i.s).join("").trim());
+    if(ls.length&&pnum(ls[ls.length-1]))ls=ls.slice(0,-1);if(ls.length&&pnum(ls[0]))ls=ls.slice(1);
     let cut=ls.length;for(let i=ls.length-1;i>=0;i--){if(ls[i].sz<body*.88&&!ls[i].img)cut=i;else break}
     if(cut<Math.max(3,ls.length*.3))cut=ls.length;   // a page mostly in small type (a reference list): text, not footnotes
     // the small type at the foot of the page: the book's footnotes, kept as notes of this page
@@ -1604,7 +1608,7 @@ async function getBookText(progress){
     // the usual distance between two lines of body text; a wider one means a new paragraph (articles often have no indents)
     const pitches=[];for(let k=1;k<ls.length;k++){const a=ls[k-1],b=ls[k];if(a.col===b.col&&Math.abs(a.sz-body)<body*.15&&Math.abs(b.sz-body)<body*.15){const d=a.y-b.y;if(d>0&&d<body*3)pitches.push(d)}}
     pitches.sort((a,b)=>a-b);const pitch=pitches.length>4?pitches[pitches.length>>1]:0;
-    let prevY=null,prevCol=null,prevX=null,prevX2=null,inBlock=false;
+    let prevY=null,prevCol=null,prevX=null,prevX2=null,inBlock=false,prevToc=false;
     ls.forEach(L=>{const {left,right}=edges[L.col]||edges[0]||{left:0,right:p.w};if(L.col!==prevCol){prevY=null;prevX=null;prevX2=null;inBlock=false;prevCol=L.col}
       if(L.img){push("",pgNo,"img");curP.b=L.img.b;curP.ar=L.img.ar;prevY=null;prevX=null;inBlock=false;prevShort=false;return}
       const words=L.items;
@@ -1613,6 +1617,9 @@ async function getBookText(progress){
         if(it.sz<body*.8&&/^\d{1,3}$/.test(it.s.trim())){txt=txt.replace(/\s+$/,"")+toSup(it.s.trim());continue}
         if(prev&&it.x-(prev.x+prev.w)>it.sz*.15&&!/\s$/.test(txt)&&!/^\s/.test(it.s))txt+=" ";txt+=it.s}
       txt=txt.replace(/\s+/g," ").trim();if(!txt)return;
+      // a contents line ("Giriş ........ 12"): the dots go, the entry stays on a line of its own
+      const toc=/(?:[.…·]\s?){4,}\s*(?:[0-9]{1,4}|[ivxlcdm]{1,6})?\s*$/i.test(txt)||/…{2,}\s*(?:[0-9]{1,4}|[ivxlcdm]{1,6})?\s*$/i.test(txt);if(toc)txt=txt.replace(/\s*(?:[.…·]\s?){3,}\s*/g," — ").replace(/ — $/,"").trim();
+      const afterToc=prevToc;prevToc=toc;
       const indent=L.x-left;const width=L.x1-L.x;
       const centered=Math.abs((L.x+L.x1)/2-(left+right)/2)<body*1.2&&width<(right-left)*.7&&indent>body*2;
       const big=L.sz>body*1.18;
@@ -1623,10 +1630,10 @@ async function getBookText(progress){
       const lx=prevX,lx2=prevX2;prevX2=prevX;prevX=L.x;
       // back to the margin after a block of lines that were all indented (a quotation)
       const indented=indent>body*.9&&(lx==null||L.x-lx>body*.5),outdent=inBlock&&lx-L.x>body*.9;
-      const startsNew=curP&&curP.c==="img"||lastShort||indented||outdent||/^[—–-]\s/.test(txt)&&indent>body*.3||gap||!curP||curP.c==="h";
+      const startsNew=toc||afterToc||curP&&curP.c==="img"||lastShort||indented||outdent||/^[—–-]\s/.test(txt)&&indent>body*.3||gap||!curP||curP.c==="h";
       // inside a block: this line continues a paragraph and stands exactly under the line before it, away from the margin
       inBlock=!startsNew&&lx!=null&&Math.abs(L.x-lx)<body*.3&&indent>body*.9;
-      if(startsNew){push(txt,pgNo,/^[—–]/.test(txt)?"d":"")}
+      if(startsNew){push(txt,pgNo,toc?"toc":/^[—–]/.test(txt)?"d":"")}
       else{ if(/[a-zçğıöşüâîû]\s?[-‐­]$/i.test(curP.t)&&/^[a-zçğıöşüâîû]/.test(txt))curP.t=curP.t.replace(/\s?[-‐­]$/,"")+txt;else curP.t+=" "+txt}
     });
     pend.push(...pnotes);
@@ -1639,7 +1646,7 @@ async function getBookText(progress){
 }
 
 /* ============ Yazı view ============ */
-const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.tcols p{position:relative}.tcols p.fn{display:none}.fref{font-weight:700;padding:0 2px}.tcols p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid currentColor}.tcols p.fn + p:not(.fn){margin-top:.8em}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.pnote{position:absolute;left:0;width:100%;overflow:visible}.tcols p.img{text-indent:0;margin:.8em 0;break-inside:avoid;position:relative}.timg{display:block;width:100%;height:auto}.tzoom{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:rgba(20,24,28,.62);display:grid;place-items:center}.tzoom svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}";
+const TCSS=".tview{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}.tcols{position:absolute;line-height:1.58;hyphens:auto;-webkit-hyphens:auto;column-fill:auto}.tcols p{margin:0;text-indent:1.4em;orphans:2;widows:2}.tcols p.h{text-indent:0;text-align:center;font-weight:600;font-size:1.25em;margin:1.2em 0 .9em;break-after:avoid}.tcols p.h + p,.tcols p.ni{text-indent:0}.tcols p{position:relative}.tcols p.fn{display:none}.fref{font-weight:700;padding:0 2px}.tcols p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid currentColor}.tcols p.fn + p:not(.fn){margin-top:.8em}.m-hl{border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.m-ul{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}.tfolio{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:12px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.pnote{position:absolute;left:0;width:100%;overflow:visible}.tcols p.toc{text-indent:0;text-align:left;margin:.15em 0}.tcols p.img{text-indent:0;margin:.8em 0;break-inside:avoid;position:relative}.timg{display:block;width:100%;height:auto}.tzoom{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:rgba(20,24,28,.62);display:grid;place-items:center}.tzoom svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}";
 const fontData={};
 function fontCSS(f){if(fontData[f])return fontData[f];
   const job=(async()=>{const txt=await(await fetch("yazi/fonts.css")).text();const fam="B "+f[0].toUpperCase()+f.slice(1);let out="";
