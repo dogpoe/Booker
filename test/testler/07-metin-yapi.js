@@ -7,7 +7,7 @@ import { olc, norm, kelimeFarki, kelimeler } from "../yardimci/olcu.js";
 import { yeniOturum, ac, bekle, Sonuc, guvenli, yuzSec, boyutSec, cikarilanMetin, sayfaNo } from "../yardimci/ortam.js";
 
 const DOSYALAR = [
-  ["roman.pdf", "roman", "PDF roman"], ["makale.pdf", "makale", "PDF makale"], ["makale-iki-sutun.pdf", "makale", "PDF makale (iki sütun)"], ["siir.pdf", "siir", "PDF şiir"], ["roman-heceli.pdf", "roman", "PDF roman (hece bölmeli)"],
+  ["roman.pdf", "roman", "PDF roman"], ["makale.pdf", "makale", "PDF makale"], ["makale-iki-sutun.pdf", "makale", "PDF makale (iki sütun, dar A5 sayfa)"], ["makale-iki-sutun-a4.pdf", "makale", "PDF makale (iki sütun, A4)"], ["siir.pdf", "siir", "PDF şiir"], ["roman-heceli.pdf", "roman", "PDF roman (hece bölmeli)"],
   ["roman.epub", "roman", "EPUB roman"], ["makale.epub", "makale", "EPUB makale"], ["siir.epub", "siir", "EPUB şiir"],
   ["roman.docx", "roman", "Word roman"], ["makale.docx", "makale", "Word makale"], ["siir.docx", "siir", "Word şiir"],
   ["siir.odt", "siir", "ODT şiir"], ["siir.txt", "siir", "TXT şiir"], ["roman.txt", "roman", "TXT roman"]

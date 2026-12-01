@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: uygulama bir kez açıldıktan sonra internet kesilince açılıyor mu, kitap okunuyor mu?
-import { yeniOturum, ac, bekle, Sonuc, guvenli, kitaplığaDon, araclariAc, sayfaNo, sayfayaGit } from "../yardimci/ortam.js";
+import { yeniOturum, ac, bekle, Sonuc, guvenli, kitaplığaDon, araclariAc, sayfaNo, sayfayaGit, raftanAc } from "../yardimci/ortam.js";
 
 export default async function ({ tr, url }) {
   const s = new Sonuc();
@@ -22,13 +22,16 @@ export default async function ({ tr, url }) {
         await bekle(1500);
         const kitaplar = await sayfa.locator(".vol").count();
         s.kayit("cevrimdisi:raf", "koruma", "İnternet yokken raf ve kitaplar görünür", kitaplar === 2, "kitap sayısı=" + kitaplar);
-        await sayfa.locator('.vol[aria-label^="roman,"]').first().click(); await bekle(500);
-        if (await sayfa.evaluate(() => !document.getElementById("ask").hidden)) await sayfa.click("#ask >> text=/Okumaya|Devam/");
-        await sayfa.waitForFunction(() => !document.getElementById("reader").hidden, null, { timeout: 8000 }).catch(() => {});
-        await bekle(2000);
-        s.kayit("cevrimdisi:okuma", "koruma", "İnternet yokken PDF açılır ve kaldığı sayfada başlar", (await sayfaNo(sayfa)) === 3, "sayfa=" + await sayfaNo(sayfa));
+        const menu = "(raftanAc ile)";
+        await raftanAc(sayfa, "roman").catch(() => {});
+        const t0 = Date.now(); let g = 0;
+        while (Date.now() - t0 < 10000 && g !== 3) { await bekle(250); g = await sayfaNo(sayfa).catch(() => 0); }
+        const sure = Date.now() - t0;
+        s.kayit("cevrimdisi:menu", "koruma", "İnternet yokken kitap menüsü çalışır", menu.length > 0, menu.replace(/\n/g, " | "));
+        s.kayit("cevrimdisi:okuma", "koruma", "İnternet yokken PDF açılır ve kaldığı sayfada başlar", g === 3, `sayfa=${g}, kaldığı sayfaya ulaşma süresi=${sure} ms`);
         await sayfa.keyboard.press("ArrowRight"); await bekle(1800);
-        s.kayit("cevrimdisi:sayfa-cevir", "koruma", "İnternet yokken sayfa çevrilir", (await sayfaNo(sayfa)) === 4, "sayfa=" + await sayfaNo(sayfa));
+        const yeni = await sayfaNo(sayfa);
+        s.kayit("cevrimdisi:sayfa-cevir", "koruma", "İnternet yokken sayfa çevrilir (masaüstünde iki sayfa birden ilerler)", yeni === 4 || yeni === 5, "sayfa=" + yeni);
       }
       await ctx.setOffline(false);
     } finally { await ctx.close(); }

@@ -1,7 +1,7 @@
 // Altını çizme, fosforlu kalem, not sayfası ve puan: kaydediliyor mu, kapatıp açınca duruyor mu?
 import fs from "node:fs";
 import path from "node:path";
-import { yeniOturum, ac, bekle, Sonuc, guvenli, ekler, idbOku, araclariAc, kutuyaSurukle, yuzSec, kitaplığaDon, raftanAc, pdfSayfaSayisi, belgeDizini, sayfayaGit } from "../yardimci/ortam.js";
+import { yeniOturum, ac, bekle, Sonuc, guvenli, ekler, idbOku, araclariAc, kutuyaSurukle, yuzSec, kitaplığaDon, raftanAc, aracSec, pdfSayfaSayisi, belgeDizini, sayfayaGit } from "../yardimci/ortam.js";
 
 const norm = s => String(s).toLowerCase().replace(/[\s­]+/g, " ").trim();
 
@@ -19,8 +19,8 @@ export default async function ({ tr, url }) {
     try {
       await ac(sayfa, "roman.pdf");
       await araclariAc(sayfa);
-      await sayfa.click("#toolHl"); await kutuyaSurukle(sayfa, 190);
-      await sayfa.click("#toolUl"); await kutuyaSurukle(sayfa, 260);
+      await aracSec(sayfa, "#toolHl"); await kutuyaSurukle(sayfa, 190);
+      await aracSec(sayfa, "#toolUl"); await kutuyaSurukle(sayfa, 260);
       const e = (await ekler(sayfa))[0] || { marks: [] };
       const hl = e.marks.find(m => m.t === "hl"), ul = e.marks.find(m => m.t === "ul");
       s.kayit("isaret:hl-kayit", "koruma", "Fosforlu işaret kaydedilir", !!hl && hl.p === 1 && hl.r && hl.r.length > 0, JSON.stringify(hl || null).slice(0, 200));
@@ -32,12 +32,12 @@ export default async function ({ tr, url }) {
       const e2 = (await ekler(sayfa))[0] || { marks: [] };
       s.kayit("isaret:kalici", "koruma", "İşaretler sayfa yenilenince aynen durur", JSON.stringify(e2.marks.map(m => [m.p, m.t, m.s, m.r])) === once, `önce ${e.marks.length}, sonra ${e2.marks.length}`);
       await araclariAc(sayfa);
-      await sayfa.click("#toolNotes"); await bekle(800);
+      await aracSec(sayfa, "#toolNotes"); await bekle(800);
       const liste = await sayfa.evaluate(() => document.getElementById("nMarksHead").innerText);
       s.kayit("isaret:notlar-ekrani", "koruma", "İşaretler notlar ekranında listelenir", /2/.test(liste), liste);
       await sayfa.click("#nClose"); await bekle(400);
       await araclariAc(sayfa);
-      await sayfa.click("#toolUndo"); await bekle(700);
+      await aracSec(sayfa, "#toolHl"); await aracSec(sayfa, "#toolUndo"); await bekle(700);
       const e3 = (await ekler(sayfa))[0];
       s.kayit("isaret:geri-al", "koruma", "Geri al son işareti kaldırır", e3.marks.length === 1, "işaret sayısı=" + e3.marks.length);
       s.kayit("isaret:hata-yok", "koruma", "İşaretleme sırasında konsol hatası yok", !hatalar.length, hatalar.join(" ; "));
@@ -50,7 +50,7 @@ export default async function ({ tr, url }) {
       await ac(sayfa, "roman.pdf");
       await yuzSec(sayfa, "literata");
       await araclariAc(sayfa);
-      await sayfa.click("#toolHl"); await kutuyaSurukle(sayfa, 330, -140, 120);
+      await aracSec(sayfa, "#toolHl"); await kutuyaSurukle(sayfa, 330, -140, 120);
       const e = (await ekler(sayfa))[0] || { marks: [] };
       const m = e.marks[0];
       const toplam = pdfSayfaSayisi("roman.pdf");
@@ -59,7 +59,7 @@ export default async function ({ tr, url }) {
       s.kayit("isaret:yazi-metin", "koruma", "Yazı görünümünde işaretlenen metin gerçek metinden", !!m && roman.includes(norm(m.s)), `s="${m && m.s}"`);
       await yuzSec(sayfa, "orijinal");
       await araclariAc(sayfa);
-      await sayfa.click("#toolNotes"); await bekle(800);
+      await aracSec(sayfa, "#toolNotes"); await bekle(800);
       const satir = await sayfa.evaluate(() => document.getElementById("nMarks").innerText);
       s.kayit("isaret:yazi-orijinalde", "koruma", "Yazı görünümünde alınan işaret orijinal görünümde de listelenir", !!m && satir.includes(m.s.slice(0, 12)), satir.slice(0, 160));
     } finally { await ctx.close(); }
@@ -70,7 +70,7 @@ export default async function ({ tr, url }) {
     try {
       await ac(sayfa, "roman.pdf");
       await araclariAc(sayfa);
-      await sayfa.click("#toolNotes"); await bekle(800);
+      await aracSec(sayfa, "#toolNotes"); await bekle(800);
       const metin = "Deneme notu: ğüşiöç İĞÜŞÖÇ — ikinci satır\nüçüncü satır";
       await sayfa.fill("#nText", metin); await bekle(900);
       await sayfa.click("#nClose"); await bekle(700);
@@ -78,7 +78,7 @@ export default async function ({ tr, url }) {
       s.kayit("not:kayit", "koruma", "Yazılan not veritabanına kaydedilir", n1.length >= 1 && n1[0].text === metin, JSON.stringify(n1.map(x => x.text)).slice(0, 200));
       await yenileVeAc(sayfa, "roman");
       await araclariAc(sayfa);
-      await sayfa.click("#toolNotes"); await bekle(900);
+      await aracSec(sayfa, "#toolNotes"); await bekle(900);
       const geri = await sayfa.inputValue("#nText");
       s.kayit("not:kalici", "koruma", "Not, sayfa yenilenince notlar ekranında aynen durur (Türkçe karakter dahil)", geri === metin, geri);
       await sayfa.click("#nTabs >> text=+ Yeni sayfa"); await bekle(500);
@@ -93,7 +93,7 @@ export default async function ({ tr, url }) {
     try {
       await ac(sayfa, "roman.pdf");
       await araclariAc(sayfa);
-      await sayfa.click("#toolNotes"); await bekle(800);
+      await aracSec(sayfa, "#toolNotes"); await bekle(800);
       await sayfa.click("#nRate >> text=Puan ver"); await bekle(400);
       await sayfa.evaluate(() => { const i = document.querySelector("#nRate input[type=range]"); i.value = "8.5"; i.dispatchEvent(new Event("input", { bubbles: true })); });
       await sayfa.locator("#nRate .feel").nth(2).click(); await bekle(900);
@@ -102,7 +102,7 @@ export default async function ({ tr, url }) {
       s.kayit("puan:kayit", "koruma", "Puan ve his yüzü raf kaydına yazılır", !!m && m.rating === 8.5 && m.feel === 3, JSON.stringify(m && { rating: m.rating, feel: m.feel }));
       await yenileVeAc(sayfa, "roman");
       await araclariAc(sayfa);
-      await sayfa.click("#toolNotes"); await bekle(900);
+      await aracSec(sayfa, "#toolNotes"); await bekle(900);
       const deger = await sayfa.inputValue("#nRate input[type=range]").catch(() => null);
       s.kayit("puan:kalici", "koruma", "Puan sayfa yenilenince duruyor", deger === "8.5", "değer=" + deger);
     } finally { await ctx.close(); }

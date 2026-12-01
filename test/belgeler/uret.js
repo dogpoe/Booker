@@ -17,7 +17,7 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 
 /* ---------- PDF ---------- */
 const yumusat = m => m.replace(/\p{L}{9,}/gu, w => w.slice(0, 4) + "\u00ad" + w.slice(4));   // uzun sözcüklere gizli tire koy: satır sonunda gerçek tire çıkar
-function htmlOlustur(b, { ikiSutun = false, heceli = false } = {}) {
+function htmlOlustur(b, { ikiSutun = false, heceli = false, a4 = false } = {}) {
   const govde = b.bloklar.map(x => {
     if (x.t === "baslik") return `<h${Math.min(6, x.s + 1)} class="h${x.s}">${esc(x.m)}</h${Math.min(6, x.s + 1)}>`;
     if (x.t === "paragraf") return `<p class="${x.h}">${esc(heceli ? yumusat(x.m) : x.m)}</p>`;
@@ -28,8 +28,8 @@ function htmlOlustur(b, { ikiSutun = false, heceli = false } = {}) {
     return "";
   }).join("\n");
   return `<!doctype html><html lang="tr"><meta charset="utf-8"><style>
-    @page { size: 148mm 210mm; margin: 22mm 18mm 22mm 18mm }
-    body { font-family: "Liberation Serif", "Times New Roman", serif; font-size: 11.5pt; line-height: 1.45; color: #111 }
+    @page { size: ${a4 ? "210mm 297mm" : "148mm 210mm"}; margin: ${a4 ? "20mm 18mm" : "22mm 18mm"} }
+    body { font-family: "Liberation Serif", "Times New Roman", serif; font-size: ${a4 ? "10pt" : "11.5pt"}; line-height: 1.45; color: #111 }
     p { margin: 0; text-indent: 1.2em } p.yasli { text-align: justify; hyphens: manual } p.sola { text-align: left; text-indent: 0 }
     h1, h2, h3, h4 { margin: 0 }
     .h0 { font-size: 17pt; text-align: center; margin: 0 0 .8em } .h1 { font-size: 20pt; text-align: center; margin: 1.4em 0 .8em }
@@ -125,6 +125,8 @@ try {
   await pdfUret(tarayici, "roman-heceli", htmlOlustur(belgeler.roman, { heceli: true }), { ustBilgi: belgeler.roman.baslik });
   // iki sütunlu makale (ayrı PDF)
   await pdfUret(tarayici, "makale-iki-sutun", htmlOlustur(belgeler.makale, { ikiSutun: true }), { ustBilgi: belgeler.makale.baslik });
+  // gerçekçi iki sütunlu makale (A4, 10 punto)
+  await pdfUret(tarayici, "makale-iki-sutun-a4", htmlOlustur(belgeler.makale, { ikiSutun: true, a4: true }), { ustBilgi: belgeler.makale.baslik });
   // taranmış gibi: sayfalar yalnız resim, yazı katmanı yok
   const rs = await tarayici.newPage({ viewport: { width: 600, height: 840 } });
   await rs.setContent(htmlOlustur({ bloklar: belgeler.roman.bloklar.slice(0, 4) }));

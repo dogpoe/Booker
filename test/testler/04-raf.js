@@ -58,11 +58,21 @@ export default async function ({ tr, url }) {
       // kaldır / geri getir
       await kitap(sayfa, "Küçük Şiirler (düzenlendi)").click(); await bekle(500);
       await sayfa.click("#ask >> text=Raftan kaldır"); await bekle(500);
-      const onay = await sayfa.locator("#ask button").allTextContents();
-      if (onay.some(t => /Kaldır|Evet|Onayla/i.test(t))) { await sayfa.locator("#ask button", { hasText: /Kaldır|Evet|Onayla/i }).first().click(); await bekle(700); }
-      s.kayit("raf:kaldir", "koruma", "Raftan kaldırılan kitap raftan çıkar", (await kitap(sayfa, "Küçük Şiirler (düzenlendi)").count()) === 0, JSON.stringify(await gruplar(sayfa)) + " | seçenekler=" + onay.join(","));
+      s.kayit("raf:kaldir", "koruma", "Raftan kaldırılan kitap raftan çıkar", (await kitap(sayfa, "Küçük Şiirler (düzenlendi)").count()) === 0, JSON.stringify(await gruplar(sayfa)));
       await sayfa.locator("#toast button").click({ timeout: 3000 }).catch(() => {}); await bekle(900);
       s.kayit("raf:geri-getir", "koruma", "'Geri getir' kitabı geri koyar", (await kitap(sayfa, "Küçük Şiirler (düzenlendi)").count()) === 1, JSON.stringify(await gruplar(sayfa)));
+    } finally { await ctx.close(); }
+  });
+
+  // Masaüstünde çift tık kitabı açar: kaldığı yerden mi?
+  await guvenli(s, "raf:cift-tik", "koruma", "Çift tık kitabı kaldığı yerden açar", async () => {
+    const { sayfa, ctx } = await yeniOturum(tr, url, { telefon: false });
+    try {
+      await ac(sayfa, "roman.pdf"); await sayfa.fill("#pageInput", "3"); await sayfa.press("#pageInput", "Enter"); await bekle(1800);
+      await kitaplığaDon(sayfa);
+      await kitap(sayfa, "roman").dblclick(); await sayfa.waitForFunction(() => !document.getElementById("reader").hidden); await bekle(2500);
+      const n = Number(await sayfa.inputValue("#pageInput"));
+      s.kayit("raf:cift-tik", "koruma", "Çift tık kitabı kaldığı yerden açar", n === 3, "açılan sayfa=" + n + " (beklenen 3)");
     } finally { await ctx.close(); }
   });
 

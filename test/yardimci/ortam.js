@@ -115,7 +115,7 @@ export class Sonuc {
 
 // Beklenmeyen hata: testin kendisi çöktüyse bunu "test hatası" diye ayırt etmek için
 export async function guvenli(sonuc, id, grup, ad, fn) {
-  try { await fn(); } catch (e) { sonuc.liste.push({ id, grup, ad, durum: "test-hatası", ayrinti: String(e.message || e).split("\n")[0] }); }
+  try { await fn(); } catch (e) { sonuc.liste.push({ id, grup, ad, durum: "test-hatası", ayrinti: String(e.message || e).split("\n").map(x => x.trim()).filter(Boolean).slice(0, 3).join(" | ") }); }
 }
 
 import { execFileSync } from "node:child_process";
@@ -132,7 +132,7 @@ export async function raftanAc(sayfa, ad) {
   // Dokunmatikte kitaba dokunmak doğrudan açar; fare ile tek tık menü açar (menüden "Okumaya başla/devam")
   await sayfa.locator(`.vol[aria-label^="${ad},"]`).first().click(); await bekle(600);
   const menu = await sayfa.evaluate(() => !document.getElementById("ask").hidden);
-  if (menu) await sayfa.locator("#ask button", { hasText: /Okumaya|Devam/ }).first().click();
+  if (menu) await sayfa.locator("#ask button", { hasText: /okumaya|devam|başla|aç/i }).last().click();
   await sayfa.waitForFunction(() => !document.getElementById("reader").hidden); await bekle(1500);
 }
 
@@ -157,4 +157,16 @@ export async function pikselFarki(tr, a, b) {
       return { oran: fark / (da.length / 4), boyut: `${A.width}x${A.height}` };
     }, [a.toString("base64"), b.toString("base64")]);
   } finally { await sayfa.close(); }
+}
+
+// Bir araç düğmesine basar. Kalem seçiliyken öteki araçlar gizlenir (uygulamanın tasarımı); önce seçili kalem bırakılır.
+export async function aracSec(sayfa, secici) {
+  for (let k = 0; k < 3 && !(await sayfa.isVisible(secici)); k++) {
+    const basili = sayfa.locator('#tools .tool[aria-pressed="true"]');
+    if (await basili.count() && await basili.first().isVisible()) await basili.first().click(); else await araclariAc(sayfa);
+    await bekle(400);
+  }
+  if (!(await sayfa.isVisible(secici))) throw new Error(`${secici} görünmüyor (app sınıfı: ${await sayfa.getAttribute("#app", "class")})`);
+  // Playwright'ın "kaydırarak görünür kıl" adımı bazen takılır (uygulama değil, test aracı); o durumda düğmenin kendi tıklaması çağrılır
+  await sayfa.click(secici, { timeout: 2500 }).catch(() => sayfa.evaluate(q => document.querySelector(q).click(), secici));
 }
