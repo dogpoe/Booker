@@ -12,6 +12,9 @@ export default async function ({ tr, url, temelCizgi, yaz }) {
 
   async function cek(sayfa, ad) {
     await bekle(700);
+    // bildirim (toast) ekranda kalmışsa kaybolmasını bekle; zamanlamaya bağlı fark çıkmasın
+    for (let w = 0; w < 40 && await sayfa.evaluate(() => { const t = document.getElementById("toast"); return !!t && !t.hidden && getComputedStyle(t).opacity !== "0" && t.innerText.trim() !== ""; }); w++) await bekle(250);
+    await bekle(900);   // çubuk kayma animasyonları bitsin
     const png = await sayfa.screenshot({ type: "png" });
     const yol = path.join(klasor, ad + ".png");
     if (yaz || !fs.existsSync(yol)) { fs.writeFileSync(yol, png); s.kayit("gorsel:" + ad, "koruma", `Ekran: ${ad} (kayıt altına alındı)`, true, yaz ? "temel çizgi yazıldı" : "temel çizgi yoktu, yazıldı"); return; }

@@ -4,6 +4,7 @@ import { norm } from "../yardimci/olcu.js";
 import { yeniOturum, ac, bekle, Sonuc, guvenli, yuzSec, boyutSec, cikarilanMetin, sayfaNo, idbOku } from "../yardimci/ortam.js";
 
 async function topla(sayfa) {   // yazı görünümünde bütün sayfaları gezip görünen paragrafları toplar
+  await sayfa.fill("#pageInput", "1"); await sayfa.press("#pageInput", "Enter"); await bekle(1800);   // başa dön (yazı tipi değişince okuma yeri başta kalmaz)
   const goz = new Map(); let onceki = -1, ayni = 0, sayfalar = 0;
   const toplam = Number((await sayfa.textContent("#pageTotal")).replace(/\D/g, "")) || 1;
   for (let k = 0; k < 80; k++) {
