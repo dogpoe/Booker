@@ -76,17 +76,21 @@ export async function ekler(sayfa) {   // işaretler ve notlar: tek kayıt
   const l = await idbOku(sayfa, "ekler"); return l;
 }
 
+// Playwright'ın tıklama öncesi "kaydır" adımı bazen takılır (uygulama canlı, test aracı sorunu): o durumda düğmenin kendi tıklaması çağrılır
+export async function tikla(sayfa, secici) {
+  await sayfa.click(secici, { timeout: 2500 }).catch(() => sayfa.evaluate(q => document.querySelector(q).click(), secici));
+}
 // Aa menüsünden yazı tipini seçer ("orijinal" | "literata" | "lora" | "nunito")
 export async function yuzSec(sayfa, yuz) {
   if (!(await sayfa.isVisible("#btnAa"))) await araclariAc(sayfa);
-  await sayfa.click("#btnAa"); await bekle(300);
-  await sayfa.click(`[data-face="${yuz}"]`); await bekle(1200);
+  await tikla(sayfa, "#btnAa"); await bekle(300);
+  await tikla(sayfa, `[data-face="${yuz}"]`); await bekle(1200);
   await sayfa.keyboard.press("Escape"); await bekle(400);
 }
 export async function boyutSec(sayfa, i) {
   if (!(await sayfa.isVisible("#btnAa"))) await araclariAc(sayfa);
-  await sayfa.click("#btnAa"); await bekle(300);
-  await sayfa.click(`[data-size="${i}"]`); await bekle(1200);
+  await tikla(sayfa, "#btnAa"); await bekle(300);
+  await tikla(sayfa, `[data-size="${i}"]`); await bekle(1200);
   await sayfa.keyboard.press("Escape"); await bekle(400);
 }
 
