@@ -745,10 +745,10 @@ const GROUPS=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenle
 // a new book goes to "Okuyorum"; only the reader moves it to "Okunacaklar" (from the book's menu)
 function stateOf(b){return b.state||(b.finishedAt?"bitti":"okunuyor")}
 // how the book made the reader feel: six faces of the goddess
-const FEELS=["Kalbimi taşa çevirdi","Meraklandırdı","Öfkelendirdi","Aşık etti","Üzdü","Güldürdü"];
-// faces 1–6: the goddess, 7–12: the god, 19–24: the dog, 25–30: the cat (13–18 are not used); the same six feelings in the same order
+const FEELS=["Kalbim taşa döndü","Meraklandım","Öfkelendim","Aşık oldum","Üzüldüm","Çok güldüm"];
+// faces 1–6: the goddess, 7–12: the god (silver medallions); the same six feelings in the same order
 const feelName=n=>FEELS[(n-1)%6]||"";
-const feelOk=n=>(n>=1&&n<=12)||(n>=19&&n<=30);
+const feelOk=n=>n>=1&&n<=12;
 function feelImg(n,cls){const i=document.createElement("img");i.src="simge/his-"+n+".webp";i.alt=feelName(n);i.title=feelName(n);i.className=cls||"feelmini";i.decoding="async";return i}
 function progressText(b,L){const st=stateOf(b);if(st==="bitti")return"Bitti"+(b.rating?" · "+fmtRate(b.rating):"");
   return(!L.started?"Yeni":"%"+L.pct)+(b.rating?" · "+fmtRate(b.rating):"")}
@@ -2467,7 +2467,7 @@ function feelRow(m){const w=el("div","feels","");const q=el("div","fq","Sana ne 
   // the chosen face is shown large beside the rows, so it can be seen properly
   const body=el("div","fbody",""),rows=el("div","frows","");body.append(rows);w.append(body);
   if(feelOk(m.feel)){const big=el("div","fbig","");big.append(feelImg(m.feel,"fbigimg"),el("div","fbigt",feelName(m.feel)));body.append(big)}
-  for(const base of[0,6,18,24]){const list=el("div","flist","");
+  for(const base of[0,6]){const list=el("div","flist","");
     FEELS.forEach((t,i)=>{const n=base+i+1,b=document.createElement("button");b.className="feel";b.setAttribute("aria-label",t);b.title=t;b.setAttribute("aria-pressed",String(m.feel===n));
       b.append(feelImg(n,"feelimg"));b.addEventListener("click",()=>{if(m.feel===n)delete m.feel;else m.feel=n;metas.put(m);renderRate()});list.append(b)});
     rows.append(list)}

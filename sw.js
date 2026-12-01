@@ -1,5 +1,5 @@
 // Okudum: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v65";
+const SURUM = "sayfa-sayfa-v66";
 const DOSYALAR = [
   "./",
   "index.html",
@@ -21,18 +21,6 @@ const DOSYALAR = [
   "simge/his-10.webp",
   "simge/his-11.webp",
   "simge/his-12.webp",
-  "simge/his-19.webp",
-  "simge/his-20.webp",
-  "simge/his-21.webp",
-  "simge/his-22.webp",
-  "simge/his-23.webp",
-  "simge/his-24.webp",
-  "simge/his-25.webp",
-  "simge/his-26.webp",
-  "simge/his-27.webp",
-  "simge/his-28.webp",
-  "simge/his-29.webp",
-  "simge/his-30.webp",
   "simge/k-apple-touch-icon-120.png",
   "simge/k-apple-touch-icon-152.png",
   "simge/k-apple-touch-icon-167.png",
