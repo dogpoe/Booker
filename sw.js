@@ -1,5 +1,5 @@
 // Okudum: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v61";
+const SURUM = "sayfa-sayfa-v62";
 const DOSYALAR = [
   "./",
   "index.html",
