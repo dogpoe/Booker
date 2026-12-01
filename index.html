@@ -1046,7 +1046,7 @@ async function openBook(key,pre){
   const pic=isPdf?await detectPic(doc,key):false;
   cur={key,pic,kind:isPdf?"pdf":rec.kind,name:meta.name||rec.name,meta,doc,rec,pdfTotal:total,pdfPage:Math.min(Math.max(1,pos.page||1),total),para:pos.para,crop:LS.get("kirpkutu:"+key,null)};
   ek=(await ekler.get(key))||{key,marks:[],notes:[]};if(!ek.marks)ek.marks=[];if(!ek.notes)ek.notes=[];
-  rasters.clear();ptext.clear();
+  rasters.clear();ptext.clear();yaziOnPdf.clear();
   lib.hidden=true;reader.hidden=false;app.classList.add("reading");$("tools").hidden=false;
   for(const id of["btnLib","btnAa"])$(id).hidden=false;$("brand").hidden=true;$("btnTema").hidden=true;
   $("btnFull").hidden=standalone||!document.documentElement.requestFullscreen;
@@ -1074,6 +1074,7 @@ async function startEngine(){
   await eng.init();
   slider.max=eng.total;pageTotal.textContent=eng.total;
   updateUI();syncPanel();syncPenTool();
+  if(eng.kind!=="text")setTimeout(syncYaziOnPdf,300);
 }
 
 function savePos(){if(!cur)return;LS.set(posKey(cur.key),{page:cur.pdfPage,para:cur.para,updatedAt:Date.now()});
@@ -1284,7 +1285,7 @@ function bookPaper(c){const ctx=c.getContext("2d");const im=ctx.getImageData(0,0
   for(let i=0;i<d.length;i+=4){d[i]=K[0]+(P[0]-K[0])*d[i]/255;d[i+1]=K[1]+(P[1]-K[1])*d[i+1]/255;d[i+2]=K[2]+(P[2]-K[2])*d[i+2]/255}
   ctx.putImageData(im,0,0)}
 function rrect(ctx,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-function paintMarks(ctx,n,cw,ch,cb,dpr,extra){if(!ek)return;const list=ek.marks.filter(m=>m.v==="pdf"&&m.p===n);if(extra&&extra.p===n)list.push(extra);
+function paintMarks(ctx,n,cw,ch,cb,dpr,extra){if(!ek)return;const list=pdfMarksOn(n);if(extra&&extra.p===n)list.push(extra);
   const sx=cw/(cb.x1-cb.x0),sy=ch/(cb.y1-cb.y0);
   for(const m of list)for(const r of m.r||[]){const x0=(r[0]-cb.x0)*sx,x1=(r[2]-cb.x0)*sx,y0=(r[1]-cb.y0)*sy,y1=(r[3]-cb.y0)*sy,lh=y1-y0;
     ctx.save();
@@ -1859,7 +1860,7 @@ async function reflowPage(n,W,zoom){const key=[n,Math.round(W),zoom,tone].join("
 // draw a stretch [top, top+h) of a reflowed page, with the reader's marks
 function drawReflow(ctx,lay,n,top,h,ox,oy,dpr,extra){
   for(const r of lay.rows){if(r.y+r.h<top||r.y>top+h)continue;for(const it of r.items)ctx.drawImage(lay.src,it.sx,it.sy,it.sw,it.sh,(ox+it.dx)*dpr,(oy+it.dy-top)*dpr,it.dw*dpr,it.dh*dpr)}
-  const ms=ek?ek.marks.filter(m=>m.v==="pdf"&&m.p===n):[];if(extra&&extra.p===n)ms.push(extra);if(!ms.length)return;
+  const ms=ek?pdfMarksOn(n):[];if(extra&&extra.p===n)ms.push(extra);if(!ms.length)return;
   const words=lay.rows.flatMap(r=>r.items.filter(it=>!it.img));
   const mapPt=(u,v)=>{let b=null,bd=Infinity;for(const it of words){const dx=u<it.wx0?it.wx0-u:u>it.wx1?u-it.wx1:0,dy=v<it.top?it.top-v:v>it.bot?v-it.bot:0,d=dx+dy*2;if(d<bd){bd=d;b=it}}
     if(!b)return null;const k=b.dw/(b.wx1-b.wx0||1),kh=b.dh/(b.bot-b.top||1);return[(ox+b.dx+(u-b.wx0)*k)*dpr,(oy+b.dy-top+(v-b.top)*kh)*dpr,k]};
@@ -2169,10 +2170,28 @@ async function deliver(blob,name,mime){sendSheet("ready",{blob,name,mime})}
 let exporting=false;
 async function runExport(fn,msg){if(exporting||!cur)return;exporting=true;sendSheet("busy",{msg});
   await new Promise(r=>setTimeout(r,60));   // let the sheet paint first
-  try{flushEk();await fn()}catch(e){sendSheet("error")}finally{exporting=false}}
+  try{flushEk();await fn()}catch(e){sendSheet("error",e&&e.msg?{msg:e.msg}:null)}finally{exporting=false}}
 function exportForAuthor(){return pdfBook()?exportPdf(true):exportDocx()}
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.append(sc)})}
 // a mark made while reading in one of our typefaces: find its words on the printed page again
+// a free pen line drawn in a typeface view, put on the printed page: its paragraph is found on the page by its words,
+// then the line keeps its place inside the paragraph (x across the column, y in lines)
+async function penOnPage(m){const t=cur&&cur.rec&&cur.rec.text&&cur.rec.text[m.para];if(!t||!t.t||!m.pts||m.pts.length<2)return null;
+  const loc=await locateOnPage({s:t.t.slice(0,160),p:m.p||t.p});if(!loc||!loc.r.length)return null;
+  const r=loc.r,x0=Math.min(...r.map(q=>q[0])),x1=Math.max(...r.map(q=>q[2])),lh=r[0][3]-r[0][1];
+  const pitch=r.length>1?Math.max(lh,r[1][1]-r[0][1]):lh*1.25,em=pitch/1.58,top=r[0][1]-(pitch-lh)/2;
+  return{...m,v:"pdf",p:loc.p,w:.0035,pts:m.pts.map(q=>[x0+q[0]*(x1-x0),top+q[1]*em]),derived:true}}
+async function placeOnPdf(m){if(m.v==="pdf")return m;if(m.t==="pen")return penOnPage(m);const loc=await locateOnPage(m);return loc?{...m,v:"pdf",p:loc.p,r:loc.r,derived:true}:null}
+// typeface-view marks shown on the printed pages too (found once, then kept)
+const yaziOnPdf=new Map();let yaziBusy=false;
+const yKey=m=>m.id+":"+(m.pts?m.pts.length+":"+m.pts[0]:"")+(m.segs?JSON.stringify(m.segs):"");
+function pdfMarksOn(n){if(!ek)return[];const out=ek.marks.filter(m=>m.v==="pdf"&&m.p===n);
+  for(const m of ek.marks)if(m.v==="yazi"){const d=yaziOnPdf.get(yKey(m));if(d&&d.p===n)out.push(d)}return out}
+async function syncYaziOnPdf(){if(yaziBusy||!ek||!cur||!pdfBook())return;yaziBusy=true;let added=false;
+  try{for(const m of ek.marks.slice()){if(m.v!=="yazi")continue;const k=yKey(m);if(yaziOnPdf.has(k))continue;
+      let d=null;try{d=await placeOnPdf(m)}catch{}yaziOnPdf.set(k,d);if(d)added=true}}
+  finally{yaziBusy=false}
+  if(added&&eng&&eng.kind!=="text"&&eng.repaint)eng.repaint()}
 async function locateOnPage(m){const norm=t=>t.replace(/[-‐­]\s+/g,"").replace(/\s+/g," ").trim().toLocaleLowerCase("tr");const target=norm(m.s||"");if(!target)return null;
   for(const p of[m.p,m.p+1,m.p-1]){if(p<1||p>cur.pdfTotal)continue;let lines;try{lines=await pageLines(p)}catch{continue}
     let ns="",nm=[];
@@ -2187,14 +2206,25 @@ async function exportPdf(onlyMarked,booker){await loadScript("lib/pdf-lib.min.js
   const srcDoc=await L.PDFDocument.load(cur.rec.data.slice(0),{ignoreEncryption:true,updateMetadata:false});let pdf=srcDoc,pageMap=null;
   // every mark placed on its printed page (marks made in a typeface view are found by their words)
   const drawn=[],place=new Map();for(const m of sortedMarks()){if(m.v==="pdf"){drawn.push(m);place.set(m,m);continue}
-    if(m.t==="pen")continue;const loc=await locateOnPage(m);if(loc){const d={...m,v:"pdf",p:loc.p,r:loc.r};drawn.push(d);place.set(m,d)}}
+    const d=await placeOnPdf(m);if(d){drawn.push(d);place.set(m,d)}}
+  // a locked (encrypted) PDF: its pages cannot be copied as they are, so they are drawn as pictures from what is on screen
+  const locked=!!srcDoc.isEncrypted;
+  const pictured=async(nums,label)=>{pdf=await L.PDFDocument.create();pageMap=new Map();let i=0;
+    for(const n of nums){const p=await cur.doc.getPage(n),v=p.getViewport({scale:1}),sc=Math.min(2.2,1800/Math.max(v.width,v.height));
+      const c=document.createElement("canvas"),vp=p.getViewport({scale:sc});c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
+      await p.render({canvasContext:x,viewport:vp}).promise;const jpg=await pdf.embedJpg(await new Promise(r=>c.toBlob(b=>b.arrayBuffer().then(r),"image/jpeg",.86)));
+      const pg=pdf.addPage([v.width,v.height]);pg.drawImage(jpg,{x:0,y:0,width:v.width,height:v.height});pageMap.set(n,pg);
+      if(label&&++i%10===0)sendSheet("busy",{msg:label+" "+i+" / "+nums.length})}};
   if(onlyMarked){ // a small file: only the pages that carry marks, each labelled with its page number in the book
     const nums=[...new Set(drawn.map(m=>m.p))].filter(n=>n>=1&&n<=srcDoc.getPageCount()).sort((a,b)=>a-b);
-    pdf=await L.PDFDocument.create();const copied=await pdf.copyPages(srcDoc,nums.map(n=>n-1));pageMap=new Map();
-    copied.forEach((pg,i)=>{pdf.addPage(pg);pageMap.set(nums[i],pg)})}const font=await pdf.embedFont(L.StandardFonts.HelveticaBold);
+    if(!nums.length){const e=new Error("empty");e.msg="İşaretli sayfa bulunamadı. Çizgi ya da kalem çizimi olan bir sayfa yok ya da yerleri belirlenemedi.";throw e}
+    if(locked)await pictured(nums,"Sayfalar hazırlanıyor…");
+    else{pdf=await L.PDFDocument.create();const copied=await pdf.copyPages(srcDoc,nums.map(n=>n-1));pageMap=new Map();
+      copied.forEach((pg,i)=>{pdf.addPage(pg);pageMap.set(nums[i],pg)})}}
+  else if(locked)await pictured([...Array(cur.pdfTotal)].map((_,i)=>i+1),"Tüm kitap hazırlanıyor…");const font=await pdf.embedFont(L.StandardFonts.HelveticaBold);
   const col=h=>{const n=parseInt(h.slice(1),16);return L.rgb((n>>16&255)/255,(n>>8&255)/255,(n&255)/255)};
   const notes=[];let k=0;const pages=pdf.getPages();
-  if(pageMap){const lf=await pdf.embedFont(L.StandardFonts.Helvetica);for(const[n,pg]of pageMap){const bx=pg.getCropBox?pg.getCropBox():pg.getMediaBox();
+  if(pageMap&&onlyMarked){const lf=await pdf.embedFont(L.StandardFonts.Helvetica);for(const[n,pg]of pageMap){const bx=pg.getCropBox?pg.getCropBox():pg.getMediaBox();
     const t="Sayfa "+n;pg.drawRectangle({x:bx.x+bx.width-78,y:bx.y+bx.height-24,width:70,height:18,color:L.rgb(.18,.37,.39),opacity:.9});pg.drawText(t,{x:bx.x+bx.width-72,y:bx.y+bx.height-18.5,size:10,font:lf,color:L.rgb(1,1,1)})}}
   for(const m0 of sortedMarks()){if(m0.note)notes.push({k:++k,m:m0});const m=place.get(m0);if(!m)continue;const pg=pageMap?pageMap.get(m.p):pages[m.p-1];if(!pg)continue;
     const bx=pg.getCropBox?pg.getCropBox():pg.getMediaBox(),W=bx.width,H=bx.height,X=u=>bx.x+u*W,Y=v=>bx.y+(1-v)*H,c=col(m.c);
