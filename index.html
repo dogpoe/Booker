@@ -1762,7 +1762,7 @@ function textEngine(spread){
         const html=new XMLSerializer().serializeToString(v.view);
         const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+g.w+'" height="'+g.h+'"><foreignObject x="0" y="0" width="'+g.w+'" height="'+g.h+'"><div xmlns="http://www.w3.org/1999/xhtml" lang="tr" style="position:relative;width:'+g.w+'px;height:'+g.h+'px"><style>'+fcss+TCSS+'</style>'+html+'</div></foreignObject></svg>';
         const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
-        try{const im=new Image();im.src=url;await im.decode();const dpr=Math.min(devicePixelRatio||1,2);
+        try{const im=new Image();im.src=url;await im.decode();const dpr=Math.min(devicePixelRatio||1,3);
           const c=document.createElement("canvas");c.width=Math.round(g.w*dpr);c.height=Math.round(g.h*dpr);const ctx=c.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);return c}
         finally{URL.revokeObjectURL(url)}})();
       imgCache.set(key,job);job.catch(()=>imgCache.delete(key));while(imgCache.size>6)imgCache.delete(imgCache.keys().next().value);return job},
