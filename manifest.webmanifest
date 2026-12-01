@@ -1,6 +1,6 @@
 {
-  "name": "Okudum.",
-  "short_name": "Okudum.",
+  "name": "BibloSofya",
+  "short_name": "BibloSofya",
   "description": "Kitap ve belgeleri oku, altını çiz, not al; kaldığın sayfa hatırlanır.",
   "lang": "tr",
   "start_url": "./",
@@ -9,7 +9,7 @@
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#9CD8EE",
+  "background_color": "#111012",
   "theme_color": "#1F3A52",
   "icons": [
     { "src": "simge/k-simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
