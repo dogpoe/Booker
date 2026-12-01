@@ -1841,15 +1841,19 @@ async function reflowPage(n,W,zoom){const key=[n,Math.round(W),zoom,tone].join("
       const d=sctx.getImageData(x0,y0,w,y1-y0).data,col=new Uint8Array(w),hh=y1-y0;
       for(let x=0;x<w;x++){for(let yy=0;yy<hh;yy+=1){const i=(yy*w+x)*4;if(Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>110){col[x]=1;break}}}return col};
     // the printed words of a line: ink split only at gaps wider than a letter gap
+    // the printed words of a line are taken from the ink itself (split at gaps wider than a letter gap), so no letter is ever cut;
+    // the PDF's letters are only used to know which word is which (for hyphens and marks)
     const snapWords=(L,ws)=>{const col=ink(L);if(!col)return ws;const hpx=(L.bot-L.top)*PH*S,gmin=Math.max(2,hpx*.16);
-      const segs=[];let st=-1,gap=0;for(let x=0;x<col.length;x++){if(col[x]){if(st<0)st=x;else if(gap>=gmin){segs.push([st,x-gap-1]);st=x}gap=0}else if(st>=0)gap++}
-      if(st>=0)segs.push([st,col.length-1-gap]);if(!segs.length)return ws;
-      for(const w of ws){const a=w.x0*PW*S,b=w.x1*PW*S;let lo=Infinity,hi=-Infinity;
-        for(const sg of segs){const ov=Math.min(b,sg[1])-Math.max(a,sg[0]);if(ov>(sg[1]-sg[0]+1)*.5){lo=Math.min(lo,sg[0]);hi=Math.max(hi,sg[1])}}
-        if(lo===Infinity){const c=(a+b)/2;let best=null,bd=Infinity;for(const sg of segs){const d=Math.abs((sg[0]+sg[1])/2-c);if(d<bd){bd=d;best=sg}}if(best&&bd<(b-a)){lo=best[0];hi=best[1]}}
-        if(lo!==Infinity){w.x0=(lo-1)/(PW*S);w.x1=(hi+2)/(PW*S)}}
-      for(let i=1;i<ws.length;i++)if(ws[i].x0<ws[i-1].x1){const m=(ws[i].x0+ws[i-1].x1)/2;ws[i-1].x1=m;ws[i].x0=m}
-      return ws};
+      const lo=Math.max(0,Math.floor(L.x0*PW*S-hpx)),hi=Math.min(col.length-1,Math.ceil(L.x1*PW*S+hpx));
+      const segs=[];let st=-1,gap=0;for(let x=lo;x<=hi;x++){if(col[x]){if(st<0)st=x;else if(gap>=gmin){segs.push([st,x-gap-1]);st=x}gap=0}else if(st>=0)gap++}
+      if(st>=0)segs.push([st,hi-gap]);if(!segs.length)return ws;
+      const a=L.x0*PW*S,b=L.x1*PW*S,iL=segs[0][0],iR=segs[segs.length-1][1],map=x=>iL+(x-a)*(iR-iL)/((b-a)||1);
+      const out=segs.map(sg=>({x0:(sg[0]-1)/(PW*S),x1:(sg[1]+2)/(PW*S),top:L.top,bot:L.bot,text:"",hyW:0}));
+      for(const c of L.ch){if(!c.c.trim())continue;const m=map((c.x0+c.x1)/2*PW*S);let k=0,bd=Infinity;
+        for(let q=0;q<segs.length;q++){const d=m<segs[q][0]?segs[q][0]-m:m>segs[q][1]?m-segs[q][1]:0;if(d<bd){bd=d;k=q}}
+        out[k].text+=c.c;out[k].hyW=(c.x1-c.x0)*(iR-iL)/((b-a)||1)}
+      for(let q=1;q<out.length;q++)if(out[q].x0<out[q-1].x1){const m=(out[q].x0+out[q-1].x1)/2;out[q-1].x1=m;out[q].x0=m}
+      return out};
     const lh=median(lines.map(L=>L.bot-L.top)),cw=median(lines.flatMap(L=>L.ch.filter(c=>c.c.trim()).map(c=>c.x1-c.x0)));
     const xL=median(lines.map(L=>L.x0).sort((a,b)=>a-b).slice(0,Math.max(1,lines.length>>1))),xR=Math.max(...lines.map(L=>L.x1));
     const linePx=lh*PH*pt,rowH=linePx*1.2,space=Math.max(cw*PW*pt*.85,linePx*.26);

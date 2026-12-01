@@ -1,5 +1,5 @@
 // BibloSofya: uygulama dosyalarını telefonda saklar, internet olmadan da açılır.
-const SURUM = "sayfa-sayfa-v74";
+const SURUM = "sayfa-sayfa-v75";
 const DOSYALAR = [
   "./",
   "index.html",
