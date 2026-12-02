@@ -1,0 +1,1428 @@
+{
+ "ozet": {
+  "tarih": "2026-12-02T00:12:55.113Z",
+  "tekrar": 2,
+  "kararsiz": [],
+  "koruma": {
+   "geçti": 146,
+   "kaldı": 0,
+   "test-hatası": 0,
+   "yapılamadı": 1
+  },
+  "bilinen-hata": {
+   "kaldı": 4
+  },
+  "hedef": {
+   "geçti": 23,
+   "kaldı": 26,
+   "test-hatası": 0,
+   "yapılamadı": 0
+  }
+ },
+ "sonuclar": [
+  {
+   "id": "acilis:roman.pdf",
+   "grup": "koruma",
+   "ad": "PDF (roman) açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"roman\", sayfa=7"
+  },
+  {
+   "id": "acilis:makale.pdf",
+   "grup": "koruma",
+   "ad": "PDF (makale) açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"makale\", sayfa=5"
+  },
+  {
+   "id": "acilis:makale-iki-sutun.pdf",
+   "grup": "koruma",
+   "ad": "PDF (iki sütun) açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"makale-iki-sutun\", sayfa=5"
+  },
+  {
+   "id": "acilis:siir.pdf",
+   "grup": "koruma",
+   "ad": "PDF (şiir) açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"siir\", sayfa=3"
+  },
+  {
+   "id": "acilis:taranmis.pdf",
+   "grup": "koruma",
+   "ad": "PDF (taranmış, yalnız resim) açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"taranmis\", sayfa=1"
+  },
+  {
+   "id": "acilis:roman-kopyalama-yasak.pdf",
+   "grup": "koruma",
+   "ad": "PDF (kopyalama yasaklı) açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"roman-kopyalama-yasak\", sayfa=7"
+  },
+  {
+   "id": "acilis:roman.epub",
+   "grup": "koruma",
+   "ad": "EPUB açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"Değirmenin Çarkı\", sayfa=15"
+  },
+  {
+   "id": "acilis:roman.docx",
+   "grup": "koruma",
+   "ad": "Word (.docx) açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"Değirmenin Çarkı\", sayfa=15"
+  },
+  {
+   "id": "acilis:roman.odt",
+   "grup": "koruma",
+   "ad": "ODT açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"Değirmenin Çarkı\", sayfa=15"
+  },
+  {
+   "id": "acilis:roman.txt",
+   "grup": "koruma",
+   "ad": "TXT açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"roman\", sayfa=14"
+  },
+  {
+   "id": "acilis:cizgi-roman.cbz",
+   "grup": "koruma",
+   "ad": "CBZ (çizgi roman) açılır",
+   "durum": "geçti",
+   "ayrinti": "başlık=\"cizgi-roman\", sayfa=6"
+  },
+  {
+   "id": "acilis:cbr",
+   "grup": "koruma",
+   "ad": "CBR açılır",
+   "durum": "yapılamadı",
+   "ayrinti": "Ortamda RAR dosyası üretilemiyor; telifsiz küçük bir .cbr örneği gerekli (test/belgeler/cikti/cizgi-roman.cbr)"
+  },
+  {
+   "id": "bozuk:bozuk.pdf",
+   "grup": "koruma",
+   "ad": "Bozuk/desteklenmeyen dosya (bozuk.pdf) çökertmez, haber verir",
+   "durum": "geçti",
+   "ayrinti": "mesaj=\"PDF açılamadı. Dosya bozuk ya da parola korumalı olabilir.\", kayıtlı kitap=0, okuyucu açık=false"
+  },
+  {
+   "id": "bozuk:bozuk.epub",
+   "grup": "koruma",
+   "ad": "Bozuk/desteklenmeyen dosya (bozuk.epub) çökertmez, haber verir",
+   "durum": "geçti",
+   "ayrinti": "mesaj=\"Dosya açılamadı. Bozuk ya da desteklenmeyen bir biçimde olabilir.\", kayıtlı kitap=0, okuyucu açık=false"
+  },
+  {
+   "id": "bozuk:bozuk.docx",
+   "grup": "koruma",
+   "ad": "Bozuk/desteklenmeyen dosya (bozuk.docx) çökertmez, haber verir",
+   "durum": "geçti",
+   "ayrinti": "mesaj=\"Dosya açılamadı. Bozuk ya da desteklenmeyen bir biçimde olabilir.\", kayıtlı kitap=0, okuyucu açık=false"
+  },
+  {
+   "id": "bozuk:eski.doc",
+   "grup": "koruma",
+   "ad": "Bozuk/desteklenmeyen dosya (eski.doc) çökertmez, haber verir",
+   "durum": "geçti",
+   "ayrinti": "mesaj=\"Eski Word (.doc) dosyası açılamıyor. Word'de .docx olarak kaydedip ekle.\", kayıtlı kitap=0, okuyucu açık=false"
+  },
+  {
+   "id": "bozuk:bilinmeyen.xyz",
+   "grup": "koruma",
+   "ad": "Bozuk/desteklenmeyen dosya (bilinmeyen.xyz) çökertmez, haber verir",
+   "durum": "geçti",
+   "ayrinti": "mesaj=\"Bu dosya türü açılamıyor. PDF, EPUB, Word (.docx), ODT, TXT, CBZ ya da CBR ekleyebilirsin.\", kayıtlı kitap=0, okuyucu açık=false"
+  },
+  {
+   "id": "bozuk:bos.txt",
+   "grup": "koruma",
+   "ad": "Bozuk/desteklenmeyen dosya (bos.txt) çökertmez, haber verir",
+   "durum": "geçti",
+   "ayrinti": "mesaj=\"Bu dosyada okunabilir yazı bulunamadı.\", kayıtlı kitap=0, okuyucu açık=false"
+  },
+  {
+   "id": "gezinme:sayfa-sayisi",
+   "grup": "koruma",
+   "ad": "Sayfa sayısı PDF'in gerçek sayfa sayısıyla aynı",
+   "durum": "geçti",
+   "ayrinti": "uygulama=7, pdf=7"
+  },
+  {
+   "id": "gezinme:ilk-sayfa",
+   "grup": "koruma",
+   "ad": "Yeni kitap 1. sayfada açılır",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "gezinme:ileri",
+   "grup": "koruma",
+   "ad": "Sağ ok / ileri sayfayı 2 yapar",
+   "durum": "geçti",
+   "ayrinti": "sayfa=2"
+  },
+  {
+   "id": "gezinme:geri",
+   "grup": "koruma",
+   "ad": "Sol ok / geri sayfayı 1'e döndürür",
+   "durum": "geçti",
+   "ayrinti": "sayfa=1"
+  },
+  {
+   "id": "gezinme:git",
+   "grup": "koruma",
+   "ad": "Sayfa numarası yazınca o sayfaya gider",
+   "durum": "geçti",
+   "ayrinti": "sayfa=5"
+  },
+  {
+   "id": "gezinme:son",
+   "grup": "koruma",
+   "ad": "Son sayfaya gidilir",
+   "durum": "geçti",
+   "ayrinti": "sayfa=7"
+  },
+  {
+   "id": "gezinme:son-asma",
+   "grup": "koruma",
+   "ad": "Son sayfadan ileri gidilmez",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "gezinme:ilk-asma",
+   "grup": "koruma",
+   "ad": "İlk sayfadan geri gidilmez",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "ilerleme:kapat-ac:roman.pdf",
+   "grup": "koruma",
+   "ad": "PDF: kapatıp açınca kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "gidilen=3, kapatmadan önce=3, açınca=3"
+  },
+  {
+   "id": "ilerleme:yenile:roman.pdf",
+   "grup": "koruma",
+   "ad": "PDF: sayfa yenilenince kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "beklenen=3, açınca=3, raf=\"roman, %43\""
+  },
+  {
+   "id": "ilerleme:kapat-ac:roman.epub",
+   "grup": "koruma",
+   "ad": "EPUB: kapatıp açınca kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "gidilen=3, kapatmadan önce=3, açınca=3"
+  },
+  {
+   "id": "ilerleme:yenile:roman.epub",
+   "grup": "koruma",
+   "ad": "EPUB: sayfa yenilenince kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "beklenen=3, açınca=3, raf=\"Değirmenin Çarkı, %17\""
+  },
+  {
+   "id": "ilerleme:kapat-ac:roman.docx",
+   "grup": "koruma",
+   "ad": "Word: kapatıp açınca kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "gidilen=3, kapatmadan önce=3, açınca=3"
+  },
+  {
+   "id": "ilerleme:yenile:roman.docx",
+   "grup": "koruma",
+   "ad": "Word: sayfa yenilenince kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "beklenen=3, açınca=3, raf=\"Değirmenin Çarkı, %17\""
+  },
+  {
+   "id": "ilerleme:kapat-ac:roman.txt",
+   "grup": "koruma",
+   "ad": "TXT: kapatıp açınca kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "gidilen=3, kapatmadan önce=3, açınca=3"
+  },
+  {
+   "id": "ilerleme:yenile:roman.txt",
+   "grup": "koruma",
+   "ad": "TXT: sayfa yenilenince kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "beklenen=3, açınca=3, raf=\"roman, %33\""
+  },
+  {
+   "id": "ilerleme:kapat-ac:cizgi-roman.cbz",
+   "grup": "koruma",
+   "ad": "CBZ: kapatıp açınca kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "gidilen=3, kapatmadan önce=3, açınca=3"
+  },
+  {
+   "id": "ilerleme:yenile:cizgi-roman.cbz",
+   "grup": "koruma",
+   "ad": "CBZ: sayfa yenilenince kaldığı sayfa",
+   "durum": "geçti",
+   "ayrinti": "beklenen=3, açınca=3, raf=\"cizgi-roman, %50\""
+  },
+  {
+   "id": "isaret:hl-kayit",
+   "grup": "koruma",
+   "ad": "Fosforlu işaret kaydedilir",
+   "durum": "geçti",
+   "ayrinti": "{\"v\":\"pdf\",\"t\":\"hl\",\"c\":\"#FFE14D\",\"p\":1,\"r\":[[0.1357142800595238,0.26060912334251873,0.7209419181186856,0.28070694542751246]],\"s\":\"dönmedi. Köylüler bunu uğursuzluk saydı; yalnızca\",\"id\":\"mx5czyml3uuj"
+  },
+  {
+   "id": "isaret:ul-kayit",
+   "grup": "koruma",
+   "ad": "Altı çizili işaret kaydedilir",
+   "durum": "geçti",
+   "ayrinti": "{\"v\":\"pdf\",\"t\":\"ul\",\"c\":\"#D23B2E\",\"p\":1,\"r\":[[0.1954314914902175,0.3715409535282005,0.7328863943664607,0.39163877561319427]],\"s\":\"uzun gökyüzüne baktı. Bulutlar doğudan batıya\",\"id\":\"mx5czzcihk1sj\",\"a"
+  },
+  {
+   "id": "isaret:metin-dogru",
+   "grup": "koruma",
+   "ad": "İşaretlenen metin kitabın gerçek metninden",
+   "durum": "geçti",
+   "ayrinti": "hl=\"dönmedi. Köylüler bunu uğursuzluk saydı; yalnızca\", ul=\"uzun gökyüzüne baktı. Bulutlar doğudan batıya\""
+  },
+  {
+   "id": "isaret:konum",
+   "grup": "koruma",
+   "ad": "İşaret, sürüklenen satırın bulunduğu yükseklikte",
+   "durum": "geçti",
+   "ayrinti": "[0.1357142800595238,0.26060912334251873,0.7209419181186856,0.28070694542751246]"
+  },
+  {
+   "id": "isaret:kalici",
+   "grup": "koruma",
+   "ad": "İşaretler sayfa yenilenince aynen durur",
+   "durum": "geçti",
+   "ayrinti": "önce 2, sonra 2"
+  },
+  {
+   "id": "isaret:notlar-ekrani",
+   "grup": "koruma",
+   "ad": "İşaretler notlar ekranında listelenir",
+   "durum": "geçti",
+   "ayrinti": "ÇİZGİLERİM · 2"
+  },
+  {
+   "id": "isaret:geri-al",
+   "grup": "koruma",
+   "ad": "Geri al son işareti kaldırır",
+   "durum": "geçti",
+   "ayrinti": "işaret sayısı=1"
+  },
+  {
+   "id": "isaret:hata-yok",
+   "grup": "koruma",
+   "ad": "İşaretleme sırasında konsol hatası yok",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "isaret:yazi-kayit",
+   "grup": "koruma",
+   "ad": "Yazı görünümünde işaret kaydedilir",
+   "durum": "geçti",
+   "ayrinti": "{\"v\":\"yazi\",\"t\":\"hl\",\"c\":\"#FFE14D\",\"segs\":[[2,0,25]],\"s\":\"Sabah erkenden yola çıkan\",\"p\":1,\"id\":\"mx5d07f9irz5k\",\"at\":1796169602709,\"para\":2}"
+  },
+  {
+   "id": "isaret:yazi-sayfa",
+   "grup": "koruma",
+   "ad": "Yazı görünümündeki işaretin PDF sayfa numarası geçerli",
+   "durum": "geçti",
+   "ayrinti": "p=1"
+  },
+  {
+   "id": "isaret:yazi-metin",
+   "grup": "koruma",
+   "ad": "Yazı görünümünde işaretlenen metin gerçek metinden",
+   "durum": "geçti",
+   "ayrinti": "s=\"Sabah erkenden yola çıkan\""
+  },
+  {
+   "id": "isaret:yazi-orijinalde",
+   "grup": "koruma",
+   "ad": "Yazı görünümünde alınan işaret orijinal görünümde de listelenir",
+   "durum": "geçti",
+   "ayrinti": "“Sabah erkenden yola çıkan”\nSayfa 1 · Fosforlu"
+  },
+  {
+   "id": "not:kayit",
+   "grup": "koruma",
+   "ad": "Yazılan not veritabanına kaydedilir",
+   "durum": "geçti",
+   "ayrinti": "[\"Deneme notu: ğüşiöç İĞÜŞÖÇ — ikinci satır\\nüçüncü satır\"]"
+  },
+  {
+   "id": "not:kalici",
+   "grup": "koruma",
+   "ad": "Not, sayfa yenilenince notlar ekranında aynen durur (Türkçe karakter dahil)",
+   "durum": "geçti",
+   "ayrinti": "Deneme notu: ğüşiöç İĞÜŞÖÇ — ikinci satır\nüçüncü satır"
+  },
+  {
+   "id": "not:ikinci-sayfa",
+   "grup": "koruma",
+   "ad": "Birden çok not sayfası tutulur",
+   "durum": "geçti",
+   "ayrinti": "sayfa sayısı=2"
+  },
+  {
+   "id": "puan:kayit",
+   "grup": "koruma",
+   "ad": "Puan ve his yüzü raf kaydına yazılır",
+   "durum": "geçti",
+   "ayrinti": "{\"rating\":8.5,\"feel\":3}"
+  },
+  {
+   "id": "puan:kalici",
+   "grup": "koruma",
+   "ad": "Puan sayfa yenilenince duruyor",
+   "durum": "geçti",
+   "ayrinti": "değer=8.5"
+  },
+  {
+   "id": "raf:yeni-kitaplar",
+   "grup": "koruma",
+   "ad": "Eklenen kitaplar 'Okuyorum' rafına girer",
+   "durum": "geçti",
+   "ayrinti": "{\"okunuyor\":[\"Değirmenin Çarkı\",\"siir\",\"roman\"],\"sirada\":[],\"bitti\":[]}"
+  },
+  {
+   "id": "raf:menu-okunacak",
+   "grup": "koruma",
+   "ad": "Menüden 'Okunacaklara koy' kitabı taşır",
+   "durum": "geçti",
+   "ayrinti": "{\"okunuyor\":[\"Değirmenin Çarkı\",\"roman\"],\"sirada\":[\"siir\"],\"bitti\":[]}"
+  },
+  {
+   "id": "raf:menu-bitti",
+   "grup": "koruma",
+   "ad": "Menüden 'Bitti olarak işaretle' kitabı taşır",
+   "durum": "geçti",
+   "ayrinti": "{\"okunuyor\":[\"Değirmenin Çarkı\"],\"sirada\":[\"siir\"],\"bitti\":[\"roman\"]}"
+  },
+  {
+   "id": "raf:surukle",
+   "grup": "koruma",
+   "ad": "Kitabı başka rafa sürükleyince durumu değişir",
+   "durum": "geçti",
+   "ayrinti": "{\"okunuyor\":[],\"sirada\":[\"siir\",\"Değirmenin Çarkı\"],\"bitti\":[\"roman\"]}"
+  },
+  {
+   "id": "raf:kalici",
+   "grup": "koruma",
+   "ad": "Raf düzeni sayfa yenilenince aynen durur",
+   "durum": "geçti",
+   "ayrinti": "{\"okunuyor\":[],\"sirada\":[\"siir\",\"Değirmenin Çarkı\"],\"bitti\":[\"roman\"]}"
+  },
+  {
+   "id": "raf:liste",
+   "grup": "koruma",
+   "ad": "Liste görünümü üç kitabı da gösterir",
+   "durum": "geçti",
+   "ayrinti": "satır=3"
+  },
+  {
+   "id": "raf:liste-kalici",
+   "grup": "koruma",
+   "ad": "Liste/raf tercihi yenilenince korunur",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "raf:ad-duzenle",
+   "grup": "koruma",
+   "ad": "Kitabın adı düzenlenir",
+   "durum": "geçti",
+   "ayrinti": "{\"okunuyor\":[],\"sirada\":[\"Küçük Şiirler (düzenlendi)\",\"Değirmenin Çarkı\"],\"bitti\":[\"roman\"]}"
+  },
+  {
+   "id": "raf:ad-kalici",
+   "grup": "koruma",
+   "ad": "Düzenlenen ad yenilenince durur",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "raf:kaldir",
+   "grup": "koruma",
+   "ad": "Raftan kaldırılan kitap raftan çıkar",
+   "durum": "geçti",
+   "ayrinti": "{\"okunuyor\":[],\"sirada\":[\"Değirmenin Çarkı\"],\"bitti\":[\"roman\"]}"
+  },
+  {
+   "id": "raf:geri-getir",
+   "grup": "koruma",
+   "ad": "'Geri getir' kitabı geri koyar",
+   "durum": "geçti",
+   "ayrinti": "{\"okunuyor\":[],\"sirada\":[\"Küçük Şiirler (düzenlendi)\",\"Değirmenin Çarkı\"],\"bitti\":[\"roman\"]}"
+  },
+  {
+   "id": "raf:cift-tik",
+   "grup": "koruma",
+   "ad": "Çift tık kitabı kaldığı yerden açar",
+   "durum": "geçti",
+   "ayrinti": "açılan sayfa=3 (beklenen 3)"
+  },
+  {
+   "id": "dosya:birebir:roman.pdf",
+   "grup": "koruma",
+   "ad": "roman.pdf cihazda birebir aynı bayt olarak saklanır",
+   "durum": "geçti",
+   "ayrinti": "SHA-256 eşleşti"
+  },
+  {
+   "id": "dosya:birebir:roman.epub",
+   "grup": "koruma",
+   "ad": "roman.epub cihazda birebir aynı bayt olarak saklanır",
+   "durum": "geçti",
+   "ayrinti": "SHA-256 eşleşti"
+  },
+  {
+   "id": "dosya:cbz",
+   "grup": "koruma",
+   "ad": "Çizgi romandan üretilen kayıt var",
+   "durum": "geçti",
+   "ayrinti": "kayıtlar=pdf:17356, pdf:48332, epub:13013"
+  },
+  {
+   "id": "yasak:iz-var",
+   "grup": "koruma",
+   "ad": "Yasaklı PDF testinde aranacak alıntı izi alınabildi (testin boşuna geçmediğinin güvencesi)",
+   "durum": "geçti",
+   "ayrinti": "iz=dönmedi. Köylüler"
+  },
+  {
+   "id": "yasak:paylasim-engeli",
+   "grup": "koruma",
+   "ad": "Paylaşım penceresi alıntıyı reddeder ve nedenini söyler",
+   "durum": "geçti",
+   "ayrinti": "Paylaşılacak bir şey yok | Bu belgenin yayıncısı kopyalamaya izin vermiyor; alıntı metni paylaşılamaz. Notların ve not sayfaların paylaşılabilir, ama henüz yok. | Kapat"
+  },
+  {
+   "id": "yasak:dugme-yok",
+   "grup": "koruma",
+   "ad": "Gönder / Kopyala / Word düğmeleri sunulmaz",
+   "durum": "geçti",
+   "ayrinti": "Kapat"
+  },
+  {
+   "id": "yasak:pano",
+   "grup": "koruma",
+   "ad": "Pano alıntı metnini içermez",
+   "durum": "geçti",
+   "ayrinti": "pano=\"\""
+  },
+  {
+   "id": "serbest:liste",
+   "grup": "koruma",
+   "ad": "İzinli PDF'te paylaşım penceresi alıntıyı listeler",
+   "durum": "geçti",
+   "ayrinti": "Neleri paylaşacaksın? | Tümünü kaldır | “dönmedi. Köylüler bunu uğursuzluk saydı; yalnızca” | Sayfa 1 · Fosforlu | Vazgeç | Word | Kopyala"
+  },
+  {
+   "id": "serbest:dugme",
+   "grup": "koruma",
+   "ad": "Kopyala/Gönder ve Word seçenekleri sunulur",
+   "durum": "geçti",
+   "ayrinti": "Tümünü kaldır,Vazgeç,Word,Kopyala"
+  },
+  {
+   "id": "serbest:word",
+   "grup": "koruma",
+   "ad": "İzinli PDF'ten üretilen Word dosyası alıntıyı içerir",
+   "durum": "geçti",
+   "ayrinti": "iz=dönmedi. Köylüler, dosya=roman - notlar.docx"
+  },
+  {
+   "id": "yasak:word-sizinti",
+   "grup": "koruma",
+   "ad": "Yasaklı PDF'ten alıntı Word dosyasına sızmaz",
+   "durum": "geçti",
+   "ayrinti": "Word düğmesi var mı=true, notlar paylaşılabilir mi: true; mesaj=Neleri paylaşacaksın? | Tümünü kaldır | Not sayfası 1 | yazı · kendi notum | Bu belgenin yayıncısı kopyalamaya izin vermiyor: alıntı metinleri gitmez, yalnız sa"
+  },
+  {
+   "id": "cevrimdisi:sw",
+   "grup": "koruma",
+   "ad": "Çevrimdışı önbellek (service worker) etkinleşir",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "cevrimdisi:onbellek",
+   "grup": "koruma",
+   "ad": "Uygulama dosyaları önbelleğe alınır (40'tan fazla dosya)",
+   "durum": "geçti",
+   "ayrinti": "{\"anahtarlar\":[\"sayfa-sayfa-v76\"],\"dosya\":42}"
+  },
+  {
+   "id": "cevrimdisi:acilis",
+   "grup": "koruma",
+   "ad": "İnternet yokken uygulama açılır",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "cevrimdisi:raf",
+   "grup": "koruma",
+   "ad": "İnternet yokken raf ve kitaplar görünür",
+   "durum": "geçti",
+   "ayrinti": "kitap sayısı=2"
+  },
+  {
+   "id": "cevrimdisi:menu",
+   "grup": "koruma",
+   "ad": "İnternet yokken kitap menüsü çalışır",
+   "durum": "geçti",
+   "ayrinti": "(raftanAc ile)"
+  },
+  {
+   "id": "cevrimdisi:okuma",
+   "grup": "koruma",
+   "ad": "İnternet yokken PDF açılır ve kaldığı sayfada başlar",
+   "durum": "geçti",
+   "ayrinti": "sayfa=3, kaldığı sayfaya ulaşma süresi=254 ms"
+  },
+  {
+   "id": "cevrimdisi:sayfa-cevir",
+   "grup": "koruma",
+   "ad": "İnternet yokken sayfa çevrilir (masaüstünde iki sayfa birden ilerler)",
+   "durum": "geçti",
+   "ayrinti": "sayfa=5"
+  },
+  {
+   "id": "metin:roman.pdf:eksik",
+   "grup": "koruma",
+   "ad": "PDF roman: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman.pdf:fazla",
+   "grup": "koruma",
+   "ad": "PDF roman: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman.pdf:baslik",
+   "grup": "hedef",
+   "ad": "PDF roman: başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "4/4 bulundu"
+  },
+  {
+   "id": "metin:roman.pdf:paragraf",
+   "grup": "hedef",
+   "ad": "PDF roman: paragraflar kaynaktaki gibi tek parça",
+   "durum": "geçti",
+   "ayrinti": "20/20 paragraf birebir"
+  },
+  {
+   "id": "metin:makale.pdf:eksik",
+   "grup": "koruma",
+   "ad": "PDF makale: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:makale.pdf:fazla",
+   "grup": "koruma",
+   "ad": "PDF makale: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:makale.pdf:baslik",
+   "grup": "hedef",
+   "ad": "PDF makale: başlıklar tam olarak başlık diye tanınır",
+   "durum": "kaldı",
+   "ayrinti": "7/10 bulundu; yanlış/bölünmüş başlık: Kırsal Yerleşimlerde Su Yapılarının | Toplumsal Rolü"
+  },
+  {
+   "id": "metin:makale.pdf:paragraf",
+   "grup": "hedef",
+   "ad": "PDF makale: paragraflar kaynaktaki gibi tek parça",
+   "durum": "geçti",
+   "ayrinti": "9/9 paragraf birebir"
+  },
+  {
+   "id": "metin:makale.pdf:duzey",
+   "grup": "hedef",
+   "ad": "PDF makale: ana/alt başlık düzeyi ayrılır",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: c,p,t"
+  },
+  {
+   "id": "metin:makale-iki-sutun.pdf:eksik",
+   "grup": "bilinen-hata",
+   "ad": "PDF makale (iki sütun, dar A5 sayfa): kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "kaldı",
+   "ayrinti": "eksik: bir×2 kıyıdaki eski×2 değirmenin çarkı o yıl nehir taştığında daha dönmedi köylüler bunu uğursuzluk saydı",
+   "not": "Çok dar sütunlu (A5 sayfada iki sütun) PDF'te bazı satırlar karışıyor, bir cümlenin ortası kayboluyor ve metin paragrafları 'tablo' sanılıp resme çevriliyor. A4 iki sütunlu sınama belgesinde bu görülmedi."
+  },
+  {
+   "id": "metin:makale-iki-sutun.pdf:fazla",
+   "grup": "koruma",
+   "ad": "PDF makale (iki sütun, dar A5 sayfa): fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:makale-iki-sutun.pdf:baslik",
+   "grup": "hedef",
+   "ad": "PDF makale (iki sütun, dar A5 sayfa): başlıklar tam olarak başlık diye tanınır",
+   "durum": "kaldı",
+   "ayrinti": "7/10 bulundu; yanlış/bölünmüş başlık: Kırsal Yerleşimlerde Su Yapılarının | Toplumsal Rolü"
+  },
+  {
+   "id": "metin:makale-iki-sutun.pdf:paragraf",
+   "grup": "hedef",
+   "ad": "PDF makale (iki sütun, dar A5 sayfa): paragraflar kaynaktaki gibi tek parça",
+   "durum": "kaldı",
+   "ayrinti": "4/9 paragraf birebir"
+  },
+  {
+   "id": "metin:makale-iki-sutun.pdf:duzey",
+   "grup": "hedef",
+   "ad": "PDF makale (iki sütun, dar A5 sayfa): ana/alt başlık düzeyi ayrılır",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: ar,b,c,p,t"
+  },
+  {
+   "id": "metin:makale-iki-sutun-a4.pdf:eksik",
+   "grup": "koruma",
+   "ad": "PDF makale (iki sütun, A4): kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:makale-iki-sutun-a4.pdf:fazla",
+   "grup": "koruma",
+   "ad": "PDF makale (iki sütun, A4): fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:makale-iki-sutun-a4.pdf:baslik",
+   "grup": "hedef",
+   "ad": "PDF makale (iki sütun, A4): başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "10/10 bulundu"
+  },
+  {
+   "id": "metin:makale-iki-sutun-a4.pdf:paragraf",
+   "grup": "hedef",
+   "ad": "PDF makale (iki sütun, A4): paragraflar kaynaktaki gibi tek parça",
+   "durum": "geçti",
+   "ayrinti": "9/9 paragraf birebir"
+  },
+  {
+   "id": "metin:makale-iki-sutun-a4.pdf:duzey",
+   "grup": "hedef",
+   "ad": "PDF makale (iki sütun, A4): ana/alt başlık düzeyi ayrılır",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: c,p,t"
+  },
+  {
+   "id": "metin:siir.pdf:eksik",
+   "grup": "koruma",
+   "ad": "PDF şiir: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:siir.pdf:fazla",
+   "grup": "koruma",
+   "ad": "PDF şiir: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:siir.pdf:baslik",
+   "grup": "hedef",
+   "ad": "PDF şiir: başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "4/4 bulundu"
+  },
+  {
+   "id": "metin:siir.pdf:dize",
+   "grup": "hedef",
+   "ad": "PDF şiir: şiirde her dize ayrı satır olarak korunur",
+   "durum": "kaldı",
+   "ayrinti": "8/27 dize ayrı kaldı"
+  },
+  {
+   "id": "metin:siir.pdf:kita",
+   "grup": "hedef",
+   "ad": "PDF şiir: kıta boşlukları korunur",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: c,p,t"
+  },
+  {
+   "id": "metin:roman-heceli.pdf:eksik",
+   "grup": "koruma",
+   "ad": "PDF roman (hece bölmeli): kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman-heceli.pdf:fazla",
+   "grup": "koruma",
+   "ad": "PDF roman (hece bölmeli): fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman-heceli.pdf:baslik",
+   "grup": "hedef",
+   "ad": "PDF roman (hece bölmeli): başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "4/4 bulundu"
+  },
+  {
+   "id": "metin:roman-heceli.pdf:paragraf",
+   "grup": "hedef",
+   "ad": "PDF roman (hece bölmeli): paragraflar kaynaktaki gibi tek parça",
+   "durum": "geçti",
+   "ayrinti": "20/20 paragraf birebir"
+  },
+  {
+   "id": "metin:roman.epub:eksik",
+   "grup": "koruma",
+   "ad": "EPUB roman: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman.epub:fazla",
+   "grup": "koruma",
+   "ad": "EPUB roman: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman.epub:baslik",
+   "grup": "hedef",
+   "ad": "EPUB roman: başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "4/4 bulundu"
+  },
+  {
+   "id": "metin:roman.epub:paragraf",
+   "grup": "hedef",
+   "ad": "EPUB roman: paragraflar kaynaktaki gibi tek parça",
+   "durum": "geçti",
+   "ayrinti": "20/20 paragraf birebir"
+  },
+  {
+   "id": "metin:makale.epub:eksik",
+   "grup": "koruma",
+   "ad": "EPUB makale: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:makale.epub:fazla",
+   "grup": "koruma",
+   "ad": "EPUB makale: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:makale.epub:baslik",
+   "grup": "hedef",
+   "ad": "EPUB makale: başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "10/10 bulundu"
+  },
+  {
+   "id": "metin:makale.epub:paragraf",
+   "grup": "hedef",
+   "ad": "EPUB makale: paragraflar kaynaktaki gibi tek parça",
+   "durum": "geçti",
+   "ayrinti": "9/9 paragraf birebir"
+  },
+  {
+   "id": "metin:makale.epub:duzey",
+   "grup": "hedef",
+   "ad": "EPUB makale: ana/alt başlık düzeyi ayrılır",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: c,p,t"
+  },
+  {
+   "id": "metin:siir.epub:eksik",
+   "grup": "bilinen-hata",
+   "ad": "EPUB şiir: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "kaldı",
+   "ayrinti": "eksik: usulca dağların sessizce uzak bacalarından ince kimsenin aklından taşları yıkandı çıktı çatıdan",
+   "not": "EPUB'da dizeler <br/> ile ayrılınca satır sonu boşluğa değil hiçbir şeye çevriliyor; sözcükler yapışıyor ('usulcadağların')."
+  },
+  {
+   "id": "metin:siir.epub:fazla",
+   "grup": "bilinen-hata",
+   "ad": "EPUB şiir: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "kaldı",
+   "ayrinti": "fazla: usulcadağların sessizceuzak bacalarındanince kimseninaklından taşlarıyıkandı çıktıçatıdan",
+   "not": "Aynı hatanın öteki yüzü: yapışmış sahte sözcükler ('usulcadağların')."
+  },
+  {
+   "id": "metin:siir.epub:baslik",
+   "grup": "hedef",
+   "ad": "EPUB şiir: başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "4/4 bulundu"
+  },
+  {
+   "id": "metin:siir.epub:dize",
+   "grup": "hedef",
+   "ad": "EPUB şiir: şiirde her dize ayrı satır olarak korunur",
+   "durum": "kaldı",
+   "ayrinti": "0/27 dize ayrı kaldı"
+  },
+  {
+   "id": "metin:siir.epub:kita",
+   "grup": "hedef",
+   "ad": "EPUB şiir: kıta boşlukları korunur",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: c,p,t"
+  },
+  {
+   "id": "metin:roman.docx:eksik",
+   "grup": "koruma",
+   "ad": "Word roman: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman.docx:fazla",
+   "grup": "koruma",
+   "ad": "Word roman: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman.docx:baslik",
+   "grup": "hedef",
+   "ad": "Word roman: başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "4/4 bulundu"
+  },
+  {
+   "id": "metin:roman.docx:paragraf",
+   "grup": "hedef",
+   "ad": "Word roman: paragraflar kaynaktaki gibi tek parça",
+   "durum": "geçti",
+   "ayrinti": "20/20 paragraf birebir"
+  },
+  {
+   "id": "metin:makale.docx:eksik",
+   "grup": "koruma",
+   "ad": "Word makale: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:makale.docx:fazla",
+   "grup": "koruma",
+   "ad": "Word makale: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:makale.docx:baslik",
+   "grup": "hedef",
+   "ad": "Word makale: başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "10/10 bulundu"
+  },
+  {
+   "id": "metin:makale.docx:paragraf",
+   "grup": "hedef",
+   "ad": "Word makale: paragraflar kaynaktaki gibi tek parça",
+   "durum": "geçti",
+   "ayrinti": "9/9 paragraf birebir"
+  },
+  {
+   "id": "metin:makale.docx:duzey",
+   "grup": "hedef",
+   "ad": "Word makale: ana/alt başlık düzeyi ayrılır",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: c,p,t"
+  },
+  {
+   "id": "metin:siir.docx:eksik",
+   "grup": "koruma",
+   "ad": "Word şiir: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:siir.docx:fazla",
+   "grup": "koruma",
+   "ad": "Word şiir: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:siir.docx:baslik",
+   "grup": "hedef",
+   "ad": "Word şiir: başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "4/4 bulundu"
+  },
+  {
+   "id": "metin:siir.docx:dize",
+   "grup": "hedef",
+   "ad": "Word şiir: şiirde her dize ayrı satır olarak korunur",
+   "durum": "geçti",
+   "ayrinti": "27/27 dize ayrı kaldı"
+  },
+  {
+   "id": "metin:siir.docx:kita",
+   "grup": "hedef",
+   "ad": "Word şiir: kıta boşlukları korunur",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: c,p,t"
+  },
+  {
+   "id": "metin:siir.odt:eksik",
+   "grup": "koruma",
+   "ad": "ODT şiir: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:siir.odt:fazla",
+   "grup": "koruma",
+   "ad": "ODT şiir: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:siir.odt:baslik",
+   "grup": "hedef",
+   "ad": "ODT şiir: başlıklar tam olarak başlık diye tanınır",
+   "durum": "geçti",
+   "ayrinti": "4/4 bulundu"
+  },
+  {
+   "id": "metin:siir.odt:dize",
+   "grup": "hedef",
+   "ad": "ODT şiir: şiirde her dize ayrı satır olarak korunur",
+   "durum": "kaldı",
+   "ayrinti": "0/27 dize ayrı kaldı"
+  },
+  {
+   "id": "metin:siir.odt:kita",
+   "grup": "hedef",
+   "ad": "ODT şiir: kıta boşlukları korunur",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: c,p,t"
+  },
+  {
+   "id": "metin:siir.txt:eksik",
+   "grup": "koruma",
+   "ad": "TXT şiir: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:siir.txt:fazla",
+   "grup": "koruma",
+   "ad": "TXT şiir: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:siir.txt:baslik",
+   "grup": "hedef",
+   "ad": "TXT şiir: başlıklar tam olarak başlık diye tanınır",
+   "durum": "kaldı",
+   "ayrinti": "0/4 bulundu"
+  },
+  {
+   "id": "metin:siir.txt:dize",
+   "grup": "hedef",
+   "ad": "TXT şiir: şiirde her dize ayrı satır olarak korunur",
+   "durum": "kaldı",
+   "ayrinti": "0/27 dize ayrı kaldı"
+  },
+  {
+   "id": "metin:siir.txt:kita",
+   "grup": "hedef",
+   "ad": "TXT şiir: kıta boşlukları korunur",
+   "durum": "kaldı",
+   "ayrinti": "paragraf alanları: c,p,t"
+  },
+  {
+   "id": "metin:roman.txt:eksik",
+   "grup": "koruma",
+   "ad": "TXT roman: kaynaktaki hiçbir kelime kaybolmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman.txt:fazla",
+   "grup": "koruma",
+   "ad": "TXT roman: fazladan kelime (sayfa başlığı/numarası/tekrar) sızmaz",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "metin:roman.txt:baslik",
+   "grup": "hedef",
+   "ad": "TXT roman: başlıklar tam olarak başlık diye tanınır",
+   "durum": "kaldı",
+   "ayrinti": "0/4 bulundu"
+  },
+  {
+   "id": "metin:roman.txt:paragraf",
+   "grup": "hedef",
+   "ad": "TXT roman: paragraflar kaynaktaki gibi tek parça",
+   "durum": "geçti",
+   "ayrinti": "20/20 paragraf birebir"
+  },
+  {
+   "id": "gorsel:masaustu-bos-raf",
+   "grup": "koruma",
+   "ad": "Ekran: masaustu-bos-raf (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:masaustu-raf-4-kitap",
+   "grup": "koruma",
+   "ad": "Ekran: masaustu-raf-4-kitap (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:masaustu-liste",
+   "grup": "koruma",
+   "ad": "Ekran: masaustu-liste (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:masaustu-tema-2",
+   "grup": "koruma",
+   "ad": "Ekran: masaustu-tema-2 (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-bos-raf",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-bos-raf (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-roman-orijinal-s1",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-roman-orijinal-s1 (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-roman-orijinal-araclar",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-roman-orijinal-araclar (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-roman-isaretli",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-roman-isaretli (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-notlar",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-notlar (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-ayar-paneli",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-ayar-paneli (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-roman-yazi-literata",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-roman-yazi-literata (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-roman-yazi-cok-buyuk",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-roman-yazi-cok-buyuk (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-roman-yazi-nunito-buyuk",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-roman-yazi-nunito-buyuk (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-roman-gece",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-roman-gece (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-siir-orijinal",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-siir-orijinal (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-siir-yazi",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-siir-yazi (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-makale-orijinal",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-makale-orijinal (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "gorsel:telefon-makale-yazi",
+   "grup": "koruma",
+   "ad": "Ekran: telefon-makale-yazi (kayıt altına alındı)",
+   "durum": "geçti",
+   "ayrinti": "temel çizgi yazıldı"
+  },
+  {
+   "id": "hiza:roman.pdf:govde",
+   "grup": "koruma",
+   "ad": "roman: geniş ekranda düz yazı paragrafları iki yana yaslı kalır",
+   "durum": "geçti",
+   "ayrinti": "20/20"
+  },
+  {
+   "id": "hiza:roman.pdf:baslik-ortali",
+   "grup": "koruma",
+   "ad": "roman: orijinalde ortalı başlıklar ortalı kalır",
+   "durum": "geçti",
+   "ayrinti": "4/4"
+  },
+  {
+   "id": "hiza:roman.pdf:gorunur",
+   "grup": "koruma",
+   "ad": "roman: çıkarılan her paragraf yazı görünümünde bir yerde görünür (5 sayfa gezildi)",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "hiza:roman.pdf:ayni-metin",
+   "grup": "koruma",
+   "ad": "roman: ekrandaki paragraf metni çıkarılan metinle aynı",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "hiza:makale.pdf:govde",
+   "grup": "koruma",
+   "ad": "makale: geniş ekranda düz yazı paragrafları iki yana yaslı kalır",
+   "durum": "geçti",
+   "ayrinti": "9/9"
+  },
+  {
+   "id": "hiza:makale.pdf:alt-baslik",
+   "grup": "hedef",
+   "ad": "makale: orijinalde sola yaslı başlıklar sola yaslı kalır",
+   "durum": "kaldı",
+   "ayrinti": "0/9 yanlış: \"Özet\" center; \"1. Giriş\" center; \"2. Yöntem\" center"
+  },
+  {
+   "id": "hiza:makale.pdf:sola",
+   "grup": "hedef",
+   "ad": "makale: orijinalde sola yaslı satır iki yana yaslanmaz",
+   "durum": "kaldı",
+   "ayrinti": "0/1 yanlış: \"Örnek Araştırmacı · Ör\" justify"
+  },
+  {
+   "id": "hiza:makale.pdf:gorunur",
+   "grup": "koruma",
+   "ad": "makale: çıkarılan her paragraf yazı görünümünde bir yerde görünür (4 sayfa gezildi)",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "hiza:makale.pdf:ayni-metin",
+   "grup": "koruma",
+   "ad": "makale: ekrandaki paragraf metni çıkarılan metinle aynı",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "hiza:siir.pdf:baslik-ortali",
+   "grup": "koruma",
+   "ad": "şiir: orijinalde ortalı başlıklar ortalı kalır",
+   "durum": "geçti",
+   "ayrinti": "4/4"
+  },
+  {
+   "id": "hiza:siir.pdf:dize",
+   "grup": "bilinen-hata",
+   "ad": "şiir: şiir dizeleri iki yana yaslanmaz",
+   "durum": "kaldı",
+   "ayrinti": "0/13 yanlış: \"Akşam iner usulca dağl\" justify; \"Köyün bacalarından inc\" justify; \"Çark döner, su akar,\" justify",
+   "not": "Geniş ekranda şiir dizeleri iki yana yaslanıyor (birleştirilmiş paragraf olarak)."
+  },
+  {
+   "id": "hiza:siir.pdf:gorunur",
+   "grup": "koruma",
+   "ad": "şiir: çıkarılan her paragraf yazı görünümünde bir yerde görünür (1 sayfa gezildi)",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "hiza:siir.pdf:ayni-metin",
+   "grup": "koruma",
+   "ad": "şiir: ekrandaki paragraf metni çıkarılan metinle aynı",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "hiza:makale-iki-sutun-a4.pdf:govde",
+   "grup": "koruma",
+   "ad": "iki sütunlu makale (A4): geniş ekranda düz yazı paragrafları iki yana yaslı kalır",
+   "durum": "geçti",
+   "ayrinti": "9/9"
+  },
+  {
+   "id": "hiza:makale-iki-sutun-a4.pdf:baslik-ortali",
+   "grup": "koruma",
+   "ad": "iki sütunlu makale (A4): orijinalde ortalı başlıklar ortalı kalır",
+   "durum": "geçti",
+   "ayrinti": "1/1"
+  },
+  {
+   "id": "hiza:makale-iki-sutun-a4.pdf:alt-baslik",
+   "grup": "hedef",
+   "ad": "iki sütunlu makale (A4): orijinalde sola yaslı başlıklar sola yaslı kalır",
+   "durum": "kaldı",
+   "ayrinti": "0/9 yanlış: \"Özet\" center; \"1. Giriş\" center; \"2. Yöntem\" center"
+  },
+  {
+   "id": "hiza:makale-iki-sutun-a4.pdf:sola",
+   "grup": "hedef",
+   "ad": "iki sütunlu makale (A4): orijinalde sola yaslı satır iki yana yaslanmaz",
+   "durum": "kaldı",
+   "ayrinti": "0/1 yanlış: \"Örnek Araştırmacı · Ör\" justify"
+  },
+  {
+   "id": "hiza:makale-iki-sutun-a4.pdf:gorunur",
+   "grup": "koruma",
+   "ad": "iki sütunlu makale (A4): çıkarılan her paragraf yazı görünümünde bir yerde görünür (4 sayfa gezildi)",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "hiza:makale-iki-sutun-a4.pdf:ayni-metin",
+   "grup": "koruma",
+   "ad": "iki sütunlu makale (A4): ekrandaki paragraf metni çıkarılan metinle aynı",
+   "durum": "geçti",
+   "ayrinti": ""
+  },
+  {
+   "id": "hiza:telefon:govde",
+   "grup": "hedef",
+   "ad": "Telefonda da orijinali iki yana yaslı olan düz yazı yaslı kalır",
+   "durum": "kaldı",
+   "ayrinti": "0/20 uzun paragraf yaslı (uygulama dar ekranda bilerek sola yaslıyor)"
+  },
+  {
+   "id": "tip:literata-1",
+   "grup": "koruma",
+   "ad": "literata, boyut 1: metin eksiksiz görünür ve değişmez (5 sayfa)",
+   "durum": "geçti",
+   "ayrinti": "ekranda hiç görünmeyen paragraf=0, farklı metin=0"
+  },
+  {
+   "id": "tip-hiza:literata-1",
+   "grup": "hedef",
+   "ad": "literata, boyut 1: düz yazı iki yana yaslı kalır",
+   "durum": "geçti",
+   "ayrinti": "uzun paragrafların hepsi yaslı=true (uygulama satır genişliği <21 punto ise sola yaslar)"
+  },
+  {
+   "id": "tip:nunito-3",
+   "grup": "koruma",
+   "ad": "nunito, boyut 3: metin eksiksiz görünür ve değişmez (10 sayfa)",
+   "durum": "geçti",
+   "ayrinti": "ekranda hiç görünmeyen paragraf=0, farklı metin=0"
+  },
+  {
+   "id": "tip-hiza:nunito-3",
+   "grup": "hedef",
+   "ad": "nunito, boyut 3: düz yazı iki yana yaslı kalır",
+   "durum": "kaldı",
+   "ayrinti": "uzun paragrafların hepsi yaslı=false (uygulama satır genişliği <21 punto ise sola yaslar)"
+  },
+  {
+   "id": "tip:lora-0",
+   "grup": "koruma",
+   "ad": "lora, boyut 0: metin eksiksiz görünür ve değişmez (4 sayfa)",
+   "durum": "geçti",
+   "ayrinti": "ekranda hiç görünmeyen paragraf=0, farklı metin=0"
+  },
+  {
+   "id": "tip-hiza:lora-0",
+   "grup": "hedef",
+   "ad": "lora, boyut 0: düz yazı iki yana yaslı kalır",
+   "durum": "geçti",
+   "ayrinti": "uzun paragrafların hepsi yaslı=true (uygulama satır genişliği <21 punto ise sola yaslar)"
+  },
+  {
+   "id": "tip:literata-3",
+   "grup": "koruma",
+   "ad": "literata, boyut 3: metin eksiksiz görünür ve değişmez (11 sayfa)",
+   "durum": "geçti",
+   "ayrinti": "ekranda hiç görünmeyen paragraf=0, farklı metin=0"
+  },
+  {
+   "id": "tip-hiza:literata-3",
+   "grup": "hedef",
+   "ad": "literata, boyut 3: düz yazı iki yana yaslı kalır",
+   "durum": "kaldı",
+   "ayrinti": "uzun paragrafların hepsi yaslı=false (uygulama satır genişliği <21 punto ise sola yaslar)"
+  },
+  {
+   "id": "tip:sayfa-sayisi-degisir",
+   "grup": "koruma",
+   "ad": "Punto büyüyünce sayfa sayısı değişir (yeniden dizilir)",
+   "durum": "geçti",
+   "ayrinti": "sayfa sayıları: literata-1:5, nunito-3:10, lora-0:4, literata-3:11"
+  }
+ ]
+}

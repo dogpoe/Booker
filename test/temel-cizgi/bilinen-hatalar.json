@@ -1,0 +1,6 @@
+{
+  "metin:makale-iki-sutun.pdf:eksik": "Çok dar sütunlu (A5 sayfada iki sütun) PDF'te bazı satırlar karışıyor, bir cümlenin ortası kayboluyor ve metin paragrafları 'tablo' sanılıp resme çevriliyor. A4 iki sütunlu sınama belgesinde bu görülmedi.",
+  "metin:siir.epub:eksik": "EPUB'da dizeler <br/> ile ayrılınca satır sonu boşluğa değil hiçbir şeye çevriliyor; sözcükler yapışıyor ('usulcadağların').",
+  "metin:siir.epub:fazla": "Aynı hatanın öteki yüzü: yapışmış sahte sözcükler ('usulcadağların').",
+  "hiza:siir.pdf:dize": "Geniş ekranda şiir dizeleri iki yana yaslanıyor (birleştirilmiş paragraf olarak)."
+}
