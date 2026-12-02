@@ -63,34 +63,42 @@ async function belgeKarnesi(tr, url, dosya) {
 
     // Sayfa sayfa karşılaştırma. Uygulama bir paragrafı başladığı sayfaya yazar; paragraf sayfa sınırını aşınca kelimeler komşu sayfaya kayar.
     // Bu yüzden 4 kelimelik dizilerle, komşu sayfaları da içeren bir pencerede karşılaştırılır (kayıp: PDF'te olup uygulamada olmayan; fazla: tersi).
-    const K = 4, gramlar = kel => { const g = []; for (let i = 0; i + K <= kel.length; i++) g.push(kel.slice(i, i + K).join(" ")); return g; };
-    const refKel = [], appKel = [], imgSay = [];
+    // İkili kelime dizileri (bigram). Uygulama tarafı paragraf içinde, referans tarafı satır içinde ve (sonraki satır küçük harfle başlıyorsa) satırlar arasında kurulur;
+    // böylece başlık/paragraf geçişlerindeki sıralama farkları hata sayılmaz, ama eksik ya da karışık cümleler yakalanır.
+    const gramlar = kel => { const g = []; for (let i = 0; i + 2 <= kel.length; i++) g.push(kel[i] + " " + kel[i + 1]); return g; };
+    const refGram = satirlar => { const g = []; let onceki = null; for (const s of satirlar) { const k = kelimeler(s); g.push(...gramlar(k)); if (onceki && k.length && /^\p{Ll}|^\d/u.test(s.trim())) g.push(onceki + " " + k[0]); onceki = k.length ? k[k.length - 1] : null; } return g; };
+    const appGram = paragraflar => paragraflar.flatMap(p => gramlar(kelimeler(p.t)));
+    const refKel = [], appKel = [], imgSay = [], refG = [], appG = [], tocSay = [];
     for (let i = 1; i <= ref.sayfa; i++) {
       refKel.push(kelimeler((ref.satirlar[i - 1] || []).join(" ")));
       const bu = paras ? paras.filter(p => p.p === i) : [];
-      appKel.push(kelimeler(bu.filter(p => p.c !== "img").map(p => p.t).join(" ")));
-      imgSay.push(bu.filter(p => p.c === "img").length);
+      const metinli = bu.filter(p => p.c !== "img");
+      appKel.push(kelimeler(metinli.map(p => p.t).join(" ")));
+      refG.push(refGram(ref.satirlar[i - 1] || [])); appG.push(appGram(metinli));
+      imgSay.push(bu.filter(p => p.c === "img").length); tocSay.push(bu.filter(p => p.c === "toc").length);
     }
-    const pencere = (liste, i) => { const set = new Set(); for (let j = Math.max(0, i - 1); j <= Math.min(liste.length - 1, i + 1); j++) for (const g of gramlar(liste[j])) set.add(g); return set; };
+    const pencere = (liste, i) => { const set = new Set(); for (let j = Math.max(0, i - 1); j <= Math.min(liste.length - 1, i + 1); j++) for (const g of liste[j]) set.add(g); return set; };
     const sayfalar = [];
     for (let i = 0; i < ref.sayfa; i++) {
       const rs = ref.satirlar[i] || [], img = imgSay[i];
-      const rg = gramlar(refKel[i]), ag = gramlar(appKel[i]);
-      const appPen = pencere(appKel, i), refPen = pencere(refKel, i);
+      const rg = refG[i], ag = appG[i];
+      const appPen = pencere(appG, i), refPen = pencere(refG, i);
       const kayip = rg.length ? rg.filter(g => !appPen.has(g)).length / rg.length : 0;
       const fazlalik = ag.length ? ag.filter(g => !refPen.has(g)).length / ag.length : 0;
+      const ornek = { fazla: ag.filter(g => !refPen.has(g)).slice(0, 4), kayip: rg.filter(g => !appPen.has(g)).slice(0, 4) };   // yalnız karne.json'da (git dışı); rapora yazılmaz
       const siir = siirBenzeri(rs);
       const normBu = new Set((paras ? paras.filter(p => p.p === i + 1) : []).map(p => norm(p.t)));
       const dizeKorunma = siir ? rs.filter(s => normBu.has(norm(s))).length / rs.length : null;
       let karar, neden;
       if (refKel[i].length < MIN_KELIME) { karar = "orijinal"; neden = img ? "sayfada yazı yok, resim/tablo" : "sayfada okunabilir yazı yok (taranmış ya da boş)"; }
+      else if (tocSay[i] >= 3) { karar = "rahat"; neden = "içindekiler sayfası (uygulama özel biçimde gösterir; sayfa numaraları satırdan ayrılır)"; }
       else if (fazlalik > ESIK_FAZLA) { karar = "orijinal"; neden = `uygulama PDF'te olmayan sözcük/dizi üretiyor (fazla %${(fazlalik * 100).toFixed(0)}, kayıp %${(kayip * 100).toFixed(0)})`; }
       else if (img && kayip > ESIK_KAYIP) { karar = "dikkat"; neden = `${img} tablo/şekil resim olarak gösteriliyor (yazısı aranamaz/işaretlenemez); resme dönen yazı sayfanın %${(kayip * 100).toFixed(0)}'i`; }
       else if (kayip > ESIK_KAYIP) { karar = "orijinal"; neden = `metin eksik/karışık (kayıp %${(kayip * 100).toFixed(0)}, fazla %${(fazlalik * 100).toFixed(0)})`; }
       else if (siir && dizeKorunma < ESIK_SIIR) { karar = "orijinal"; neden = `şiir benzeri sayfa: dizelerin %${((1 - dizeKorunma) * 100).toFixed(0)}'i birleşiyor`; }
       else if (img) { karar = "dikkat"; neden = `${img} tablo/şekil resim olarak gösteriliyor`; }
       else { karar = "rahat"; neden = ""; }
-      sayfalar.push({ no: i + 1, karar, neden, kelime: refKel[i].length, kayipOran: +kayip.toFixed(3), fazlaOran: +fazlalik.toFixed(3), img, siirBenzeri: siir, dizeKorunma: dizeKorunma == null ? null : +dizeKorunma.toFixed(2) });
+      sayfalar.push({ no: i + 1, karar, neden, ornek, kelime: refKel[i].length, kayipOran: +kayip.toFixed(3), fazlaOran: +fazlalik.toFixed(3), img, siirBenzeri: siir, dizeKorunma: dizeKorunma == null ? null : +dizeKorunma.toFixed(2) });
     }
     k.sayfalar = sayfalar;
     const say = x => sayfalar.filter(s => s.karar === x).length;
@@ -104,7 +112,8 @@ async function belgeKarnesi(tr, url, dosya) {
   return k;
 }
 
-const dosyalar = fs.readdirSync(klasor).filter(f => /\.(pdf|epub|docx|odt|txt|cbz|cbr)$/i.test(f) && (!parca || f.includes(parca))).sort();
+const ATLA = /heceli/;   // yapay tireli sınama dosyası: referans araç yapay tireleri boşlukla ayırıyor, güvenilir karşılaştırma vermiyor
+const dosyalar = fs.readdirSync(klasor).filter(f => /\.(pdf|epub|docx|odt|txt|cbz|cbr)$/i.test(f) && !ATLA.test(f) && (!parca || f.includes(parca))).sort();
 if (!dosyalar.length) { console.log("Belge bulunamadı: " + klasor); process.exit(1); }
 const sv = await sunucuBaslat(), tr = await chromium.launch();
 const sonuc = [];
