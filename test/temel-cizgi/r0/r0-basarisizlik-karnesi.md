@@ -18,8 +18,8 @@ Komutlar: `node test/r0/uret.js`, `node test/r0/karne-r0.js`, `node test/r0/alti
 | Aile | Belge | Doğru | Emin yanlış |
 |---|---|---|---|
 | Tek sütun düzyazı (kontrol) | 1 + 17 rastgele | **18** | 0 |
-| İki sütun | 3 + 19 rastgele | 14 | **8** |
-| Üç sütun | 1 + 14 rastgele + 1 | **0** | **16** |
+| İki sütun | 7 + 19 rastgele | **18** | **8** |
+| Üç sütun | 1 + 14 rastgele | **0** | **15** |
 | Tablo (tek sütunda) | 7 | 7 | 0 |
 | Tablo (dar sütunda ya da tuzak) | 5 | 3 | 2 |
 | Şiir | 7 | **0** | **7** |
@@ -35,12 +35,12 @@ Komutlar: `node test/r0/uret.js`, `node test/r0/karne-r0.js`, `node test/r0/alti
 ### 3.1 Sütunlar
 - **Tek sütun:** kusursuz (18/18).
 - **İki sütun:** A4'te 5/8, dar A5'te 9/11 rastgele belge doğru. Başarısızlarda cümlelerin %81 ila 97'si bütün kalıyor, yani bazı cümleler iki sütun arasında bölünüyor. Kenar kutusu olan belgelerde bozulma daha sık.
-- **Üç sütun:** **0/14 rastgele, 0/1 üç sütunlu belge.** Cümle bütünlüğü ortalama %20. Metin parçaları "tablo" sanılıp resme çevriliyor (14 üç sütunlu rastgele belgede toplam 23 yanlış resim). Yani üç sütunda motor fiilen çalışmıyor.
+- **Üç sütun:** **0/14 rastgele, 0/1 üç sütunlu belge.** Cümle bütünlüğü ortalama %20. Metin parçaları "tablo" sanılıp resme çevriliyor (14 üç sütunlu rastgele belgede toplam 23 yanlış resim; tuzak olarak koyduğum üç sütunlu düzyazı da tablo sanıldı). Yani üç sütunda motor fiilen çalışmıyor.
 
 ### 3.2 Tablolar
-- **Tek sütunda tablolar doğru işleniyor:** 12 tablonun 11'i bulundu, hiçbiri akan metne karışmadı, çizgili ve çizgisiz, dar ve geniş tablolarda da. Bu bölüm korunacak.
+- **Tablo bulma çalışıyor:** 10 tablonun 10'u bulundu (çizgili ve çizgisiz, dar ve geniş, tek ve çok tablolu belgelerde, dar sütundaki dahil). **Tek sütunda tablo yazısı akan metne hiç karışmadı.** Bu bölüm korunacak.
 - **Başlıklar ("Tablo 1. …") akan metinde kalıyor,** ayrı bir tablo listesi yok.
-- **Dar iki sütunda tablo:** tablonun sayıları metne karışıyor (8 sayıdan 2'si) ve 27 kelime kayboluyor.
+- **Dar iki sütundaki tablo:** tablo bulunuyor ama sayılarının bir kısmı da metne karışıyor (8 sayıdan 2'si) ve çevresindeki metinden 27 kelime kayboluyor.
 - **Üç sütunlu düzyazıda** metin yanlışlıkla tablo sanılıp resme çevriliyor (tuzak belge başarısız).
 
 ### 3.3 Şiir
