@@ -31,4 +31,13 @@ try:
     yerimi = say(r.outline)
 except Exception: pass
 
+# satır sonu tireleri birleştir: "yük-" + "selir" → "yükselir" (uygulama da böyle birleştirir)
+def birlestir(sat):
+    out = []
+    for x in sat:
+        if out and out[-1].endswith("-") and x[:1].islower(): out[-1] = out[-1][:-1] + x
+        else: out.append(x)
+    return out
+temiz = [birlestir(sat) for sat in temiz]
+
 print(json.dumps({"sayfa": N, "satirlar": temiz, "yerimi": yerimi, "sifreli": bool(r.is_encrypted)}, ensure_ascii=False))

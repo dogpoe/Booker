@@ -61,25 +61,36 @@ async function belgeKarnesi(tr, url, dosya) {
     const paras = dolu ? (await idbOku(sayfa, "books")).map(b => b.text).filter(Boolean).sort((a, b) => b.length - a.length)[0] : null;
     k.paragraf = paras ? paras.length : 0;
 
-    // Sayfa sayfa karşılaştırma
-    const sayfalar = [];
+    // Sayfa sayfa karşılaştırma. Uygulama bir paragrafı başladığı sayfaya yazar; paragraf sayfa sınırını aşınca kelimeler komşu sayfaya kayar.
+    // Bu yüzden 4 kelimelik dizilerle, komşu sayfaları da içeren bir pencerede karşılaştırılır (kayıp: PDF'te olup uygulamada olmayan; fazla: tersi).
+    const K = 4, gramlar = kel => { const g = []; for (let i = 0; i + K <= kel.length; i++) g.push(kel.slice(i, i + K).join(" ")); return g; };
+    const refKel = [], appKel = [], imgSay = [];
     for (let i = 1; i <= ref.sayfa; i++) {
-      const rs = ref.satirlar[i - 1] || [], refKel = kelimeler(rs.join(" "));
+      refKel.push(kelimeler((ref.satirlar[i - 1] || []).join(" ")));
       const bu = paras ? paras.filter(p => p.p === i) : [];
-      const appKel = kelimeler(bu.filter(p => p.c !== "img").map(p => p.t).join(" "));
-      const { eksik, fazla } = kelimeFarki(refKel, appKel);
-      const img = bu.filter(p => p.c === "img").length;
+      appKel.push(kelimeler(bu.filter(p => p.c !== "img").map(p => p.t).join(" ")));
+      imgSay.push(bu.filter(p => p.c === "img").length);
+    }
+    const pencere = (liste, i) => { const set = new Set(); for (let j = Math.max(0, i - 1); j <= Math.min(liste.length - 1, i + 1); j++) for (const g of gramlar(liste[j])) set.add(g); return set; };
+    const sayfalar = [];
+    for (let i = 0; i < ref.sayfa; i++) {
+      const rs = ref.satirlar[i] || [], img = imgSay[i];
+      const rg = gramlar(refKel[i]), ag = gramlar(appKel[i]);
+      const appPen = pencere(appKel, i), refPen = pencere(refKel, i);
+      const kayip = rg.length ? rg.filter(g => !appPen.has(g)).length / rg.length : 0;
+      const fazlalik = ag.length ? ag.filter(g => !refPen.has(g)).length / ag.length : 0;
       const siir = siirBenzeri(rs);
-      const normBu = new Set(bu.map(p => norm(p.t)));
+      const normBu = new Set((paras ? paras.filter(p => p.p === i + 1) : []).map(p => norm(p.t)));
       const dizeKorunma = siir ? rs.filter(s => normBu.has(norm(s))).length / rs.length : null;
-      const kayip = refKel.length ? eksik.length / refKel.length : 0, fazlalik = appKel.length ? fazla.length / appKel.length : 0;
       let karar, neden;
-      if (refKel.length < MIN_KELIME) { karar = "orijinal"; neden = img ? "sayfada yazı yok, resim/tablo" : "sayfada okunabilir yazı yok (taranmış ya da boş)"; }
-      else if (kayip > ESIK_KAYIP || fazlalik > ESIK_FAZLA) { karar = "orijinal"; neden = `metin güvenilmez (kayıp %${(kayip * 100).toFixed(0)}, fazla %${(fazlalik * 100).toFixed(0)})`; }
+      if (refKel[i].length < MIN_KELIME) { karar = "orijinal"; neden = img ? "sayfada yazı yok, resim/tablo" : "sayfada okunabilir yazı yok (taranmış ya da boş)"; }
+      else if (fazlalik > ESIK_FAZLA) { karar = "orijinal"; neden = `uygulama PDF'te olmayan sözcük/dizi üretiyor (fazla %${(fazlalik * 100).toFixed(0)}, kayıp %${(kayip * 100).toFixed(0)})`; }
+      else if (img && kayip > ESIK_KAYIP) { karar = "dikkat"; neden = `${img} tablo/şekil resim olarak gösteriliyor (yazısı aranamaz/işaretlenemez); resme dönen yazı sayfanın %${(kayip * 100).toFixed(0)}'i`; }
+      else if (kayip > ESIK_KAYIP) { karar = "orijinal"; neden = `metin eksik/karışık (kayıp %${(kayip * 100).toFixed(0)}, fazla %${(fazlalik * 100).toFixed(0)})`; }
       else if (siir && dizeKorunma < ESIK_SIIR) { karar = "orijinal"; neden = `şiir benzeri sayfa: dizelerin %${((1 - dizeKorunma) * 100).toFixed(0)}'i birleşiyor`; }
-      else if (img) { karar = "dikkat"; neden = `${img} tablo/şekil resim olarak gösteriliyor, yazısı aranamaz/işaretlenemez`; }
+      else if (img) { karar = "dikkat"; neden = `${img} tablo/şekil resim olarak gösteriliyor`; }
       else { karar = "rahat"; neden = ""; }
-      sayfalar.push({ no: i, karar, neden, kelime: refKel.length, kayipOran: +kayip.toFixed(3), fazlaOran: +fazlalik.toFixed(3), img, siirBenzeri: siir, dizeKorunma: dizeKorunma == null ? null : +dizeKorunma.toFixed(2) });
+      sayfalar.push({ no: i + 1, karar, neden, kelime: refKel[i].length, kayipOran: +kayip.toFixed(3), fazlaOran: +fazlalik.toFixed(3), img, siirBenzeri: siir, dizeKorunma: dizeKorunma == null ? null : +dizeKorunma.toFixed(2) });
     }
     k.sayfalar = sayfalar;
     const say = x => sayfalar.filter(s => s.karar === x).length;
