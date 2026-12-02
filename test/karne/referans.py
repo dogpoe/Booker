@@ -17,11 +17,13 @@ def sayfa_no_mu(s): return bool(re.fullmatch(r"[\divxlcdm.\-– ]{1,8}", s.lower
 
 N = len(sayfalar)
 esik = max(2, int(0.3 * N)) if N >= 3 else 99
+KENAR = 2   # sayfa başlığı/altlığı yalnız sayfanın ilk/son KENAR satırında aranır (gövde metni tekrar etse de silinmez)
+def kenar_mi(sat, i): return i < KENAR or i >= len(sat) - KENAR
 tekrar = collections.Counter()
 for sat in sayfalar:
-    for k in set(anahtar(s) for s in sat): tekrar[k] += 1
+    for k in set(anahtar(s) for i, s in enumerate(sat) if kenar_mi(sat, i)): tekrar[k] += 1
 # uygulamanın bilerek ayıkladığı sayfa başlığı/altlığı/numarası: kayıp sayılmaz
-temiz = [[s for s in sat if not sayfa_no_mu(s) and tekrar[anahtar(s)] < esik] for sat in sayfalar]
+temiz = [[s for i, s in enumerate(sat) if not (kenar_mi(sat, i) and (sayfa_no_mu(s) or tekrar[anahtar(s)] >= esik)) and not sayfa_no_mu(s)] for sat in sayfalar]
 
 yerimi = 0
 try:
