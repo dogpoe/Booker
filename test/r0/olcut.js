@@ -20,7 +20,7 @@ export function duzyaziOlc(T, paras) {
   const { eksik, fazla } = kelimeFarki(dogruKelime, capSil(ak.flatMap(p => kelimeler(p.t))));
   // cümle bütünlüğü ve sırası (ana akış: "serbest" kutu/çıkarma söz hariç sırada sayılır)
   let toplam = 0, bulunan = 0; const konumlar = [];
-  for (const b of T.okumaSirasi) { if (b.tip === "siir") continue;
+  for (const b of T.okumaSirasi) { if (b.tip === "siir" || (b.tip === "liste" && /\.{4,}/.test(b.metin)) || (b.tip === "baslik" && T.dizin && T.dizin.icindekiler)) continue;   // başlıklar içindekilerde de geçer: ilk geçtikleri yer yanıltır   // noktalı içindekiler satırları cümle sayılmaz
     for (const c of cumleler(b.metin)) { toplam++; const i = metin.indexOf(norm(c)); if (i >= 0) { bulunan++; if (!b.serbest) konumlar.push(i); } } }
   const sirali = konumlar.length ? lis(konumlar) / konumlar.length : 1;
   // paragraf bütünlüğü: doğru paragrafın tamamı uygulamanın TEK bir paragrafında, kesintisiz duruyor mu

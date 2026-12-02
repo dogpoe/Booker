@@ -199,6 +199,7 @@ for (const d of belgeler) {
     const sorg = T.basliklar.map(b => b.metin), bul = JSON.parse(execFileSync("python3", ["-I", path.join(kok, "sayfa-bul.py"), path.join(cikti, d.ad + ".pdf"), JSON.stringify(sorg)]).toString());
     T.basliklar.forEach((b, i) => b.sayfa = bul[i]); T.bolumler = T.basliklar.filter(b => b.duzey === 1);
     T.dizin.yerimiOgeleri = d.dizin.bolumler.map(b => ({ ad: b.metin, duzey: b.duzey, sayfa: (T.basliklar.find(x => x.metin === b.metin) || {}).sayfa }));
+    for (const o of T.okumaSirasi) if (o.tip === "liste") for (const b of d.bloklar) if (b.t === "liste") o.metin = b.maddeler.join(" ");   // doğru cevap: yer tutucular gerçek numaralarla
     T.dizin.icindekilerBasiliSayfa = Object.fromEntries(T.basliklar.map(b => [b.metin, (b.sayfa || 1) - 1]));
     fs.writeFileSync(path.join(cikti, d.ad + ".dogru.json"), JSON.stringify(T, null, 1)); } } finally { await tr2.close(); } }
 console.log(`${belgeler.length} belge üretildi: ` + Object.entries(belgeler.reduce((a, d) => (a[d.aile] = (a[d.aile] || 0) + 1, a), {})).map(([k, v]) => `${k}=${v}`).join(", "));

@@ -43,3 +43,15 @@ Durumlar: `geçti`, `kaldı`, `test-hatası` (testin kendisi çöktü; uygulama 
 - Dokunmatik hareketler (iki parmakla büyütme, sayfayı tutup çevirme, uzun basma) gerçek telefondaki gibi denenemez; elle kontrol listesi gerekir.
 - `.cbr` için RAR dosyası üretilemiyor; telifsiz küçük bir örnek verilirse `belgeler/cikti/cizgi-roman.cbr` olarak konup test edilir.
 - Ekran görüntüleri yalnız aynı ortamda (aynı tarayıcı ve yazı tipleri) karşılaştırılabilir.
+
+## R0 (okuma motoru karnesi)
+
+`test/r0/` altında, makine tarafından üretilmiş doğru cevaplarıyla 91 sınama belgesi, ölçüt modülü, karne aracı ve eski veri altın kaydı vardır.
+
+```
+node test/r0/uret.js                   # belgeleri ve doğru cevapları üretir (tohumlu, her seferinde aynı)
+node test/r0/karne-r0.js               # mevcut motorun karnesi → test/temel-cizgi/r0/r0-karne.json (~15 dk)
+node test/r0/altin.js uret|dogrula     # eski veri altın kaydı: üret / yeni motorla doğrula
+```
+
+Sade rapor: `test/temel-cizgi/r0/r0-basarisizlik-karnesi.md`.
