@@ -167,6 +167,7 @@ export async function pikselFarki(tr, a, b) {
 
 // Bir araç düğmesine basar. Kalem seçiliyken öteki araçlar gizlenir (uygulamanın tasarımı); önce seçili kalem bırakılır.
 export async function aracSec(sayfa, secici) {
+  if (await sayfa.isVisible("#panel")) { await sayfa.keyboard.press("Escape"); await bekle(300); if (await sayfa.isVisible("#panel")) { await tikla(sayfa, "#btnAa"); await bekle(300); } }   // açık Aa paneli tıklamayı engeller
   for (let k = 0; k < 3 && !(await sayfa.isVisible(secici)); k++) {
     const basili = sayfa.locator('#tools .tool[aria-pressed="true"]');
     if (await basili.count() && await basili.first().isVisible()) await basili.first().click(); else await araclariAc(sayfa);
