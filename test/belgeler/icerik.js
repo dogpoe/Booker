@@ -2,7 +2,7 @@
 // Her belge "bloklar" listesidir; hem belgeyi üretmek hem de "doğru cevabı" (beklenen yapı) çıkarmak için kullanılır.
 // Blok türleri: baslik (seviye), paragraf (hizalama), dize (şiir satırları), alinti, dipnot, madde
 
-const LOREM = [
+export const LOREM = [
   "Kıyıdaki eski değirmenin çarkı, o yıl nehir taştığında bir daha dönmedi. Köylüler bunu uğursuzluk saydı; yalnızca çocuk Ayşe, çarkın sustuğu günden beri suyun sesini daha iyi duyduğunu söylerdi.",
   "Sabah erkenden yola çıkan Mehmet, çayırlığın ortasında durup uzun uzun gökyüzüne baktı. Bulutlar doğudan batıya doğru ağır ağır akıyor, şehrin çan sesleri ise rüzgârla birlikte dağılıyordu. Ağzında tuhaf bir tat vardı; ğ, ş, ı, ö, ü ve ç harflerinin hepsini içeren o eski türküyü mırıldandı.",
   "Akşama doğru köye vardığında kapılar kapanmış, bacalardan ince dumanlar yükselmeye başlamıştı. Muhtarın evinin önünde toplanan kalabalık, kimsenin anlamadığı bir şeyi tartışıyordu. Mehmet kalabalığa karışmadı; ahırın yanındaki taş sıraya oturup beklemeyi seçti.",
