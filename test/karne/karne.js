@@ -18,7 +18,8 @@ const ciktiDizini = path.resolve(al("--cikti") || path.join(kok, "cikti"));
 fs.mkdirSync(ciktiDizini, { recursive: true });
 
 // Karar eşikleri (rapordaki "kural" bölümünde sade dille açıklanır)
-const ESIK_KAYIP = 0.03, ESIK_FAZLA = 0.03, ESIK_SIIR = 0.9, MIN_KELIME = 5;
+// %4'ün altı: fark yok sayılır; %4-%10: "küçük fark" (referans aracın kendi payı ~%6'ya kadar çıkabiliyor); %10 üstü: metin güvenilmez
+const ESIK_KUCUK = 0.04, ESIK_KAYIP = 0.10, ESIK_FAZLA = 0.10, ESIK_SIIR = 0.9, MIN_KELIME = 5;
 
 function referans(dosya) {
   return JSON.parse(execFileSync("python3", ["-I", path.join(kok, "referans.py"), dosya], { maxBuffer: 1 << 29 }).toString());
@@ -26,7 +27,7 @@ function referans(dosya) {
 
 // Referans satırlarından "şiir benzeri sayfa" tahmini: çok sayıda kısa satır
 function siirBenzeri(satirlar) {
-  if (satirlar.length < 6) return false;
+  if (satirlar.length < 6 || satirlar.length > 32) return false;   // sütunlu sayfalarda satır sayısı 45-70, şiir sayfalarında genelde azdır (tahmin)
   const u = satirlar.map(s => s.length).sort((a, b) => a - b), med = u[Math.floor(u.length / 2)];
   return med < 42 && satirlar.filter(s => s.length < 55).length / satirlar.length > 0.8;
 }
@@ -97,6 +98,7 @@ async function belgeKarnesi(tr, url, dosya) {
       else if (kayip > ESIK_KAYIP) { karar = "orijinal"; neden = `metin eksik/karışık (kayıp %${(kayip * 100).toFixed(0)}, fazla %${(fazlalik * 100).toFixed(0)})`; }
       else if (siir && dizeKorunma < ESIK_SIIR) { karar = "orijinal"; neden = `şiir benzeri sayfa: dizelerin %${((1 - dizeKorunma) * 100).toFixed(0)}'i birleşiyor`; }
       else if (img) { karar = "dikkat"; neden = `${img} tablo/şekil resim olarak gösteriliyor`; }
+      else if (kayip > ESIK_KUCUK || fazlalik > ESIK_KUCUK) { karar = "dikkat"; neden = `küçük metin farkı (kayıp %${(kayip * 100).toFixed(0)}, fazla %${(fazlalik * 100).toFixed(0)}); ölçüm payı olabilir, gözle kontrol önerilir`; }
       else { karar = "rahat"; neden = ""; }
       sayfalar.push({ no: i + 1, karar, neden, ornek, kelime: refKel[i].length, kayipOran: +kayip.toFixed(3), fazlaOran: +fazlalik.toFixed(3), img, siirBenzeri: siir, dizeKorunma: dizeKorunma == null ? null : +dizeKorunma.toFixed(2) });
     }
