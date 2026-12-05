@@ -15,13 +15,13 @@
 <meta name="apple-mobile-web-app-title" content="BibloSofya">
 <link rel="manifest" href="manifest.webmanifest?v=69">
 <link rel="stylesheet" href="yazi/fonts.css">
-<link rel="icon" type="image/png" sizes="32x32" href="simge/k-favicon-32.png?v=68">
-<link rel="icon" type="image/png" sizes="192x192" href="simge/k-simge-192.png?v=68">
-<link rel="apple-touch-icon" href="simge/k-apple-touch-icon.png?v=68">
-<link rel="apple-touch-icon" sizes="180x180" href="simge/k-apple-touch-icon.png?v=68">
-<link rel="apple-touch-icon" sizes="167x167" href="simge/k-apple-touch-icon-167.png?v=68">
-<link rel="apple-touch-icon" sizes="152x152" href="simge/k-apple-touch-icon-152.png?v=68">
-<link rel="apple-touch-icon" sizes="120x120" href="simge/k-apple-touch-icon-120.png?v=68">
+<link rel="icon" type="image/png" sizes="32x32" href="simge/bs-favicon-32.png?v=69">
+<link rel="icon" type="image/png" sizes="192x192" href="simge/bs-simge-192.png?v=69">
+<link rel="apple-touch-icon" href="simge/bs-apple-touch-icon.png?v=69">
+<link rel="apple-touch-icon" sizes="180x180" href="simge/bs-apple-touch-icon.png?v=69">
+<link rel="apple-touch-icon" sizes="167x167" href="simge/bs-apple-touch-icon-167.png?v=69">
+<link rel="apple-touch-icon" sizes="152x152" href="simge/bs-apple-touch-icon-152.png?v=69">
+<link rel="apple-touch-icon" sizes="120x120" href="simge/bs-apple-touch-icon-120.png?v=69">
 <style>
 /* Layout: library shelf, then an immersive reading stage; bars float over the page and hide while reading.
    Three views: "Sayfa" turns PDF pages like paper, "Kaydır" stacks them vertically, "Yazı" reflows the text.
@@ -157,21 +157,9 @@ button{font:inherit;color:inherit}
 .yhead[aria-expanded="false"] svg{transform:rotate(-90deg)}
 .nrate{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px max(14px,var(--sl)) 0;flex:none;min-height:44px}
 .nrate .rrow{display:flex;align-items:center;gap:12px}
-.feels{display:flex;flex-direction:column;gap:6px}.fq{font-size:13px;color:var(--ink-soft);font-weight:600}
 .flist{display:flex;gap:8px;flex-wrap:nowrap}
 /* phone: the chosen face large above the rows, its name beside it; wide screen: large beside the rows */
-.fbody{display:flex;flex-direction:column;gap:10px}.frows{display:flex;flex-direction:column;gap:6px;flex:none}
-.fbig{order:-1;display:flex;align-items:center;gap:14px}
-.fbigimg{width:104px;height:104px;flex:none;border-radius:22%;display:block;box-shadow:0 8px 22px -10px var(--shadow);animation:fpop .2s ease-out}
-.fbigt{font:700 19px/1.25 var(--f-ui);color:var(--ink)}
-@media (min-width:600px){.fbody{flex-direction:row;align-items:center;gap:22px}.fbig{order:0;flex-direction:column;gap:8px}.fbigimg{width:170px;height:170px}.fbigt{font-size:15px;text-align:center}}
 @keyframes fpop{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:1}}
-@media (max-width:460px){.flist{gap:5px}.feel{width:42px;height:42px;border-radius:11px}}
-@media (max-width:360px){.feel{width:36px;height:36px;border-radius:10px}}
-.feel{width:48px;height:48px;padding:0;border:2px solid transparent;border-radius:13px;overflow:hidden;background:none;cursor:pointer;opacity:.6;transition:transform .15s,opacity .15s}
-.feel[aria-pressed="true"]{opacity:1;border-color:var(--accent);transform:scale(1.08)}
-.feel:hover{opacity:.9}.feelimg{width:100%;height:100%;display:block}
-.feelmini{width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:4px;display:inline-block}
 .nrate .ratego{align-self:flex-start;border:0;background:none;color:var(--accent);font-weight:600;font-size:15px;padding:6px 0;cursor:pointer}
 .nrate .rl{font-size:13px;color:var(--ink-soft);font-weight:600}
 .nrate input[type=range]{flex:1;min-width:0;max-width:300px;accent-color:var(--accent);height:30px}
@@ -251,6 +239,7 @@ button{font:inherit;color:inherit}
 
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border-radius:10px;border:1px solid var(--rule);background:var(--desk);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;opacity:.85}
 .nav:hover{opacity:1}.nav:disabled{opacity:.3;cursor:default}
+.app.reading .bar,.foot,.tools,.panel,.nav{zoom:var(--uik,1)}   /* PROTOTİP: arayüz ölçeği (bkz. applyUiScale) */
 .nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 .nav.prev{left:max(12px,var(--sl))}.nav.next{right:max(12px,var(--sr))}
 @media (max-width:760px),(pointer:coarse){.nav{display:none}}
@@ -375,6 +364,15 @@ button{font:inherit;color:inherit}
 .tcols p,.tcol p{position:relative}
 .pnote{position:absolute;left:0;width:100%;overflow:visible;pointer-events:none}
 .pnote path{pointer-events:visibleStroke}
+.mpage{font:600 12.5px var(--f-ui);color:var(--ink-soft);letter-spacing:.04em;text-transform:uppercase;margin:16px 0 2px}
+.mrow2{grid-template-columns:1fr auto}
+.mrow2 .qt{font:16px/1.6 var(--f-book);display:block;-webkit-line-clamp:unset;overflow:visible}
+.qs-hl{background:linear-gradient(transparent 0,transparent 0),var(--mcb);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:1px 2px;border-radius:3px}
+.qs-ul{text-decoration:underline;text-decoration-color:var(--mc);text-decoration-thickness:2px;text-underline-offset:4px}
+.qs-st{text-decoration:line-through;text-decoration-color:var(--mc);text-decoration-thickness:2px}
+.mthumb{min-height:56px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--desk-2);max-width:420px}
+.mthumb img{display:block;width:100%;height:auto}
+.mcap{font-size:12.5px;color:var(--ink-soft);margin-top:4px}
 .mrow .qn{font:14px/1.4 var(--f-ui);color:var(--accent);margin-top:4px;white-space:pre-wrap}
 .mact{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
 .mact .btn{display:inline-flex;align-items:center;gap:6px}
@@ -382,6 +380,8 @@ button{font:inherit;color:inherit}
 .sheet .mq{font:15px/1.4 var(--f-book);color:var(--ink-soft);margin:0 0 10px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .pop{flex-direction:column;align-items:stretch;max-width:min(340px,calc(100vw - 16px));min-width:0}
 .poprow{display:flex;gap:2px}
+.popwarn{padding:6px 10px 8px;font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.78);max-width:300px;white-space:normal}
+.popwarn.fn{color:#ffd48a}
 .popnote{display:flex;gap:8px;align-items:flex-start;padding:8px 10px 6px;font-size:14px;line-height:1.4;white-space:pre-wrap;border-bottom:1px solid rgba(255,255,255,.15)}
 .popnote b,.nbig{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--hot,#9B1B35);color:#fff;font:700 12px system-ui,sans-serif}
 .nbw{display:inline-block;width:0;height:0;position:relative;vertical-align:baseline}
@@ -413,6 +413,7 @@ button{font:inherit;color:inherit}
 .tcols p:not(.fn) + p.fn,.tcol p:not(.fn) + p.fn{margin-top:.9em;padding-top:.45em;border-top:1px solid var(--ps,#bbb);border-image:linear-gradient(90deg,var(--ps,#bbb) 0 30%,transparent 30%) 1}
 .tcols p.fn + p:not(.fn),.tcol p.fn + p:not(.fn){margin-top:.8em}
 </style>
+<link rel="stylesheet" href="tema/tema.css?v=12">
 </head>
 <body>
 <div class="app" id="app">
@@ -420,8 +421,10 @@ button{font:inherit;color:inherit}
     <button class="icon-btn" id="btnLib" aria-label="Kitaplığa dön" hidden>
       <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl">Kitaplık</span>
     </button>
-    <div class="brand" id="brand"><span class="bw">Biblo<b>Sofya</b></span><span class="tagline">Oku. Not al. Puanla. Paylaş.</span></div>
+    <div class="brand" id="brand"><span class="topname">BibloSofya</span></div>
     <div class="title" id="bookTitle"></div>
+    <button class="icon-btn" id="btnAm" aria-label="Küçült" title="Küçült" hidden><span class="aa"><small>A</small>−</span></button>
+    <button class="icon-btn" id="btnAp" aria-label="Büyüt" title="Büyüt" hidden><span class="aa">A+</span></button>
     <button class="icon-btn" id="btnAa" aria-expanded="false" aria-controls="panel" aria-label="Görünüm ve yazı boyutu" title="Görünüm ve yazı boyutu" hidden><span class="aa"><small>A</small>A</span></button>
     <button class="icon-btn" id="btnTema" aria-label="Gece / gündüz" title="Gece / gündüz"><svg viewBox="0 0 24 24" id="temaIcon"></svg></button>
     <button class="icon-btn" id="btnFull" aria-label="Tam ekran" title="Tam ekran" hidden>
@@ -455,6 +458,13 @@ button{font:inherit;color:inherit}
         <button data-size="3" aria-label="Çok büyük"><span style="font-size:26px">A</span></button>
       </div>
     </div>
+    <div id="widthRow" hidden>
+      <h3>Tek sayfada</h3>
+      <div class="seg two" role="group" aria-label="Tek sayfanın boyutu">
+        <button data-wid="tum">Tüm sayfa</button>
+        <button data-wid="genis">Sayfa genişliği</button>
+      </div>
+    </div>
     <div id="landRow">
       <h3>Yatayda</h3>
       <div class="seg two" role="group" aria-label="Yatay ekranda sayfa">
@@ -482,6 +492,7 @@ button{font:inherit;color:inherit}
 
   <main class="library" id="library">
     <div class="lib-inner">
+      <div class="hero" id="hero"></div>
       <div class="install" id="installBox" hidden>
         <p id="installText">BibloSofya'yı ana ekrana ekle; simgesinden tam ekran açılsın.</p>
         <button class="btn" id="btnInstall" hidden>Uygulamayı yükle</button>
@@ -493,13 +504,14 @@ button{font:inherit;color:inherit}
       <section>
         <div class="shelf-head" id="libHead">
           <h2 class="shelf-h">Raftakiler</h2>
-          <div class="seg mini" role="group" aria-label="Kitaplık görünümü">
+          <div class="lhr"><button class="btn small ghost" id="btnShelves">Raflar</button><div class="seg mini" role="group" aria-label="Kitaplık görünümü">
             <button data-lib="raf">Raf</button>
             <button data-lib="liste">Liste</button>
-          </div>
+          </div></div>
         </div>
         <div class="ask" id="ask" hidden></div>
         <div class="dhead" id="libDHead" hidden></div>
+        <div class="lfilter" id="libFilter" hidden></div>
         <input type="search" class="lsearch" id="libSearch" placeholder="Kitap ara" aria-label="Kitap ara" hidden>
         <div id="shelf"></div>
       </section>
@@ -580,9 +592,20 @@ button{font:inherit;color:inherit}
           <input id="editName" type="text" autocomplete="off">
           <label>Rengi</label>
           <div class="ecolors" id="editColors"></div>
+          <label for="editShelf">Rafı</label>
+          <select id="editShelf"></select>
         </div>
       </div>
       <div class="eact"><button class="btn ghost" id="editCancel">Vazgeç</button><button class="btn" id="editSave">Kaydet</button></div>
+    </div>
+  </div>
+
+  <div class="veil2" id="shelfMgr" hidden>
+    <div class="sheet" role="dialog" aria-label="Raflar">
+      <h3>Raflarım</h3>
+      <p class="smnote">Rafları konuna göre sen ayır: adını yaz, rengini seç.</p>
+      <div class="smlist" id="smList"></div>
+      <div class="eact"><button class="btn ghost" id="smAdd">+ Yeni raf</button><button class="btn" id="smDone">Bitti</button></div>
     </div>
   </div>
 
@@ -655,7 +678,7 @@ function tx(store,mode,fn){return new Promise((res,rej)=>{if(!idb)return res(nul
 const store=name=>({all:()=>tx(name,"readonly",s=>s.getAll()).then(r=>r||[]).catch(()=>[]),get:k=>tx(name,"readonly",s=>s.get(k)).catch(()=>null),put:b=>tx(name,"readwrite",s=>s.put(b)).catch(()=>null),del:k=>tx(name,"readwrite",s=>s.delete(k)).catch(()=>null)});
 const books=store("books"),ekler=store("ekler"),metas=store("raf");
 // the shelf reads only these small records; a PDF is loaded when its book is opened
-const META_KEYS=["key","kind","name","pages","addedAt","color","ph","ar","userColor","rating","feel","finishedAt","state"];
+const META_KEYS=["key","kind","name","pages","addedAt","color","ph","ar","userColor","rating","feel","finishedAt","state","shelf"];
 function metaOf(r){const m={};for(const k of META_KEYS)if(r[k]!==undefined)m[k]=r[k];return m}
 async function migrateMeta(){if(!idb||LS.get("raf-tasindi",false))return;
   const list=await new Promise(res=>{const out=[];try{const c=idb.transaction("books","readonly").objectStore("books").openCursor();
@@ -704,6 +727,7 @@ let land=LS.get("yatay",isTablet?"cift":"tek");
 const landOn=()=>landQ.matches&&innerHeight<innerWidth;
 const picBook=()=>{try{return!!(cur&&cur.pic)}catch{return false}};   // a PDF made of pictures: comics, scanned pages
 let landPic=LS.get("yatayresim","cift");
+let genis=LS.get("sayfagenis","tum")==="genis";   // PROTOTİP: tek sayfa orijinal, fareli bilgisayar: "tum" = sayfanın tamamı pencerede, "genis" = sayfa genişliği pencereyi doldurur
 const landNow=()=>picBook()?landPic:land;
 const pdfBook=()=>{try{return!cur||!cur.kind||cur.kind==="pdf"}catch{return true}};   // (cur is declared further down)
 const faceNow=()=>!pdfBook()&&face==="orijinal"?bookFont:face;   // Word, EPUB … have no printed page to show
@@ -728,7 +752,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 
 /* library: books stand closed on line shelves (spines out) or show as a list with progress */
 const shelf=$("shelf"),ask=$("ask");
-let libView=LS.get("kitaplikgorunum","raf"),libGroup=null,libQuery="",libSort=LS.get("bitensira","son");
+let libView=LS.get("kitaplikgorunum","raf"),libGroup=null,libQuery="",libSort=LS.get("bitensira","son"),libStatus=LS.get("kitapliksirasi","hepsi"),libShelf=null;
 async function makeCover(doc){try{const pg=await doc.getPage(1);const v=pg.getViewport({scale:1});const sc=300/v.width;const vp=pg.getViewport({scale:sc});
   const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
   await pg.render({canvasContext:ctx,viewport:vp}).promise;
@@ -754,12 +778,16 @@ const fmtRate=v=>String(v).replace(".",",");
 const GROUPS=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenler"]];
 // a new book goes to "Okuyorum"; only the reader moves it to "Okunacaklar" (from the book's menu)
 function stateOf(b){return b.state||(b.finishedAt?"bitti":"okunuyor")}
-// how the book made the reader feel: six faces of the goddess
-const FEELS=["Kalbim taşa döndü","Meraklandım","Öfkelendim","Aşık oldum","Üzüldüm","Çok güldüm"];
-// faces 1–6: the goddess, 7–12: the god (silver medallions); the same six feelings in the same order
-const feelName=n=>FEELS[(n-1)%6]||"";
-const feelOk=n=>n>=1&&n<=12;
-function feelImg(n,cls){const i=document.createElement("img");i.src="simge/his-"+n+".webp";i.alt=feelName(n);i.title=feelName(n);i.className=cls||"feelmini";i.decoding="async";return i}
+const STATES=[["okunuyor","Okuyorum"],["sirada","Okunacaklar"],["bitti","Bitenler"]];
+// subject shelves the reader makes: {id,name,color}; a book without one sits on "Genel"
+const RAF_RENK=["#B3135F","#7A1247","#EE7A2E","#D8A93B","#6F7A2E","#2D7E73","#3F73B7","#A06A3C","#5C5F66"];
+const GENEL={id:"genel",name:"Genel",color:"#5C5F66"};
+const myShelves=()=>LS.get("raflar",[]);
+const spanOf=sh=>sh.p||(sh.w>=6?3:sh.w>=3?2:sh.w===2?1:3); // parts of a row: 1, 2 or 3 (older saves used "w" in 6 columns)
+const allShelves=()=>myShelves().concat([GENEL]);
+const shelfOf=b=>myShelves().some(x=>x.id===b.shelf)?b.shelf:"genel";
+const shelfById=id=>allShelves().find(x=>x.id===id)||GENEL;
+async function setShelf(b,id){const m=(await metas.get(b.key))||metaOf(b);if(id==="genel")delete m.shelf;else m.shelf=id;await metas.put(m);toast("“"+shelfById(id).name+"” rafına kondu.")}
 function progressText(b,L){const st=stateOf(b);if(st==="bitti")return"Bitti"+(b.rating?" · "+fmtRate(b.rating):"");
   return(!L.started?"Yeni":"%"+L.pct)+(b.rating?" · "+fmtRate(b.rating):"")}
 // shelf order the reader chose; books not in it yet come first, newest first
@@ -772,12 +800,12 @@ function saveOrder(box){const keys=[...box.querySelectorAll(".vol")].map(v=>v.da
   const order=LS.get("rafsira",[]).filter(k=>k);for(const k of keys)if(!order.includes(k))order.push(k);
   const slots=[];order.forEach((k,i)=>{if(set.has(k))slots.push(i)});keys.forEach((k,j)=>{order[slots[j]]=k});LS.set("rafsira",order)}
 function volEl(b){const L=bookLook(b);const v=document.createElement("button");v.className="vol";v.dataset.key=b.key;
-  v.setAttribute("aria-label",b.name+", "+progressText(b,L)+(feelOk(b.feel)?", "+feelName(b.feel):""));
+  v.setAttribute("aria-label",b.name+", "+progressText(b,L));
   const w=Math.round(Math.min(58,Math.max(34,30+(b.pages||100)/12))),h=150; // every spine stands the same height; only its thickness follows the page count
   v.style.setProperty("--w",w+"px");v.style.setProperty("--h",h+"px");v.style.setProperty("--c",L.col);v.style.setProperty("--fg",L.fg);
   const slot=document.createElement("div");slot.className="slot";
   const sp=document.createElement("div");sp.className="spine";const st=document.createElement("span");st.className="st";st.textContent=b.name;sp.append(st);slot.append(sp);
-  const pc=document.createElement("div");pc.className="pct";pc.textContent=progressText(b,L);if(feelOk(b.feel))pc.prepend(feelImg(b.feel));
+  const pc=document.createElement("div");pc.className="pct";pc.textContent=progressText(b,L);
   v.append(slot,pc);
   if(stateOf(b)==="okunuyor"&&L.pct>0){const r=document.createElement("i");r.className="rib";v.append(r)}
   bindVol(v,b);return v}
@@ -819,26 +847,26 @@ function moveDrag(e){const d=drag;d.g.style.left=e.clientX+"px";d.g.style.top=e.
 function endDrag(e){const d=drag;drag=null;d.g.remove();d.v.classList.remove("moving");
   setTimeout(()=>{delete d.v.dataset.skip},350);
   d.box.classList.remove("dropto");
-  if(d.moved){saveOrder(d.box);const to=d.box.dataset.group;if(to&&to!==d.from.dataset.group&&to!==stateOf(d.b))setState(d.b,to);else if(to&&to!==d.from.dataset.group)renderShelf()}
+  if(d.moved){saveOrder(d.box);const to=d.box.dataset.group;if(to&&to!==d.from.dataset.group)setShelf(d.b,to).then(renderShelf)}
   else if(e)askRemove(d.b,true)}
-document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
+document.addEventListener("touchmove",e=>{if(drag||sdrag)e.preventDefault()},{passive:false});
 // while a book is carried, follow the finger over the whole page (moving the book in the shelf drops pointer capture)
 document.addEventListener("pointermove",e=>{if(drag)moveDrag(e)});
 document.addEventListener("pointerup",e=>{if(drag)endDrag(e)});
 document.addEventListener("pointercancel",()=>{if(drag)endDrag(null)});
-async function setState(b,st){const m=(await metas.get(b.key))||metaOf(b);
+const STLAB={okunuyor:"Şu an okuyorum",bitti:"Bitti",sirada:"Henüz okumadım"},STNEXT={okunuyor:"bitti",bitti:"sirada",sirada:"okunuyor"},STMSG={okunuyor:"şu anda okuyorum",bitti:"bitti",sirada:"henüz okumadım"};
+async function setState(b,st,quiet){const m=(await metas.get(b.key))||metaOf(b);
   if(st==="bitti"){m.state="bitti";m.finishedAt=m.finishedAt||Date.now()}else{m.state=st==="sirada"?"sirada":"okunuyor";delete m.finishedAt}
-  toast(st==="bitti"?"Bitenler rafına kondu.":st==="sirada"?"Okunacaklar rafına kondu.":"Okuyorum rafına kondu.")
+  if(!quiet)toast(st==="bitti"?"Bitenler rafına kondu.":st==="sirada"?"Okunacaklar rafına kondu.":"Okuyorum rafına kondu.")
   await metas.put(m);renderShelf()}
 function askRemove(b,held){ask.textContent="";const sp=document.createElement("span");sp.textContent="“"+b.name+"”";
   // the finger lifted at the end of a long press must not press a button of the menu that just appeared under it
   const opened=held?Date.now():0;
   const mk=(cls,txt,fn)=>{const x=document.createElement("button");x.className="btn small "+cls;x.textContent=txt;x.addEventListener("click",e=>{if(Date.now()-opened<450){e.preventDefault();return}fn(e)});return x};
-  const done=stateOf(b)==="bitti";
   ask.append(sp,
     mk("","Düzenle",()=>{ask.hidden=true;editBook(b)}),
-    mk("ghost",done?"Yeniden oku":"Bitti olarak işaretle",()=>{ask.hidden=true;setState(b,done?"okunuyor":"bitti")}),
-    stateOf(b)==="sirada"?mk("ghost","Okuyorum'a taşı",()=>{ask.hidden=true;setState(b,"okunuyor")}):mk("ghost","Okunacaklara koy",()=>{ask.hidden=true;setState(b,"sirada")}),
+    mk("ghost","Durum: "+STLAB[stateOf(b)],async()=>{const nx=STNEXT[stateOf(b)];await setState(b,nx,true);
+      toast("Bu belge "+STMSG[nx]+" olarak işaretlendi.");const m=await metas.get(b.key);if(m)askRemove({...b,...m,pos:b.pos})}),
     mk("danger","Raftan kaldır",async()=>{ask.hidden=true;const rec=await books.get(b.key),m=await metas.get(b.key);await books.del(b.key);await metas.del(b.key);renderShelf();
       toast("Kitap raftan kaldırıldı.",{label:"Geri getir",fn:async()=>{if(rec)await books.put(rec);if(m)await metas.put(m);renderShelf()}})}),
     mk("ghost","Vazgeç",()=>{ask.hidden=true}));
@@ -856,8 +884,9 @@ function editBook(b){const dlg=$("edit");let chosen=b.userColor||null;
   auto.style.background=calm(b.color||"#5C5F66");auto.addEventListener("click",()=>{chosen=null;paint()});sw.append(auto);
   for(const c of EDIT_COLORS){const x=document.createElement("button");x.className="sw";x.dataset.c=c;x.style.background=c;x.setAttribute("aria-label","Renk");x.addEventListener("click",()=>{chosen=c;paint()});sw.append(x)}
   name.oninput=paint;
+  const ssel=$("editShelf");ssel.textContent="";for(const x of allShelves()){const o=document.createElement("option");o.value=x.id;o.textContent=x.name;ssel.append(o)}ssel.value=shelfOf(b);
   $("editSave").onclick=async()=>{const nm=name.value.replace(/\s+/g," ").trim();if(!nm){name.focus();return}
-    const m=(await metas.get(b.key))||metaOf(b);m.name=nm;if(chosen)m.userColor=chosen;else delete m.userColor;await metas.put(m);
+    const m=(await metas.get(b.key))||metaOf(b);m.name=nm;if(chosen)m.userColor=chosen;else delete m.userColor;if(ssel.value==="genel")delete m.shelf;else m.shelf=ssel.value;await metas.put(m);
     if(cur&&cur.key===b.key){cur.name=nm;cur.meta=m;$("bookTitle").textContent=nm}
     dlg.hidden=true;renderShelf()};
   $("editCancel").onclick=()=>{dlg.hidden=true};
@@ -868,7 +897,6 @@ function rowEl(b){const L=bookLook(b);const r=document.createElement("div");r.cl
   const st=stateOf(b),rate=b.rating?" · ★ "+fmtRate(b.rating):"";
   r.querySelector(".mt").textContent=st==="bitti"?"Bitti"+(b.finishedAt?" · "+new Date(b.finishedAt).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"}):"")+rate
     :L.started?"Sayfa "+b.pos.page+" / "+b.pages+" · %"+L.pct+" · "+when(b.pos.updatedAt)+rate:b.pages+" sayfa · Yeni"+rate;
-  if(feelOk(b.feel))r.querySelector(".mt").prepend(feelImg(b.feel));
   r.querySelector(".pbar i").style.width=(st==="bitti"?100:L.started?L.pct:0)+"%";
   r.addEventListener("click",e=>{if(e.target.closest(".icon-btn"))return;pickBook(e,b)});
   r.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target===r)openBook(b.key)});
@@ -878,17 +906,48 @@ const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=
 // one shelf row: as many books as fit, then "+N ›" for the rest (no sideways scrolling)
 function shelfRow(list,group){const row=el("div","case row1");row.dataset.group=group;for(const b of list)row.append(volEl(b));
   if(!list.length)row.append(el("div","dropnote","Kitabı buraya sürükleyebilirsin"));
-  requestAnimationFrame(()=>{for(const st of row.querySelectorAll(".st"))fitTitle(st);
-    const W=row.clientWidth,vols=[...row.querySelectorAll(".vol")];if(!vols.length)return;
-    const last=vols[vols.length-1];if(last.offsetLeft+last.offsetWidth<=W)return;
-    let cut=vols.findIndex(v=>v.offsetLeft+v.offsetWidth>W-70);if(cut<1)cut=1;
-    for(const v of vols.slice(cut))v.remove();
-    const more=el("button","more","+"+(vols.length-cut)+" ›");more.setAttribute("aria-label",(vols.length-cut)+" kitap daha, tümünü gör");
-    more.addEventListener("click",()=>{libGroup=group;renderShelf();lib.scrollTop=0});row.append(more)});
+  // no book is cut: the shelf grows a row when they do not fit, so every spine is whole
+  requestAnimationFrame(()=>{for(const st of row.querySelectorAll(".st"))fitTitle(st)});
   return row}
+// a shelf is a tile like an icon on a desk: hold it (mouse: drag it) and drop it over another shelf to swap places
+let sdrag=null;
+function bindShelfDrag(h,sh,sec){let timer=null,sx=0,sy=0,mid=null;
+  const begin=(id,x,y)=>{timer=null;mid=null;try{h.setPointerCapture(id)}catch{}
+    const g=el("div","sghost",sh.name);g.style.background=sh.color;g.style.left=x+"px";g.style.top=y+"px";document.body.append(g);
+    sec.classList.add("smoving");sdrag={sh,sec,g,id,over:null,after:false};if(navigator.vibrate)try{navigator.vibrate(12)}catch{}};
+  h.addEventListener("pointerdown",e=>{if(e.button>0||e.target.closest("button,.rgrip"))return;sx=e.clientX;sy=e.clientY;clearTimeout(timer);
+    if(e.pointerType==="mouse"){mid=e.pointerId;return}
+    timer=setTimeout(()=>begin(e.pointerId,sx,sy),380)});
+  h.addEventListener("pointermove",e=>{
+    if(mid!=null&&!sdrag&&Math.hypot(e.clientX-sx,e.clientY-sy)>6){begin(mid,e.clientX,e.clientY)}
+    else if(timer&&!sdrag&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){clearTimeout(timer);timer=null}
+    if(sdrag)moveSDrag(e)});
+  const stop=()=>{clearTimeout(timer);timer=null;mid=null};
+  h.addEventListener("pointerup",e=>{stop();if(sdrag)endSDrag()});h.addEventListener("pointercancel",()=>{stop();if(sdrag)endSDrag(true)});
+  h.addEventListener("contextmenu",e=>e.preventDefault())}
+function moveSDrag(e){const d=sdrag;d.g.style.left=e.clientX+"px";d.g.style.top=e.clientY+"px";
+  for(const x of shelf.querySelectorAll(".lsec.sover"))x.classList.remove("sover","safter","sfull");
+  const t=document.elementFromPoint(e.clientX,e.clientY),sec=t&&t.closest&&t.closest(".lsec");
+  d.over=null;d.slot=null;if(sec&&sec.dataset.slotAfter&&sec.dataset.slotAfter!==d.sh.id){d.slot={after:sec.dataset.slotAfter,gap:+sec.dataset.gap};sec.classList.add("sover","sfull")}
+  else if(sec&&sec!==d.sec&&sec.dataset.shelf){const r=sec.getBoundingClientRect();d.over=sec.dataset.shelf;d.after=e.clientX>r.left+r.width/2;sec.classList.add("sover");if(d.after)sec.classList.add("safter")}}
+function endSDrag(cancel){const d=sdrag;sdrag=null;d.g.remove();d.sec.classList.remove("smoving");
+  if(!cancel&&d.slot){const list=myShelves();const i=list.findIndex(x=>x.id===d.sh.id);if(i>=0){const [it]=list.splice(i,1);let j=list.findIndex(x=>x.id===d.slot.after)+1;if(j<=0)j=list.length;it.p=Math.min(spanOf(it),d.slot.gap);list.splice(j,0,it);LS.set("raflar",list)}}
+  else if(!cancel&&d.over){const list=myShelves();const i=list.findIndex(x=>x.id===d.sh.id);if(i>=0){const [it]=list.splice(i,1);
+    let j=d.over==="genel"?list.length:list.findIndex(x=>x.id===d.over)+(d.after?1:0);if(j<0)j=list.length;list.splice(j,0,it);LS.set("raflar",list)}}
+  renderShelf()}
+document.addEventListener("pointermove",e=>{if(sdrag)moveSDrag(e)});
+// a shelf is resized by pulling its right edge; it snaps to 1, 2 or 3 parts of the row
+function gripEl(sh,sec){const g=el("div","rgrip");g.title="Tutup çek: rafı büyüt / küçült";g.setAttribute("aria-label","Raf boyutu");g.append(el("i","")); // the same handle is placed twice: in the header and along the edge
+  g.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);
+    const gw=shelf.clientWidth,col=gw/3,x0=e.clientX,w0=sec.getBoundingClientRect().width;let n=spanOf(sh);sec.classList.add("resizing");
+    const mv=ev=>{const k=Math.max(1,Math.min(3,Math.round((w0+ev.clientX-x0)/col)));if(k!==n){n=k;sec.style.gridColumn="span "+n}};
+    const up=()=>{g.removeEventListener("pointermove",mv);g.removeEventListener("pointerup",up);g.removeEventListener("pointercancel",up);
+      sec.classList.remove("resizing");if(n!==spanOf(sh)){sh.p=n;LS.set("raflar",myShelves().map(x=>x.id===sh.id?{...x,p:n}:x))}renderShelf()};
+    g.addEventListener("pointermove",mv);g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up)});
+  return g}
 function wrapShelf(list){const c=el("div","case");for(const b of list)c.append(volEl(b));requestAnimationFrame(()=>{for(const st of c.querySelectorAll(".st"))fitTitle(st)});return c}
 function listOf(list){const c=el("div","blist");for(const b of list)c.append(rowEl(b));return c}
-async function renderShelf(){
+async function renderShelf(){const view0=libView==="liste";
   const all=ordered((await metas.all()).map(b=>({...b,pos:localPos(b.key)})));
   for(const b of document.querySelectorAll("[data-lib]"))b.setAttribute("aria-pressed",String(b.dataset.lib===libView));
   shelf.textContent="";ask.hidden=true;
@@ -896,34 +955,121 @@ async function renderShelf(){
   $("libHead").hidden=!!libGroup;const dh=$("libDHead");dh.hidden=!libGroup;dh.textContent="";
   if(!all.length){const e=el("div",libView==="liste"?"empty":"case");if(libView!=="liste")e.append(el("div","empty-note","Raf boş. Kitap / belge ekle ile ilk kitabını koy."));else e.textContent="Raf boş. Kitap / belge ekle ile ilk kitabını koy.";shelf.append(e);return}
   const q=libQuery.trim().toLocaleLowerCase("tr"),match=b=>!q||b.name.toLocaleLowerCase("tr").includes(q);
-  const g={okunuyor:[],sirada:[],bitti:[]};for(const b of all)g[stateOf(b)].push(b);
-  g.bitti.sort((a,b)=>libSort==="puan"&&libGroup==="bitti"?((b.rating||0)-(a.rating||0))||((b.finishedAt||0)-(a.finishedAt||0)):(b.finishedAt||0)-(a.finishedAt||0));
+  const mine=myShelves();const groups=mine.concat([GENEL]);shelf.className=(!view0&&!libGroup)?"rafgrid":"";
+  const g={};for(const x of groups)g[x.id]=[];for(const b of all)g[shelfOf(b)].push(b);
   const view=libView==="liste"?listOf:null;
-  if(libGroup){ // one shelf in full: search, and finished books by year
-    const name=GROUPS.find(x=>x[0]===libGroup)[1],list=g[libGroup].filter(match);
+  const fl=$("libFilter");fl.textContent="";fl.hidden=!view;
+  const stOk=b=>libStatus==="hepsi"||stateOf(b)===libStatus;
+  if(view){ // list: filter by reading state, and by shelf
+    const r1=el("div","frow1");for(const[k,t]of[["hepsi","Hepsi"]].concat(STATES)){const x=el("button","chipf",t);x.setAttribute("aria-pressed",String(libStatus===k));x.addEventListener("click",()=>{libStatus=k;LS.set("kapliksirasi",k);renderShelf()});r1.append(x)}
+    const r2=el("div","frow1");{const x=el("button","chipf","Tüm raflar");x.setAttribute("aria-pressed",String(!libShelf));x.addEventListener("click",()=>{libShelf=null;renderShelf()});r2.append(x)}
+    for(const sh of groups){if(sh===GENEL&&!g.genel.length&&mine.length)continue;const x=el("button","chipf");x.style.setProperty("--sc",sh.color);x.append(el("i","sdot"),document.createTextNode(sh.name));x.setAttribute("aria-pressed",String(libShelf===sh.id));x.addEventListener("click",()=>{libShelf=libShelf===sh.id?null:sh.id;renderShelf()});r2.append(x)}
+    fl.append(r1,r2)}
+  if(libGroup){ // one shelf in full
+    const sh=shelfById(libGroup),list=g[sh.id].filter(match).filter(view?stOk:()=>true);
     const head=dh;const back=el("button","icon-btn","");back.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Kitaplık</span>';
     back.addEventListener("click",()=>{libGroup=null;libQuery="";search.value="";renderShelf()});
-    head.append(back,el("h2","dtitle",name+" · "+g[libGroup].length));
-    if(libGroup==="bitti"){const sg=el("div","seg mini");for(const[k,t]of[["son","Son biten"],["puan","Puan"]]){const x=el("button","",t);x.setAttribute("aria-pressed",String(libSort===k));x.addEventListener("click",()=>{libSort=k;LS.set("bitensira",k);renderShelf()});sg.append(x)}head.append(sg)}
+    const ttl=el("h2","dtitle",sh.name+" · "+g[sh.id].length);ttl.style.setProperty("--sc",sh.color);head.append(back,ttl);
     if(!list.length){shelf.append(el("div","empty",q?"Bu adla kitap yok.":"Bu rafta kitap yok."));return}
-    if(libGroup!=="bitti"||libSort==="puan"){shelf.append(view?view(list):wrapShelf(list));return}
-    const shut=new Set(LS.get("kapaliyil",[])),years=new Map();
-    for(const b of list){const y=b.finishedAt?new Date(b.finishedAt).getFullYear():"Tarihsiz";if(!years.has(y))years.set(y,[]);years.get(y).push(b)}
-    for(const[y,bs]of years){const open=!shut.has(String(y))||!!q;const h=el("button","yhead");h.setAttribute("aria-expanded",String(open));
-      h.innerHTML='<span></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';h.firstChild.textContent=y+" · "+bs.length+" kitap";
-      h.addEventListener("click",()=>{const s2=new Set(LS.get("kapaliyil",[]));s2.has(String(y))?s2.delete(String(y)):s2.add(String(y));LS.set("kapaliyil",[...s2]);renderShelf()});
-      shelf.append(h);if(open)shelf.append(view?view(bs):wrapShelf(bs))}
-    return}
-  let any=false;
-  for(const[k,t]of GROUPS){const list=g[k].filter(match);if(!list.length&&(view||q))continue;any=any||list.length>0;
-    const sec=el("section","lsec");const h=el("div","lsh");h.append(el("h3","",t));
-    if(view&&list.length>6){const m=el("button","morel","Tümü ("+list.length+") ›");m.addEventListener("click",()=>{libGroup=k;renderShelf();lib.scrollTop=0});h.append(m)}
-    sec.append(h,view?view(list.slice(0,6)):shelfRow(list,k));shelf.append(sec)}
-  if(!any)shelf.append(el("div","empty","Bu adla kitap yok."));
+    shelf.append(view?view(list):wrapShelf(list));return}
+  let any=false;const packList=[];
+  for(const sh of groups){
+    if(libShelf&&view&&sh.id!==libShelf)continue;
+    let list=g[sh.id].filter(match);if(view)list=list.filter(stOk);
+    if(sh===GENEL&&!g.genel.length&&mine.length&&!drag)continue;
+    if(!list.length&&(view||q))continue;any=any||list.length>0;
+    const sec=el("section","lsec");sec.dataset.shelf=sh.id;sec.style.setProperty("--sc",sh.color);if(!view){const w=sh===GENEL?3:spanOf(sh);sec._span=w;packList.push(sec)}const h=el("div","lsh");h.append(el("h3","",sh.name),el("span","lcount",String(list.length)));
+    if(!view&&list.length>0){const m=el("button","morel","Tümü ›");m.addEventListener("click",()=>{libGroup=sh.id;renderShelf();lib.scrollTop=0});h.append(m)}
+    sec.append(h,view?view(list):shelfRow(list,sh.id));if(!view&&sh!==GENEL){sec.append(gripEl(sh,sec));const hg=gripEl(sh,sec);hg.className="rgrip hg";hg.textContent="";hg.append(el("span","","⇔"));h.insertBefore(hg,h.querySelector(".morel")||null);bindShelfDrag(h,sh,sec)}shelf.append(sec)}
+  { // every row holds three equal parts; a shelf keeps the size you gave it, and a gap shows as an empty slot you can drop a shelf into
+    let cur=0,lastSec=null;
+    const slot=(sec,gap)=>{const x=el("div","lsec slot");x.dataset.slotAfter=sec.dataset.shelf;x.dataset.gap=gap;x.style.setProperty("--span",gap);x.append(el("div","slotin","Boş yer · bir rafı buraya sürükle"));sec.after(x)};
+    for(const sec of packList){const w=Math.min(3,sec._span);if(cur+w>3){if(lastSec&&cur)slot(lastSec,3-cur);cur=0}
+      sec._span=w;cur+=w;lastSec=sec;if(cur===3){cur=0;lastSec=null}}
+    if(lastSec&&cur)slot(lastSec,3-cur);
+    for(const sec of packList)sec.style.setProperty("--span",sec._span)}
+  if(!any)shelf.append(el("div","empty",q?"Bu adla kitap yok.":"Bu süzgeçle kitap yok."));
   fillCovers(all.filter(b=>b.color===undefined));
 }
 for(const b of document.querySelectorAll("[data-lib]"))b.addEventListener("click",()=>{libView=b.dataset.lib;LS.set("kitaplikgorunum",libView);renderShelf()});
 let qt=null;$("libSearch").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{libQuery=e.target.value;renderShelf()},150)});
+
+/* shelf manager */
+function renderShelfMgr(){const box=$("smList");box.textContent="";const list=myShelves();
+  const save=()=>LS.set("raflar",list);
+  if(!list.length)box.append(el("div","smnote","Henüz raf yok. “Yeni raf” ile ekle; kitapların şimdilik “Genel” rafta."));
+  for(const sh of list){const row=el("div","smrow");row.style.setProperty("--sc",sh.color);
+    const inp=el("input","");inp.value=sh.name;inp.maxLength=40;inp.setAttribute("aria-label","Raf adı");inp.addEventListener("input",()=>{sh.name=inp.value.trim()||"Adsız raf";save()});
+    const sw=el("div","smsw");for(const c of RAF_RENK){const x=el("button","sw");x.style.background=c;x.setAttribute("aria-label","Renk");x.setAttribute("aria-pressed",String(sh.color===c));x.addEventListener("click",()=>{sh.color=c;save();renderShelfMgr()});sw.append(x)}
+    const del=el("button","btn small danger","Sil");del.addEventListener("click",async()=>{if(!confirm("“"+sh.name+"” rafı silinsin mi? İçindeki kitaplar silinmez, “Genel” rafa geçer."))return;
+      const all=await metas.all();for(const m of all)if(m.shelf===sh.id){delete m.shelf;await metas.put(m)}
+      list.splice(list.indexOf(sh),1);save();if(libShelf===sh.id)libShelf=null;if(libGroup===sh.id)libGroup=null;renderShelfMgr()});
+    const wd=el("div","smw");for(const[w,t]of[[1,"1 parça"],[2,"2 parça"],[3,"Tam sıra"]]){const x=el("button","chipf",t);x.setAttribute("aria-pressed",String(spanOf(sh)===w));x.addEventListener("click",()=>{sh.p=w;save();renderShelfMgr()});wd.append(x)}
+    const mv=el("div","smmv");const idx=list.indexOf(sh);
+    for(const[d,t,l]of[[-1,"↑","Yukarı al"],[1,"↓","Aşağı al"]]){const x=el("button","chipf",t);x.setAttribute("aria-label",l);x.title=l;x.disabled=idx+d<0||idx+d>=list.length;x.addEventListener("click",()=>{list.splice(idx,1);list.splice(idx+d,0,sh);save();renderShelfMgr()});mv.append(x)}
+    wd.append(mv);
+    row.append(inp,sw,wd,del);box.append(row)}}
+$("btnShelves").addEventListener("click",()=>{renderShelfMgr();$("shelfMgr").hidden=false});
+$("smAdd").addEventListener("click",()=>{const list=myShelves();list.push({id:"r"+Date.now().toString(36),name:"Yeni raf",color:RAF_RENK[list.length%RAF_RENK.length]});LS.set("raflar",list);renderShelfMgr();const ins=$("smList").querySelectorAll("input");const l=ins[ins.length-1];if(l){l.focus();l.select()}});
+$("smDone").addEventListener("click",()=>{$("shelfMgr").hidden=true;renderShelf()});
+
+/* the owner of the library: a photo (or the logo), a name, and a few facts the owner chooses and orders */
+const SAHIP_MAX=9,SAHIP_ONERI=["Doğum tarihi","Meslek","Okul","Şehir","Dil","Sevdiği tür","Ünvan","Hakkında"];
+function sahip(){const s=LS.get("sahip",null)||{};return{foto:s.foto||null,ad:s.ad||"",bilgiler:Array.isArray(s.bilgiler)?s.bilgiler:[]}}
+const saveSahip=s=>LS.set("sahip",s);
+function renderHero(){const s=sahip(),h=$("hero");h.textContent="";
+  const pl=el("div","plaque"),pic=el("div","pic"),img=document.createElement("img");img.src=s.foto||"tema/logo-640.webp";img.alt=s.foto?"Profil resmi":"BibloSofya logosu";pic.append(img);pl.append(pic);
+  const own=el("div","own"),oh=el("div","oh");oh.append(el("span","","Bu kütüphanenin sahibi"));
+  const eb=el("button","","Profili düzenle");eb.addEventListener("click",()=>openOwner(false));oh.append(eb);
+  const full=s.bilgiler.filter(x=>x.d&&x.d.trim());
+  own.append(oh,el("div","on"+(s.ad?"":" empty"),s.ad||"Adını yaz"));
+  const g=el("div","og");for(const x of full.slice(0,4)){const d=el("div");d.append(el("b","",x.e||"Bilgi"),el("span","",x.d));g.append(d)}own.append(g);
+  if(full.length>4){const m=el("button","more","+ "+(full.length-4)+" bilgi daha ›");m.addEventListener("click",()=>openOwner(true));own.append(m)}
+  else if(!s.ad&&!full.length)own.append(el("div","ohint","“Profili düzenle” ile adını, mesleğini ve istediğin bilgileri ekle."));
+  h.append(pl,own)}
+// the chosen picture is cut square and made small so it fits in the phone's storage
+async function fotoKucult(file){const bmp=await createImageBitmap(file),n=Math.min(bmp.width,bmp.height),c=document.createElement("canvas");c.width=c.height=256;
+  c.getContext("2d").drawImage(bmp,(bmp.width-n)/2,(bmp.height-n)/2,n,n,0,0,256,256);return c.toDataURL("image/jpeg",.86)}
+function openOwner(viewOnly){const s=sahip();const ov=el("div","veil2");const sh=el("div","sheet owner");sh.setAttribute("role","dialog");ov.append(sh);
+  const close=()=>{ov.remove();renderHero()};
+  ov.addEventListener("pointerdown",e=>{if(e.target===ov)close()});
+  if(viewOnly){sh.append(el("h3","",s.ad||"Kütüphanenin sahibi"));const l=el("div","oview");
+    for(const x of s.bilgiler.filter(x=>x.d&&x.d.trim())){const r=el("div","orow");r.append(el("b","",x.e||"Bilgi"),el("span","",x.d));l.append(r)}
+    sh.append(l);const a=el("div","eact");const k=el("button","btn","Kapat");k.addEventListener("click",close);a.append(k);sh.append(a);document.body.append(ov);return}
+  sh.append(el("h3","","Profili düzenle"));
+  const ph=el("div","ophoto");const pv=document.createElement("img");pv.className="opv";const setPv=()=>{pv.src=s.foto||"tema/logo-640.webp"};setPv();
+  const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.hidden=true;
+  const b1=el("button","btn small","Resim seç"),b2=el("button","btn small ghost","Logoya dön");
+  b1.addEventListener("click",()=>fi.click());
+  fi.addEventListener("change",async()=>{const f=fi.files[0];fi.value="";if(!f)return;try{s.foto=await fotoKucult(f);saveSahip(s);setPv();renderHero()}catch{toast("Bu resim açılamadı. Başka bir resim dene.")}});
+  b2.addEventListener("click",()=>{s.foto=null;saveSahip(s);setPv();renderHero()});
+  ph.append(pv,el("div","obtn"),fi);ph.querySelector(".obtn").append(b1,b2);sh.append(ph);
+  const lab=el("label","","Ad soyad");const ad=document.createElement("input");ad.type="text";ad.className="oad";ad.maxLength=40;ad.value=s.ad;ad.placeholder="Adın";
+  ad.addEventListener("input",()=>{s.ad=ad.value.trim();saveSahip(s);renderHero()});sh.append(lab,ad);
+  sh.append(el("label","","Bilgilerin (tutup sürükleyerek sırala)"));
+  const dl=document.createElement("datalist");dl.id="oneri";for(const o of SAHIP_ONERI){const op=document.createElement("option");op.value=o;dl.append(op)}sh.append(dl);
+  const list=el("div","olist");sh.append(list);
+  const add=el("button","btn ghost small","+ Bilgi ekle");
+  const ns=()=>{saveSahip(s);renderHero()};
+  const row=x=>{const r=el("div","ofld");r.dataset.id=x.id;const gr=el("button","gr","⋮⋮");gr.setAttribute("aria-label","Sırala");
+    const e=document.createElement("input");e.value=x.e||"";e.placeholder="Başlık";e.setAttribute("list","oneri");e.maxLength=24;e.addEventListener("input",()=>{x.e=e.value;ns()});
+    const d=document.createElement("input");d.value=x.d||"";d.placeholder="Bilgi";d.maxLength=60;d.addEventListener("input",()=>{x.d=d.value;ns()});
+    const del=el("button","fx","Sil");del.addEventListener("click",()=>{s.bilgiler=s.bilgiler.filter(y=>y!==x);r.remove();add.disabled=false;ns()});
+    gr.addEventListener("pointerdown",ev=>{ev.preventDefault();r.classList.add("drag");
+      // listen on the whole page (not capture on the handle): moving the row in the list would drop the capture
+      const mv=m=>{const t=document.elementFromPoint(m.clientX,m.clientY),o=t&&t.closest&&t.closest(".ofld");
+        if(o&&o!==r&&o.parentElement===list){const b=o.getBoundingClientRect();if(m.clientY<b.top+b.height/2){if(r.nextSibling!==o)o.before(r)}else if(o.nextSibling!==r)o.after(r)}};
+      const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);r.classList.remove("drag");
+        const ids=[...list.children].map(c=>c.dataset.id);s.bilgiler.sort((p,q)=>ids.indexOf(p.id)-ids.indexOf(q.id));ns()};
+      document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)});
+    r.append(gr,e,d,del);return r};
+  for(const x of s.bilgiler)list.append(row(x));
+  add.disabled=s.bilgiler.length>=SAHIP_MAX;
+  add.addEventListener("click",()=>{if(s.bilgiler.length>=SAHIP_MAX)return;const x={id:"b"+Date.now().toString(36),e:"",d:""};s.bilgiler.push(x);const r=row(x);list.append(r);r.querySelector("input").focus();add.disabled=s.bilgiler.length>=SAHIP_MAX;ns()});
+  const a=el("div","eact");const k=el("button","btn","Bitti");k.addEventListener("click",close);a.append(add,k);sh.append(a);
+  sh.append(el("div","onote","En çok "+SAHIP_MAX+" bilgi eklenir; kartta ilk 4'ü görünür, kalanı “daha” ile açılır."));
+  document.body.append(ov)}
+renderHero();
 
 const fileIn=$("file"),drop=$("library");
 $("btnPick").addEventListener("click",()=>fileIn.click());
@@ -975,7 +1121,7 @@ async function addDocument(f,ext,opt){toast("Kitap hazırlanıyor…");
     const old=await books.get(key);
     const rec={key,kind:ext,name:(r.title&&r.title.trim())||f.name.replace(/\.[^.]+$/,""),pages:r.paras[r.paras.length-1].p,data:buf,addedAt:old?old.addedAt:Date.now(),text:r.paras,textV:TEXT_VERSION,color:null,ph:700};
     await books.put(rec);const om=await metas.get(key);const m=metaOf(rec);if(om)for(const k of["name","userColor","rating","feel","finishedAt","state","addedAt"])if(om[k]!==undefined)m[k]=om[k];
-    if(opt&&opt.name&&!om)m.name=opt.name;await metas.put(m);if(opt)await mergeMarks(key,opt.marks);openBook(key,{rec})}
+    if(opt&&opt.name&&!om)m.name=opt.name;await metas.put(m);if(opt)await mergeMarks(key,opt.marks);toast("“"+m.name+"” rafa eklendi.");if(typeof renderShelf==="function")renderShelf()}
   catch{toast("Dosya açılamadı. Bozuk ya da desteklenmeyen bir biçimde olabilir.")}}
 async function addFile(f){const ext=((f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"").toLowerCase();
   if(ext&&ext!=="pdf"&&f.type!=="application/pdf"){
@@ -1025,7 +1171,7 @@ async function addPdf(f,opt){
     const rec={key,name:f.name.replace(/\.pdf$/i,""),pages:doc.numPages,data:buf,addedAt:old?old.addedAt:Date.now(),text:old&&old.text,textV:old&&old.textV,...cv};
     await books.put(rec);
     const om=await metas.get(key);const m=metaOf(rec);if(om)for(const k of["name","userColor","rating","feel","finishedAt","state","addedAt"])if(om[k]!==undefined)m[k]=om[k];
-    if(opt&&opt.name&&!om)m.name=opt.name;await metas.put(m);if(opt)await mergeMarks(key,opt.marks);openBook(key,{doc,rec});
+    if(opt&&opt.name&&!om)m.name=opt.name;await metas.put(m);if(opt)await mergeMarks(key,opt.marks);try{doc.destroy()}catch{}toast("“"+m.name+"” rafa eklendi.");renderShelf();
   }catch{toast("PDF açılamadı. Dosya bozuk ya da parola korumalı olabilir.")}
 }
 
@@ -1035,8 +1181,16 @@ let eng=null;     // active engine: kind "flat" (Sayfa), "scroll" (Kaydır) or "
 const lib=$("library"),reader=$("reader"),stage=$("stage"),base=$("base"),shade=$("shade"),wrap=$("wrap"),curlC=$("curl");
 const slider=$("slider"),pageInput=$("pageInput"),pageTotal=$("pageTotal"),foot=$("foot"),bar=$("bar");
 let busy=false,queued=null;
+window.__proto={get ftop(){return footnoteTop},get pif(){return penInFootnote},get lines(){return pageLines},get eng(){return eng},get ek(){return ek},get cur(){return cur},get mode(){return mode},go:n=>go(n,{instant:true})};   // yalnız deneme gözlemi için
 
-function placeFoot(){if(!foot.classList.contains("kb"))foot.style.top=Math.round(bar.getBoundingClientRect().height)+"px"}
+function placeFoot(){if(!foot.classList.contains("kb"))foot.style.top=bar.offsetHeight+"px"}   // (prototip: offsetHeight, arayüz ölçeği --uik uygulanınca çift ölçeklenmesin)
+// PROTOTİP (yalnız fareli bilgisayar): tarayıcı yakınlaştırması (Ctrl +) pencereyi CSS olarak küçülttüğünde üst çubuk, sayfa kaydırıcısı,
+// kalem paleti, Aa paneli ve ok düğmeleri sınırsız büyümesin. Pencere 680 px'ten kısalınca arayüz orantılı küçülür; böylece ekrandaki boyutu bir tavanda kalır.
+// Tarayıcı yakınlaştırma düzeyi: pencerenin dış/iç genişlik oranı (Chrome, Edge, Safari). Borderlar yüzünden yüzde 5 içindeki fark "100%" sayılır; anlaşılamazsa 1.
+// Hedef: %100'de arayüz neyse, küçültürken (Ctrl −) aynı ekran boyutunda kalsın; büyütürken (Ctrl +) en çok 1,3 katına çıksın.
+function zoomLevel(){const iw=innerWidth,ow=outerWidth;if(!iw||!ow)return 1;const r=ow/iw;return r>.95&&r<1.05?1:Math.min(5,Math.max(.25,r))}
+function applyUiScale(){const z=coarse?1:zoomLevel(),hedef=z<=1?1:Math.min(z,1.3);document.documentElement.style.setProperty("--uik",(hedef/z).toFixed(3));placeFoot()}
+addEventListener("resize",applyUiScale);applyUiScale();
 function setUI(on){app.classList.toggle("ui",on);if(on)placeFoot();else closePanel()}
 let uiTimer=null;
 function flashUI(ms){setUI(true);clearTimeout(uiTimer);uiTimer=setTimeout(()=>{if($("panel").hidden)setUI(false)},ms||2500)}
@@ -1075,14 +1229,14 @@ async function openBook(key,pre){
   wakeLock();
   flashUI(2500);
 }
-function closeBook(){$("noteChip").hidden=true;closePanel();hidePop();closeNotes();setTool(null,true);flushEk();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;$("tools").hidden=true;
-  for(const id of["btnLib","btnAa","btnFull"])$(id).hidden=true;$("brand").hidden=false;$("btnTema").hidden=false;$("bookTitle").textContent="";
+function closeBook(){dropPendingPens(true);$("noteChip").hidden=true;closePanel();hidePop();closeNotes();setTool(null,true);flushEk();app.classList.remove("reading","ui");reader.hidden=true;lib.hidden=false;$("tools").hidden=true;
+  for(const id of["btnLib","btnAa","btnFull","btnAm","btnAp"])$(id).hidden=true;$("brand").hidden=false;$("btnTema").hidden=false;$("bookTitle").textContent="";
   LS.set("son",null);if(eng)eng.destroy();eng=null;delete document.documentElement.dataset.kenar;if(cur){try{cur.doc.destroy()}catch{}}cur=null;ek=null;base.textContent="";rasters.clear();ptext.clear();renderShelf();releaseWake()}
 $("btnLib").addEventListener("click",closeBook);
 $("btnTema").addEventListener("click",()=>{tema=tema==="oto"?"gece":tema==="gece"?"gunduz":"oto";LS.set("tema",tema);applyTema();
   toast(tema==="gece"?"Gece modu":tema==="gunduz"?"Gündüz modu":"Cihazın ayarına göre")});
 
-async function startEngine(){
+async function startEngine(){dropPendingPens(true);
   mode=modeFor();
   if(eng)eng.destroy();
   base.textContent="";queued=null;hidePop();
@@ -1103,7 +1257,7 @@ function savePos(){if(!cur)return;LS.set(posKey(cur.key),{page:cur.pdfPage,para:
     if(m.rating==null)toast("Kitabı bitirdin.",{label:"Puan ver",fn:()=>openNotes("notes",true)})}
 }
 let posTimer=null;function savePosSoon(){clearTimeout(posTimer);posTimer=setTimeout(savePos,400)}
-function updateUI(){if(!eng)return;setTimeout(syncNoteChip,0);const pg=eng.uiPage?eng.uiPage():eng.page;slider.max=eng.total;pageTotal.textContent=eng.total;slider.value=pg;if(document.activeElement!==pageInput)pageInput.value=pg;$("navPrev").disabled=pg<=1&&!(eng.ids&&eng.page%1e4>0);$("navNext").disabled=pg>=eng.total&&!eng.ids}
+function updateUI(){if(!eng)return;setTimeout(syncNoteChip,0);syncSizeBtns();if(eng.kind==="text")syncPdfPensOnYazi();dropPendingPens(false);const pg=eng.uiPage?eng.uiPage():eng.page;slider.max=eng.total;pageTotal.textContent=eng.total;slider.value=pg;if(document.activeElement!==pageInput)pageInput.value=pg;$("navPrev").disabled=pg<=1&&!(eng.ids&&eng.page%1e4>0);$("navNext").disabled=pg>=eng.total&&!eng.ids}
 
 function go(n,opt){opt=opt||{};if(!eng)return;n=Math.min(Math.max(1,Math.round(n)),eng.total);
   if(eng.kind==="scroll"||eng.scroll){eng.page=n;eng.track();savePos();eng.goTo(n);updateUI();return}
@@ -1326,16 +1480,33 @@ function pdfMarkAt(h){if(!h||!ek)return null;const ms=ek.marks.filter(m=>m.v==="
 /* two printed pages side by side, like an open book; pages go in pairs 1–2, 3–4 … */
 function spreadEngine(){
   let fit=null;const disp=document.createElement("canvas");
+  // PROTOTİP (yalnız fareli bilgisayar): tek sayfadaki büyütmenin aynısı, iki sayfalı açık kitap için (kz, pan, zoomBy, panTo…)
+  let kz=1,bfw=0,bfh=0,zt=0,shown=null;const pan={x:0,y:0};
   const odd=n=>Math.max(1,n%2?n:n-1);
   const E={kind:"flat",ids:true,spread:true,draws:true,total:cur.pdfTotal,page:odd(cur.pdfPage),
+    get kz(){return kz},get pan(){return pan},get zoomable(){return kz<=1.001},
+    viewBox(){const cs=getComputedStyle(wrap);return{w:wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h:wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}},
+    clampPan(){const v=E.viewBox(),mx=Math.max(0,(2*bfw*kz-v.w)/2),my=Math.max(0,(bfh*kz-v.h)/2);pan.x=Math.min(mx,Math.max(-mx,pan.x));pan.y=Math.min(my,Math.max(-my,pan.y))},
+    putPan(){stage.style.translate=kz>1.001?Math.round(pan.x)+"px "+Math.round(pan.y)+"px":"";stage.style.flex=kz>1.001?"none":""},
+    applySize(){const W=2*bfw*kz,H=bfh*kz;let dpr=Math.min(devicePixelRatio||1,kz>1.001?3:2.5);const lim=Math.min(4096/(Math.max(W,H)*dpr),Math.sqrt(16e6/(W*H*dpr*dpr)));if(lim<1)dpr*=lim;
+      fit.w=Math.floor(bfw*kz);fit.h=Math.floor(bfh*kz);fit.dpr=dpr;stage.style.width=2*fit.w+"px";stage.style.height=fit.h+"px";E.clampPan();E.putPan()},
+    zoomBy(f,cx,cy){if(coarse||busy||!fit)return false;const k=Math.min(4,Math.max(1,kz*f));if(Math.abs(k-kz)<.0005)return true;
+      const r=wrap.getBoundingClientRect(),ox=cx-(r.left+r.width/2),oy=cy-(r.top+r.height/2),q=k/kz;
+      pan.x=ox-(ox-pan.x)*q;pan.y=oy-(oy-pan.y)*q;kz=k;
+      stage.style.width=2*bfw*kz+"px";stage.style.height=bfh*kz+"px";E.clampPan();E.putPan();
+      clearTimeout(zt);zt=setTimeout(()=>{if(eng!==E)return;E.applySize();E.setBase(E.page).catch(()=>{});E.prefetch(E.page)},200);
+      toast(kz>1.001?"%"+Math.round(kz*100):"Sayfa pencereye sığdırıldı");return true},
+    panTo(x,y){pan.x=x;pan.y=y;E.clampPan();E.putPan()},
+    panBy(dx,dy){const ox=pan.x,oy=pan.y;E.panTo(ox+dx,oy+dy);return pan.x!==ox||pan.y!==oy},
+    async fitNow(){clearTimeout(zt);kz=1;pan.x=0;pan.y=0;E.applySize();await E.setBase(E.page)},
     async init(){if(!cur.crop)await measureCrop();await E.layout();stage.classList.add("spread");await E.setBase(E.page);E.prefetch(E.page)},
     async layout(){const pg=await cur.doc.getPage(1);const vp=pg.getViewport({scale:1});const cb=cropBox(),pw=vp.width*(cb.x1-cb.x0),ph=vp.height*(cb.y1-cb.y0),a=stageArea();
       const sc=Math.max(.1,Math.min(a.w/(2*pw),a.h/ph));fit={w:Math.floor(pw*sc),h:Math.floor(ph*sc),dpr:Math.min(devicePixelRatio||1,2.5),cb};
-      stage.style.width=2*fit.w+"px";stage.style.height=fit.h+"px"},
+      bfw=fit.w;bfh=fit.h;E.applySize()},
     async pageImg(p,extra){const c=document.createElement("canvas");c.width=Math.round(fit.w*fit.dpr);c.height=Math.round(fit.h*fit.dpr);
       if(p<1||p>E.total){const x=c.getContext("2d");x.fillStyle=THEMES[tone].pg;x.fillRect(0,0,c.width,c.height);return c}
       return composeInto(c,await raster(p,fit.w,fit.h,fit.cb,fit.dpr),p,fit.cb,fit.dpr,extra)},
-    async setPair(l,r,extra){const[a,b]=await Promise.all([E.pageImg(l,extra),E.pageImg(r,extra)]);disp.width=a.width*2;disp.height=a.height;
+    async setPair(l,r,extra){if(shown!==null&&shown!==l&&kz>1.001){pan.y=1e9;E.clampPan();E.putPan()}shown=l;const[a,b]=await Promise.all([E.pageImg(l,extra),E.pageImg(r,extra)]);disp.width=a.width*2;disp.height=a.height;
       const x=disp.getContext("2d");x.drawImage(a,0,0);x.drawImage(b,a.width,0);if(disp.parentNode!==base){base.textContent="";base.append(disp)}},
     setBase(id){E.page=odd(id);return E.setPair(E.page,E.page+1)},
     async jump(n){await E.setBase(odd(Math.min(E.total,Math.max(1,n))))},
@@ -1351,16 +1522,38 @@ function spreadEngine(){
       if(n>E.total)return null;const cb=fit.cb,ox=r.left+(right?r.width/2:0),w=r.width/2;
       const map=(X,Y)=>({u:cb.x0+(X-ox)/w*(cb.x1-cb.x0),v:cb.y0+(Y-r.top)/r.height*(cb.y1-cb.y0)});return{n,...map(x,y),map}},
     markAt(x,y){return pdfMarkAt(E.hit(x,y))},
-    zoomable:true,pageRect(x){const r=stage.getBoundingClientRect(),right=x>r.left+r.width/2,n=E.page+(right?1:0);if(n>E.total)return null;
+    pageRect(x){const r=stage.getBoundingClientRect(),right=x>r.left+r.width/2,n=E.page+(right?1:0);if(n>E.total)return null;
       return{n,r:{left:r.left+(right?r.width/2:0),top:r.top,width:r.width/2,height:r.height},cb:fit.cb,dpr:fit.dpr}},
     async relayout(){await E.layout();await E.setBase(E.page)},
-    destroy(){stage.classList.remove("spread")}};
+    destroy(){clearTimeout(zt);stage.style.translate="";stage.style.flex="";stage.classList.remove("spread")}};
   return E;
 }
 
 function flatEngine(){
   let fit=null,last=null;const disp=document.createElement("canvas");
+  // PROTOTİP (yalnız fareli bilgisayar, tek sayfa): Ctrl+tekerlek ile sayfa büyür; sahne pencereden büyük olabilir, sürükleyerek kaydırılır.
+  // kz = büyütme çarpanı (1 = sayfa pencereye sığar), bw/bh = çarpan 1 iken sayfanın boyu, pan = sahnenin ortalanmış yerinden kayması (px)
+  let kz=1,bw=0,bh=0,zt=0;const pan={x:0,y:0};
   const E={kind:"flat",draws:true,total:cur.pdfTotal,page:cur.pdfPage,
+    get kz(){return kz},get pan(){return pan},
+    get zoomable(){return kz<=1.001},   // büyütülmüşken eski "büyütme katmanı" açılmaz
+    baseK(){if(!genis||coarse||!bw)return 1;return Math.min(4,Math.max(1,E.viewBox().w*.97/bw))},   // "Sayfa genişliği": sayfanın eni pencerenin enine yaklaşır
+    async applyBase(){clearTimeout(zt);kz=E.baseK();pan.x=0;pan.y=kz>1.001?1e9:0;E.applySize();await E.setBase(E.page);E.prefetch(E.page)},
+    viewBox(){const cs=getComputedStyle(wrap);return{w:wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h:wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)}},
+    clampPan(){const v=E.viewBox(),mx=Math.max(0,(bw*kz-v.w)/2),my=Math.max(0,(bh*kz-v.h)/2);pan.x=Math.min(mx,Math.max(-mx,pan.x));pan.y=Math.min(my,Math.max(-my,pan.y))},
+    putPan(){stage.style.translate=kz>1.001?Math.round(pan.x)+"px "+Math.round(pan.y)+"px":"";stage.style.flex=kz>1.001?"none":""},
+    // çizim boyutu: çarpanla büyür, ama tuval çok büyümesin (mevcut büyütme katmanındaki sınırlarla aynı)
+    applySize(){const W=bw*kz,H=bh*kz;let dpr=Math.min(devicePixelRatio||1,3);const lim=Math.min(4096/(Math.max(W,H)*dpr),Math.sqrt(16e6/(W*H*dpr*dpr)));if(lim<1)dpr*=lim;
+      fit.w=Math.round(W);fit.h=Math.round(H);fit.dpr=dpr;stage.style.width=fit.w+"px";stage.style.height=fit.h+"px";E.clampPan();E.putPan()},
+    zoomBy(f,cx,cy){if(coarse||busy||!fit)return false;const k=Math.min(4,Math.max(1,kz*f));if(Math.abs(k-kz)<.0005)return true;
+      const r=wrap.getBoundingClientRect(),ox=cx-(r.left+r.width/2),oy=cy-(r.top+r.height/2),q=k/kz;   // imlecin altındaki nokta yerinde kalır
+      pan.x=ox-(ox-pan.x)*q;pan.y=oy-(oy-pan.y)*q;kz=k;
+      stage.style.width=bw*kz+"px";stage.style.height=bh*kz+"px";E.clampPan();E.putPan();   // hemen: görüntü ölçeklenir; keskin hâli biraz sonra çizilir
+      clearTimeout(zt);zt=setTimeout(()=>{if(eng!==E)return;E.applySize();E.setBase(E.page).catch(()=>{});E.prefetch(E.page)},200);
+      toast(kz>1.001?"%"+Math.round(kz*100):"Sayfa pencereye sığdırıldı");return true},
+    panTo(x,y){pan.x=x;pan.y=y;E.clampPan();E.putPan()},
+    panBy(dx,dy){const ox=pan.x,oy=pan.y;E.panTo(ox+dx,oy+dy);return pan.x!==ox||pan.y!==oy},
+    async fitNow(){clearTimeout(zt);kz=1;pan.x=0;pan.y=0;E.applySize();await E.setBase(E.page)},   // büyütmeyi bırak, sayfayı pencereye sığdır
     async init(){if(cropOn&&!cur.crop)await measureCrop();await E.layout();await E.setBase(E.page);E.prefetch(E.page)},
     track(){cur.pdfPage=E.page;cur.para=null},
     async layout(){
@@ -1368,10 +1561,10 @@ function flatEngine(){
       const cb=cropBox(),pw=vp.width*(cb.x1-cb.x0),ph=vp.height*(cb.y1-cb.y0),a=stageArea();
       const s=Math.max(.1,Math.min(a.w/pw,a.h/ph));
       fit={w:Math.floor(pw*s),h:Math.floor(ph*s),dpr:Math.min(devicePixelRatio||1,3),cb};
-      stage.style.width=fit.w+"px";stage.style.height=fit.h+"px"},
+      bw=fit.w;bh=fit.h;kz=E.baseK();pan.x=0;pan.y=kz>1.001?1e9:0;E.applySize()},
     raw(n){return raster(n,fit.w,fit.h,fit.cb,fit.dpr)},
     async face(n){return composeInto(null,await E.raw(n),n,fit.cb,fit.dpr)},
-    async setBase(n){const r=await E.raw(n);composeInto(disp,r,n,fit.cb,fit.dpr);last={n,r};if(disp.parentNode!==base){base.textContent="";base.append(disp)}},
+    async setBase(n){const r=await E.raw(n);composeInto(disp,r,n,fit.cb,fit.dpr);if(last&&last.n!==n&&kz>1.001){pan.y=1e9;E.clampPan();E.putPan()}last={n,r};if(disp.parentNode!==base){base.textContent="";base.append(disp)}},
     preview(n,extra){if(last&&last.n===n)composeInto(disp,last.r,n,fit.cb,fit.dpr,extra)},
     refresh(){return E.setBase(E.page)},
     repaint(){E.setBase(E.page);E.prefetch(E.page)},
@@ -1379,9 +1572,9 @@ function flatEngine(){
     hit(x,y){const r=stage.getBoundingClientRect();if(x<r.left-4||x>r.right+4||y<r.top-4||y>r.bottom+4)return null;const cb=fit.cb;
       const map=(X,Y)=>({u:cb.x0+(X-r.left)/r.width*(cb.x1-cb.x0),v:cb.y0+(Y-r.top)/r.height*(cb.y1-cb.y0)});return{n:E.page,...map(x,y),map}},
     markAt(x,y){return pdfMarkAt(E.hit(x,y))},
-    zoomable:true,pageRect(){return{n:E.page,r:stage.getBoundingClientRect(),cb:fit.cb,dpr:fit.dpr}},
+    pageRect(){return{n:E.page,r:stage.getBoundingClientRect(),cb:fit.cb,dpr:fit.dpr}},
     async relayout(){await E.layout();await E.setBase(E.page)},
-    destroy(){}};
+    destroy(){clearTimeout(zt);stage.style.translate=""}};
   return E;
 }
 
@@ -1467,12 +1660,12 @@ function pageLines(n){if(ptext.has(n))return ptext.get(n);
     const lines=[];
     for(const R of rows){R.its.sort((a,b)=>a.x-b.x);let L=null;
       for(const it of R.its){
-        if(!L||it.x-L.x1>R.sz*2.5){L={top:Infinity,bot:-Infinity,x0:it.x,x1:it.x,ch:[]};lines.push(L)}
+        if(!L||it.x-L.x1>R.sz*2.5){L={top:Infinity,bot:-Infinity,x0:it.x,x1:it.x,ch:[],sz:R.sz};lines.push(L)}
         if(L.ch.length&&it.x-L.x1>it.sz*.15&&L.ch[L.ch.length-1].c!==" ")L.ch.push({c:" ",x0:L.x1,x1:it.x});
-        const k=it.s.length;for(let j=0;j<k;j++)L.ch.push({c:it.s[j],x0:it.x+it.w*j/k,x1:it.x+it.w*(j+1)/k});
+        const k=it.s.length;for(let j=0;j<k;j++)L.ch.push({c:it.s[j],x0:it.x+it.w*j/k,x1:it.x+it.w*(j+1)/k,z:it.sz});
         L.x1=Math.max(L.x1,it.x+it.w);L.top=Math.min(L.top,it.y-it.sz*.8);L.bot=Math.max(L.bot,it.y+it.sz*.24)}}
     const W=vp.width,H=vp.height;
-    return lines.filter(L=>L.ch.some(c=>c.c.trim())).map(L=>({top:L.top/H,bot:L.bot/H,x0:L.x0/W,x1:L.x1/W,ch:L.ch.map(c=>({c:c.c,x0:c.x0/W,x1:c.x1/W}))}));
+    return lines.filter(L=>L.ch.some(c=>c.c.trim())).map(L=>({top:L.top/H,bot:L.bot/H,x0:L.x0/W,x1:L.x1/W,sz:L.sz,ch:L.ch.map(c=>({c:c.c,x0:c.x0/W,x1:c.x1/W,z:c.z}))}));
   })();
   ptext.set(n,job);job.catch(()=>ptext.delete(n));return job}
 function locate(lines,u,v){let best=-1,bd=Infinity;
@@ -1659,7 +1852,7 @@ function textEngine(spread){
   let paras=null,geo=null,colsA=null,colsB=null,viewA=null,viewB=null,folioA=null,folioB=null,starts=[],tops=[];
   let idx=new Map();
   let imgCache=new Map(),mver=0,pfTimer=null,prevSegs=[];
-  function buildIdx(extra){if(!extra)mver++;idx=new Map();const list=ek?ek.marks.filter(m=>m.v==="yazi"):[];if(extra)list.push(extra);
+  function buildIdx(extra){if(!extra)mver++;idx=new Map();const list=(ek?ek.marks.filter(m=>m.v==="yazi"):[]).concat(pdfMarksAsYazi());if(extra)list.push(extra);
     for(const m of list)for(const[i,s,e]of m.segs||[]){if(!idx.has(i))idx.set(i,[]);idx.get(i).push({s,e,m})}}
   function paraEl(i){const p=paras[i];const el=document.createElement("p");const h=p.c==="h";
     el.className=(p.c||"")+(!h&&i>0&&paras[i-1].c==="h"?" ni":"");el.dataset.i=i;
@@ -1989,7 +2182,7 @@ function reflowScrollEngine(){
 /* ============ Yazı tipi + Kaydırarak: the book's text in one long column ============ */
 function textScrollEngine(){
   let paras=null,idx=new Map(),prevSegs=[],sc=null,col=null,lo=0,hi=0,raf=0;const CH=150;
-  function buildIdx(extra){idx=new Map();const list=ek?ek.marks.filter(m=>m.v==="yazi"):[];if(extra)list.push(extra);
+  function buildIdx(extra){idx=new Map();const list=(ek?ek.marks.filter(m=>m.v==="yazi"):[]).concat(pdfMarksAsYazi());if(extra)list.push(extra);
     for(const m of list)for(const[i,s2,e2]of m.segs||[]){if(!idx.has(i))idx.set(i,[]);idx.get(i).push({s:s2,e:e2,m})}}
   function paraEl(i){const p=paras[i];const el=document.createElement("p");const h=p.c==="h";
     el.className=(p.c||"")+(!h&&i>0&&paras[i-1].c==="h"?" ni":"");el.dataset.i=i;
@@ -2115,7 +2308,8 @@ function tableSrc(p){if(!cur||!cur.doc)return Promise.resolve(null);const key=cu
 function addBadges(el){if(!ek)return;const seen=new Set();const spans=[...el.querySelectorAll("span[data-m]")].reverse();
   for(const sp of spans){const m=ek.marks.find(x=>x.id===sp.dataset.m);if(!m||!m.note||seen.has(m.id))continue;seen.add(m.id);
     const w=document.createElement("span");w.className="nbw";const b=document.createElement("b");b.className="nb";b.textContent=noteNo(m);b.dataset.m=m.id;w.append(b);sp.after(w)}}
-function addPens(el,i){if(!ek)return;for(const m of ek.marks)if(m.t==="pen"&&m.v==="yazi"&&m.para===i&&m.pts&&m.pts.length)el.append(penSvg(m))}
+function addPens(el,i){if(!ek)return;for(const m of ek.marks)if(m.t==="pen"&&m.v==="yazi"&&m.para===i&&m.pts&&m.pts.length)el.append(penSvg(m));
+  for(const d of pdfPensAsYazi())if(d.para===i)el.append(penSvg(d))}
 function penMove(p,e){
   if(p.textPen){if(!p.pe)return;const q=[(e.clientX-p.r.left)/p.r.width,(e.clientY-p.r.top)/p.em],l=p.pts[p.pts.length-1],sm=[l[0]+(q[0]-l[0])*.5,l[1]+(q[1]-l[1])*.5];
     if(Math.hypot((sm[0]-l[0])*p.r.width,(sm[1]-l[1])*p.em)>1.2)p.pts.push(sm);
@@ -2136,7 +2330,7 @@ function penMove(p,e){
   p.mark=m;eng.preview(p.s.n,m)}
 function penEnd(p,e){if(p.raf){cancelAnimationFrame(p.raf);p.raf=0}penMove(p,e);const m=p.mark;if(p.live)p.live.remove();
   if(!m){if(eng.preview&&!p.textPen)eng.preview(p.s?p.s.n:eng.page,null);tapAt(e,p);return}
-  m.id=uid();m.at=Date.now();if(m.v==="yazi"&&m.t!=="pen")m.para=m.segs[0][0];ek.marks.push(m);saveEk();
+  m.id=uid();m.at=Date.now();if(m.v==="yazi"&&m.t!=="pen")m.para=m.segs[0][0];if(m.t==="pen")m.nl=false;ek.marks.push(m);saveEk();
   if(eng.kind==="text")eng.refresh();else eng.refresh(m.p);
   showPop(m,e.clientX,e.clientY)}
 
@@ -2231,6 +2425,43 @@ async function syncYaziOnPdf(){if(yaziBusy||!ek||!cur||!pdfBook())return;yaziBus
       let d=null;try{d=await placeOnPdf(m)}catch{}yaziOnPdf.set(k,d);if(d)added=true}}
   finally{yaziBusy=false}
   if(added&&eng&&eng.kind!=="text"&&eng.repaint)eng.repaint()}
+
+// PROTOTİP: orijinal sayfada yapılan çizgiler (fosforlu, altı/üstü çizili, serbest kalem) yazı görünümünde de gösterilir.
+// Metin çizgileri: sözcükleri yazı metninde bulunur. Serbest kalem: çizginin yakınındaki satırın paragrafı bulunur, çizgi o paragrafın içinde yeniden konur.
+const pdfOnYazi=new Map(),YSUP=/[⁰¹²³⁴⁵⁶⁷⁸⁹]/;
+function nrmMap(t){let n="";const map=[];for(let k=0;k<t.length;k++){let c=t[k];if(c==="\u00AD"||YSUP.test(c))continue;
+    if(/\s/.test(c))continue;c=c.toLocaleLowerCase("tr");   // eşleştirmede boşluklar yok sayılır ("olmuştur ." ile "olmuştur." aynı sayılır)
+    for(const ch of c){n+=ch;map.push(k)}}return{n,map}}
+function segsForPdfMark(m){const T=cur&&cur.rec&&cur.rec.text;if(!T||!m.s)return null;
+  const key=m.id+"|"+m.s.length+"|"+T.length;if(pdfOnYazi.has(key))return pdfOnYazi.get(key);
+  const target=nrmMap(m.s.replace(/[-‐­]\s+/g,"")).n.trim();let res=null;
+  if(target.length>=3){let G="";const gm=[];
+    for(let i=0;i<T.length;i++){const q=T[i];if(!q||q.p==null||q.p<m.p-1||q.p>m.p+1||q.c==="img"||q.c==="fn")continue;const{n,map}=nrmMap(q.t||"");if(!n)continue;
+      for(let k=0;k<n.length;k++){G+=n[k];gm.push([i,map[k]])}}
+    let i0=G.indexOf(target),len=target.length;if(i0<0){const h=target.slice(0,Math.min(40,target.length));i0=h.length>=8?G.indexOf(h):-1;if(i0>=0)len=Math.min(target.length,G.length-i0)}
+    if(i0>=0){const per=new Map();for(let k=i0;k<i0+len&&k<gm.length;k++){const g=gm[k];if(!g)continue;const e=per.get(g[0]);if(e)e[1]=g[1]+1;else per.set(g[0],[g[1],g[1]+1])}
+      res=[...per].map(([i,[a,b]])=>[i,a,b])}}
+  pdfOnYazi.set(key,res);return res}
+function pdfMarksAsYazi(){if(!ek||!cur||!pdfBook())return[];const out=[];
+  for(const m of ek.marks){if(m.v!=="pdf"||m.t==="pen")continue;const segs=segsForPdfMark(m);if(segs&&segs.length)out.push({...m,v:"yazi",segs,para:segs[0][0],derived:true})}
+  return out}
+const penKey=m=>"pen:"+m.id+":"+m.pts.length;
+function pdfPensAsYazi(){if(!ek||!cur||!pdfBook())return[];const out=[];for(const m of ek.marks)if(m.v==="pdf"&&m.t==="pen"&&m.pts&&m.pts.length>1){const d=pdfOnYazi.get(penKey(m));if(d)out.push(d)}return out}
+async function penToYazi(m){const T=cur.rec&&cur.rec.text;if(!T)return null;let lines;try{lines=await pageLines(m.p)}catch{return null}
+  const cu=m.pts.reduce((a,q)=>a+q[0],0)/m.pts.length,cv=m.pts.reduce((a,q)=>a+q[1],0)/m.pts.length;
+  let best=null,bd=1e9;for(const L of lines){if(!L.ch||L.ch.length<4)continue;const mid=(L.top+L.bot)/2,dx=cu<L.x0?L.x0-cu:cu>L.x1?cu-L.x1:0,d=Math.abs(mid-cv)+dx*.5;if(d<bd){bd=d;best=L}}
+  if(!best)return null;const probe=nrmMap(best.ch.map(c=>c.c).join("")).n.trim().slice(0,28);if(probe.length<6)return null;
+  let pi=-1;for(let i=0;i<T.length;i++){const q=T[i];if(!q||q.p==null||q.p<m.p-1||q.p>m.p+1||q.c==="img"||q.c==="fn")continue;if(nrmMap(q.t||"").n.includes(probe)){pi=i;break}}
+  if(pi<0)return null;const loc=await locateOnPage({s:T[pi].t.slice(0,160),p:T[pi].p||m.p});if(!loc||!loc.r.length)return null;
+  const r=loc.r,x0=Math.min(...r.map(q=>q[0])),x1=Math.max(...r.map(q=>q[2])),lh=r[0][3]-r[0][1];
+  const pitch=r.length>1?Math.max(lh,r[1][1]-r[0][1]):lh*1.25,em=pitch/1.58,top=r[0][1]-(pitch-lh)/2;if(x1<=x0||em<=0)return null;
+  return{...m,v:"yazi",para:pi,segs:[],pts:m.pts.map(q=>[(q[0]-x0)/(x1-x0),(q[1]-top)/em]),derived:true}}
+let penYBusy=false;
+async function syncPdfPensOnYazi(){if(penYBusy||!ek||!cur||!pdfBook()||!cur.rec||!cur.rec.text)return;penYBusy=true;let added=false;
+  try{for(const m of ek.marks.slice()){if(m.v!=="pdf"||m.t!=="pen"||!m.pts||m.pts.length<2)continue;const k=penKey(m);if(pdfOnYazi.has(k))continue;
+      let d=null;try{d=await penToYazi(m)}catch{}pdfOnYazi.set(k,d);if(d)added=true}}
+  finally{penYBusy=false}
+  if(added&&eng&&eng.kind==="text"&&eng.refresh)eng.refresh()}
 async function locateOnPage(m){const norm=t=>t.replace(/[-‐­]\s+/g,"").replace(/\s+/g," ").trim().toLocaleLowerCase("tr");const target=norm(m.s||"");if(!target)return null;
   for(const p of[m.p,m.p+1,m.p-1]){if(p<1||p>cur.pdfTotal)continue;let lines;try{lines=await pageLines(p)}catch{continue}
     let ns="",nm=[];
@@ -2314,12 +2545,51 @@ const pop=$("pop");let popMark=null;
 function showPop(m,x,y){popMark=m;pop.textContent="";
   if(m.note){const n=document.createElement("div");n.className="popnote";const b=document.createElement("b");b.textContent=noteNo(m);n.append(b,document.createTextNode(m.note));pop.append(n)}
   const mk=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",ev=>{ev.stopPropagation();fn()});pop.append(b)};
-  mk(m.note?"Notu düzenle":"Not ekle",()=>{hidePop();editMarkNote(m)});
-  mk("Sil",()=>removeMarks([m],"Çizgi silindi."));
+  const pend=m.t==="pen"&&m.nl===false&&!m.note;   // PROTOTİP: yeni kalem çizimi, notlara işlenmeyi bekliyor
+  if(m.t==="pen"){
+    if(pend)mk("Notlara işle",()=>{for(const x of ek.marks)if(x.t==="pen"&&x.nl===false&&x.v===m.v&&x.p===m.p)x.nl=true;saveEk();hidePop();if(!notesEl.hidden)renderMarkList();toast("Çizim notlara işlendi.")});
+    else if(m.note)mk("Notu düzenle",()=>{hidePop();editMarkNote(m)});
+    mk("Sil",()=>removeMarks([m],"Çizim silindi."))}
+  else{mk(m.note?"Notu düzenle":"Not al",()=>{hidePop();editMarkNote(m)});
+    mk("Sil",()=>removeMarks([m],"Çizgi silindi."))}
   const row=document.createElement("div");row.className="poprow";row.append(...[...pop.querySelectorAll(":scope>button")]);pop.append(row);
+  if(pend){const w=document.createElement("div");w.className="popwarn";w.textContent="Bu tuşa basmazsanız kalemle yaptığınız çizim kaydedilmeyecek, sayfa değişince silinir.";pop.append(w)}
+  if(m.t==="pen"&&m.v==="pdf")penInFootnote(m).then(fn=>{if(fn&&popMark===m&&!pop.hidden){const w=document.createElement("div");w.className="popwarn fn";w.textContent="Dipnot bölümüne çizdiniz: yazı görünümüne geçince bu çizimi göremezsiniz.";pop.append(w)}}).catch(()=>{});
   pop.hidden=false;const w=pop.offsetWidth,h=pop.offsetHeight;
   const left=Math.max(8,Math.min(innerWidth-w-8,x-w/2));let top=y-h-28;if(top<8+parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--st")||0))top=y+28;
   pop.style.left=left+"px";pop.style.top=Math.min(innerHeight-h-8,top)+"px"}
+// Dipnot sezgisi (kitabın yazı çıkarma kuralının aynısı): sayfanın altında, kitabın gövde yazısından belirgin küçük (%88'den az) ardışık satırlar dipnottur.
+// Sayfa altbilgisi sayılmaz; tablo (aynı yükseklikte yan yana çok parça) ve harf içermeyen / taranmış-OCR gürültüsü dipnot sayılmaz.
+const fnBand=new Map();
+const lineSz=L=>{const z=L.ch.filter(c=>c.z&&c.c.trim()).map(c=>c.z).sort((a,b)=>a-b);return z.length?z[z.length>>1]:L.sz};   // satırın harflerinin ortanca boyutu (yukarı yazılmış numara satırı büyütmesin)
+async function footnoteTop(n){const key=cur.key+"|"+n;if(fnBand.has(key))return fnBand.get(key);
+  let res=null;try{const lines=await pageLines(n);
+    const txtOf=L=>L.ch.map(c=>c.c).join("").trim();
+    // altbilgi ve sayfa numarası sayılmaz
+    const ls=lines.filter(L=>L.top<.93&&L.top>.06&&!/^(\d{1,4}|[ivxlcdm]{1,7})$/i.test(txtOf(L))).sort((a,b)=>a.top-b.top||a.x0-b.x0);
+    if(ls.length>=6){
+      // bu sayfanın gövde boyutu: harflerin en az dörtte birini taşıyan boyutların en büyüğü (kitaptaki sayfalar birbirinden farklı boyda olabilir)
+      const freq={};let tot=0;for(const L of ls){const k=Math.round(lineSz(L)*2)/2;freq[k]=(freq[k]||0)+L.ch.length;tot+=L.ch.length}
+      const ref=Object.keys(freq).map(Number).filter(k=>freq[k]>=tot*.25).sort((a,b)=>b-a)[0];
+      if(ref){let cut=ls.length;for(let i=ls.length-1;i>=0;i--){if(lineSz(ls[i])<ref*.92)cut=i;else break}
+        if(cut<ls.length&&cut>=Math.max(3,ls.length*.3)){const blk=ls.slice(cut),rows=new Map();
+          for(const L of blk){const k=Math.round(L.top*250);rows.set(k,(rows.get(k)||0)+1)}
+          const multi=[...rows.values()].filter(c=>c>=3).length/rows.size;   // satır başına 3+ parça: tablo
+          const txt=blk.map(txtOf).join(" "),nonsp=txt.replace(/\s/g,""),letters=(nonsp.match(/[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g)||[]).length;
+          const marker=blk.some(L=>/^(\d{1,3}|[*†‡])(\s|[.)]|$)/.test(txtOf(L))||/^[¹²³⁴⁵⁶⁷⁸⁹⁰]/.test(txtOf(L)));
+          const lone=blk.length===1&&(blk[0].x1-blk[0].x0)<.5;   // tek satırlık küçük blok: yalnız sayfa genişliğinde ise dipnot (iki sütunlu kaynakça sonu değil)
+          if(multi<=.3&&!lone&&nonsp.length&&letters/nonsp.length>=.6&&(marker||blk.length>=3))res=Math.min(...blk.map(L=>L.top))}}}}catch{}
+  fnBand.set(key,res);return res}
+async function penInFootnote(m){if(!m.pts||!m.pts.length)return false;const top=await footnoteTop(m.p);if(top==null)return false;
+  const cv=m.pts.reduce((a,q)=>a+q[1],0)/m.pts.length;return cv>=top-.005}
+// notlara işlenmemiş (nl=false) kalem çizimleri: sayfa değişince, görünüm değişince ya da kitap kapanınca silinir
+function dropPendingPens(all){if(!ek||!cur)return;const pend=ek.marks.filter(m=>m.t==="pen"&&m.nl===false&&!m.note);if(!pend.length)return;
+  let gone=pend;
+  if(!all&&eng){const pg=eng.uiPage?eng.uiPage():eng.page,pages=eng.spread?[pg,pg+1]:[pg];
+    const vis=eng.kind==="text"&&eng.visibleMarkIds?eng.visibleMarkIds():null;
+    gone=pend.filter(m=>vis?!vis.has(m.id)&&!(m.v==="pdf"):!(m.v==="pdf"&&pages.includes(m.p)))}
+  if(!gone.length)return;const g=new Set(gone);ek.marks=ek.marks.filter(m=>!g.has(m));saveEk();
+  if(!all)toast("Notlara işlenmeyen kalem çizimi silindi.")}
 function hidePop(){pop.hidden=true;popMark=null;if(selMark)clearSel()}
 
 /* long press: choose words and copy them (phone: hold a finger; computer: hold the mouse button) */
@@ -2388,6 +2658,7 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav"))return;
   const hadPop=!pop.hidden;hidePop();
   if(!$("panel").hidden){ptr={id:e.pointerId,closePanel:true};return}
   ptr={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),lx:e.clientX,ly:e.clientY,lt:Date.now(),vx:0,mode:null,hadPop};
+  if(!tool&&eng&&eng.kz>1.001&&!busy)ptr.zpan={x:eng.pan.x,y:eng.pan.y};   // PROTOTİP: büyütülmüş sayfada sürükleme sayfayı kaydırır (basılı tutunca seçim yine başlar)
   if(!tool&&eng&&!busy&&!e.target.closest(".fref")){const mine=ptr,x=e.clientX,y=e.clientY;mine.mouse=e.pointerType==="mouse";mine.lp=setTimeout(()=>{mine.lp=0;if(ptr===mine&&!mine.mode)startSel(mine,x,y)},480)}
   if(tool==="er"&&eng&&!busy){ptr.erase={before:ek.marks.slice(),changed:false};ptr.mode="erase";try{wrap.setPointerCapture(e.pointerId)}catch{}eraseAt(ptr.erase,e.clientX,e.clientY)}
   else if(tool&&eng&&!busy){
@@ -2400,6 +2671,8 @@ wrap.addEventListener("pointerdown",e=>{if(e.target.closest(".nav"))return;
 wrap.addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id||ptr.closePanel)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;
   const now=Date.now(),dt=now-ptr.lt;if(dt>0){const w=Math.exp(-dt/60);ptr.vx=w*ptr.vx+(1-w)*((e.clientX-ptr.lx)/dt)};ptr.lx=e.clientX;ptr.ly=e.clientY;ptr.lt=now;
   // with a mouse, dragging over the text selects it right away (pages turn with the arrows, the wheel or a click on the edge)
+  if(ptr.zpan&&!ptr.mode&&Math.hypot(dx,dy)>4){ptr.mode="zpan";if(ptr.lp){clearTimeout(ptr.lp);ptr.lp=0}try{wrap.setPointerCapture(e.pointerId)}catch{}}
+  if(ptr.mode==="zpan"){if(eng.kz>1.001)eng.panTo(ptr.zpan.x+dx,ptr.zpan.y+dy);return}
   if(ptr.lp&&ptr.mouse&&Math.hypot(dx,dy)>4){clearTimeout(ptr.lp);ptr.lp=0;startSel(ptr,ptr.x,ptr.y)}
   if(ptr.lp&&Math.hypot(dx,dy)>8){clearTimeout(ptr.lp);ptr.lp=0}
   if(ptr.mode==="erase"){eraseAt(ptr.erase,e.clientX,e.clientY);return}
@@ -2417,6 +2690,7 @@ wrap.addEventListener("pointermove",e=>{if(!ptr||e.pointerId!==ptr.id||ptr.close
 });
 wrap.addEventListener("pointerup",e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=ptr;ptr=null;if(p.lp){clearTimeout(p.lp);p.lp=0}
   if(p.closePanel){closePanel();return}
+  if(p.mode==="zpan")return;
   if(p.mode==="erase"){eraseEnd(p.erase);return}
   if(p.mode==="sel"){endSel(p,e);return}
   if(p.mode==="none")return;
@@ -2426,8 +2700,11 @@ wrap.addEventListener("pointerup",e=>{if(!ptr||e.pointerId!==ptr.id)return;const
   const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(eng.kind==="text"&&!eng.scroll&&!tool&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){setUI(false);step(dx<0?1:-1);return}
   if(Math.abs(dx)<12&&Math.abs(dy)<12&&Date.now()-p.t<500){if(p.hadPop&&!(eng.markAt&&eng.markAt(e.clientX,e.clientY)))return;
-    if(eng.zoomable&&!tool){const pt={clientX:e.clientX,clientY:e.clientY},now=Date.now();   // a second tap soon after enlarges the page
-      if(tapWait&&now-tapWait.t<320&&Math.hypot(pt.clientX-tapWait.x,pt.clientY-tapWait.y)<40){clearTimeout(tapWait.timer);tapWait=null;zoomOpen(pt.clientX,pt.clientY,2.5);return}
+    if((eng.zoomable||(eng.zoomBy&&!coarse))&&!tool){const pt={clientX:e.clientX,clientY:e.clientY},now=Date.now();   // a second tap soon after enlarges the page
+      if(tapWait&&now-tapWait.t<320&&Math.hypot(pt.clientX-tapWait.x,pt.clientY-tapWait.y)<40){clearTimeout(tapWait.timer);tapWait=null;
+        if(eng.zoomBy&&!coarse){const bk=eng.baseK?eng.baseK():1;   // PROTOTİP (bilgisayar): çift tıklama kitabı büyütür; büyükken tekrar çift tıklama başa döndürür
+          if(eng.kz>bk*1.05)eng.zoomBy(bk/eng.kz,pt.clientX,pt.clientY);else eng.zoomBy(Math.min(4,Math.max(2.5,bk*1.5))/eng.kz,pt.clientX,pt.clientY);return}
+        zoomOpen(pt.clientX,pt.clientY,2.5);return}
       if(tapWait)clearTimeout(tapWait.timer);tapWait={t:now,x:pt.clientX,y:pt.clientY,timer:setTimeout(()=>{tapWait=null;tapAt(pt,p)},270)};return}
     tapAt(e,p)}});
 wrap.addEventListener("pointercancel",e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=ptr;ptr=null;if(p.lp){clearTimeout(p.lp);p.lp=0}
@@ -2437,9 +2714,32 @@ wrap.addEventListener("pointercancel",e=>{if(!ptr||e.pointerId!==ptr.id)return;c
 
 // computer mouse: the wheel turns pages in the book view (one page per turn of the wheel)
 let wheelAcc=0,wheelLock=0,wheelT=0;
-wrap.addEventListener("wheel",e=>{if(!eng||eng.kind==="scroll"||eng.scroll||e.ctrlKey||Z)return;e.preventDefault();
+wrap.addEventListener("wheel",e=>{
+  // PROTOTİP (tek sayfa, fareli bilgisayar): Ctrl+tekerlek sayfayı büyütür/küçültür; büyütülmüşken tekerlek sayfayı kaydırır, kenara gelince sayfa çevirir
+  if(eng&&eng.zoomBy&&!Z&&!coarse){const dl=e.deltaMode===1?e.deltaY*33:e.deltaY;
+    if(e.ctrlKey){e.preventDefault();hidePop();if(!busy)eng.zoomBy(Math.exp(-dl*.0015),e.clientX,e.clientY);return}
+    if(eng.kz>1.001){e.preventDefault();hidePop();if(!busy)eng.panBy(0,-dl);return}}   // büyütülmüşken tekerlek yalnız kaydırır; kenarda durur, sayfa çevirmez
+  if(!eng||eng.kind==="scroll"||eng.scroll||e.ctrlKey||Z)return;e.preventDefault();
   const now=Date.now(),d=e.deltaMode===1?e.deltaY*33:e.deltaY;if(now-wheelT>250)wheelAcc=0;wheelT=now;if(now<wheelLock)return;
   wheelAcc+=d;if(Math.abs(wheelAcc)>=50){const dir=wheelAcc>0?1:-1;wheelAcc=0;wheelLock=now+420;hidePop();setUI(false);step(dir)}},{passive:false});
+// PROTOTİP (B yaklaşımı): Ctrl + artı / eksi / 0, yalnız tek sayfa orijinal görünümünde (eng.zoomBy var), kitap açıkken, notlar kapalıyken ve fareli bilgisayarda
+// tarayıcıya bırakılmaz; kitabın kendi büyütmesini (kz) yönetir. Başka her yerde (kitaplık, notlar, diğer görünümler, telefon) hiçbir şeye karışılmaz.
+function bookZoomKey(e){if(!(e.ctrlKey||e.metaKey)||e.altKey||coarse||!eng||!eng.zoomBy||reader.hidden||!notesEl.hidden||Z)return null;
+  if(/^(TEXTAREA)$/.test(e.target.tagName)||(e.target.tagName==="INPUT"&&e.target.type!=="range"&&e.target.type!=="button"))return null;
+  const c=e.code,k=e.key;
+  if(c==="Equal"||c==="NumpadAdd"||k==="+"||k==="=")return"in";
+  if(c==="Minus"||c==="NumpadSubtract"||k==="-"||k==="_")return"out";
+  if(c==="Digit0"||c==="Numpad0"||k==="0")return"fit";
+  return null}
+document.addEventListener("keydown",e=>{const a=bookZoomKey(e);if(!a)return;
+  e.preventDefault();e.stopImmediatePropagation();if(busy||e.repeat&&a==="fit")return;hidePop();
+  const r=wrap.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  eng.zoomBy(a==="in"?1.25:a==="out"?1/1.25:(eng.baseK?eng.baseK():1)/eng.kz,cx,cy)},true);
+// İpucu (yalnız deneme): kitap açık ama bu görünümde kitap yakınlaştırması yoksa, tarayıcıya karışmadan nedenini söyle.
+let _ipT=0;
+document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||coarse||reader.hidden||!notesEl.hidden)return;
+  if(eng&&eng.zoomBy)return;if(e.code!=="Equal"&&e.code!=="Minus"&&e.key!=="+"&&e.key!=="-")return;
+  if(Date.now()-_ipT<4000)return;_ipT=Date.now();toast("Kitap yakınlaştırması yalnız Orijinal görünümde çalışır (Aa menüsünden seçilir).")},true);
 /* ============ enlarged page: pinch or double tap; drag to move around ============ */
 const zoomEl=$("zoom");let Z=null,zg=null,zTap=null,zSharpT=null;const zp=new Map();
 function zoomOpen(x,y,z){if(!eng||!eng.pageRect||Z)return false;const pr=eng.pageRect(x,y);if(!pr)return false;
@@ -2502,36 +2802,74 @@ function curNote(){if(!ek.notes.length)ek.notes.push(newNote());noteIdx=Math.min
 let rateOpen=false,rateTimer=null;
 // rating 1..10 in half steps; until one is given only "Puan ver" shows
 function renderRate(){const box=$("nRate");box.textContent="";const m=cur&&cur.meta;if(!m)return;
-  if(m.rating==null&&m.feel==null&&!rateOpen){const b=el("button","ratego","Puan ver ›");b.addEventListener("click",()=>{rateOpen=true;renderRate()});box.append(b);return}
-  const row=el("div","rrow","");box.append(row,feelRow(m));
+  if(m.rating==null&&!rateOpen){const b=el("button","ratego","Puan ver ›");b.addEventListener("click",()=>{rateOpen=true;renderRate()});box.append(b);return}
+  const row=el("div","rrow","");box.append(row);
   const lab=el("span","rl","Puanın");const inp=document.createElement("input");inp.type="range";inp.min="1";inp.max="10";inp.step="0.5";inp.value=String(m.rating||5.5);inp.setAttribute("aria-label","Puan, 1 ile 10 arası");
   const out=el("output","rv",m.rating!=null?fmtRate(m.rating):"–");
   inp.addEventListener("input",()=>{m.rating=+inp.value;out.textContent=fmtRate(m.rating);clearTimeout(rateTimer);rateTimer=setTimeout(()=>metas.put(m),250)});
   const clr=el("button","rclear","Kaldır");clr.addEventListener("click",()=>{delete m.rating;rateOpen=false;metas.put(m);renderRate()});
   row.append(lab,inp,out,clr)}
-function feelRow(m){const w=el("div","feels","");const q=el("div","fq","Sana ne hissettirdi?");w.append(q);
-  // the chosen face is shown large beside the rows, so it can be seen properly
-  const body=el("div","fbody",""),rows=el("div","frows","");body.append(rows);w.append(body);
-  if(feelOk(m.feel)){const big=el("div","fbig","");big.append(feelImg(m.feel,"fbigimg"),el("div","fbigt",feelName(m.feel)));body.append(big)}
-  for(const base of[0,6]){const list=el("div","flist","");
-    FEELS.forEach((t,i)=>{const n=base+i+1,b=document.createElement("button");b.className="feel";b.setAttribute("aria-label",t);b.title=t;b.setAttribute("aria-pressed",String(m.feel===n));
-      b.append(feelImg(n,"feelimg"));b.addEventListener("click",()=>{if(m.feel===n)delete m.feel;else m.feel=n;metas.put(m);renderRate()});list.append(b)});
-    rows.append(list)}
-  return w}
-function openNotes(_tab,rate){if(!ek)return;hidePop();rateOpen=!!rate;renderRate();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;
+function openNotes(_tab,rate){if(!ek)return;if(cur&&pdfBook()&&ek.marks.some(m=>m.v==="yazi"&&m.t==="pen"))syncYaziOnPdf().then(()=>{if(!notesEl.hidden)renderMarkList()});hidePop();rateOpen=!!rate;renderRate();noteIdx=LS.get("notsayfa:"+cur.key,ek.notes.length-1);curNote();notesEl.hidden=false;
   setNoteMode(noteDraw);renderTabs();renderMarkList();nBody.scrollTop=0;requestAnimationFrame(()=>{sizePaper(true);loadNote()})}
 // every mark in the book, by page: tap to go there, copy to the open note page, or delete
-function renderMarkList(){const box=$("nMarks");box.textContent="";const list=ek.marks.slice().sort((a,b)=>(a.p-b.p)||((a.at||0)-(b.at||0)));
-  $("nMarksHead").textContent="Çizgilerim"+(list.length?" · "+list.length:"");
-  if(!list.length){box.append(el("div","nempty","Kitapta kalemlerle çizdiğin yerler burada toplanır. Dokununca o sayfaya gider."));return}
-  for(const m of list){const r=document.createElement("div");r.className="mrow";
-    r.innerHTML='<i class="qc"></i><div style="min-width:0"><div class="qt"></div><div class="qp"></div></div><button class="icon-btn del" aria-label="Çizgiyi sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
-    r.querySelector(".qc").style.background=m.c;r.querySelector(".qt").textContent=m.s?"“"+m.s+"”":m.t==="pen"?"Sayfaya kalemle çizim":"Metinsiz işaret";
-    r.querySelector(".qp").textContent="Sayfa "+m.p+" · "+({hl:"Fosforlu",st:"Üstü çizili",pen:"Kalemle çizim"}[m.t]||"Altı çizili");
-    if(m.note){const n=document.createElement("div");n.className="qn";n.textContent="Not: "+m.note;r.querySelector(".qp").after(n);n.addEventListener("click",e=>{e.stopPropagation();editMarkNote(m)})}
-    r.querySelector(".del").addEventListener("click",e=>{e.stopPropagation();removeMarks([m],"Çizgi silindi.")});
+// PROTOTİP: "Çizgilerim" listesi. (1) Aynı sayfada, aynı türde, üst üste gelen çizgiler tek satır olur (kayıtlar silinmez, yalnız liste birleşir).
+// (2) Çizgi kitaptaki gibi gösterilir: fosforlu = renkli zemin, altı çizili = alt çizgi, üstü çizili = orta çizgi. (3) Kalemle çizimler sayfa başına tek resimdir: çizimin bulunduğu bölge.
+const thumbCache=new Map();let markListToken=0;
+function rectsOverlap(a,b){const ox=Math.min(a[2],b[2])-Math.max(a[0],b[0]),oy=Math.min(a[3],b[3])-Math.max(a[1],b[1]);if(ox<=0||oy<=0)return false;
+  return ox>=.5*Math.min(a[2]-a[0],b[2]-b[0])&&oy>=.5*Math.min(a[3]-a[1],b[3]-b[1])}
+function sameSpot(a,b){if(a.v==="pdf"&&b.v==="pdf"){if(a.p!==b.p||a.t!==b.t||!a.r||!b.r)return false;return a.r.some(x=>b.r.some(y=>rectsOverlap(x,y)))}
+  return a.v===b.v&&a.t===b.t&&a.para!=null&&a.para===b.para&&!!a.s&&a.s===b.s}
+function buildMarkEntries(){const marks=ek.marks.slice().sort((a,b)=>(a.p-b.p)||((a.at||0)-(b.at||0)));
+  const entries=[],pens=new Map();
+  for(const m of marks){
+    if(m.t==="pen"&&m.nl===false&&!m.note)continue;   // notlara eklenmesi istenmemiş kalem çizimi
+    if(m.t==="pen"&&m.pts&&m.pts.length){const g=m.v==="pdf"?m:yaziOnPdf.get(yKey(m));   // yazı görünümünde çizilen: basılı sayfadaki karşılığı bulunduysa onun yeri
+      if(g&&g.p){let e=pens.get(g.p);if(!e){e={kind:"pen",p:g.p,marks:[],geo:[]};pens.set(g.p,e);entries.push(e)}e.marks.push(m);e.geo.push(g);continue}}
+    if(m.t==="pen"){entries.push({kind:"penold",p:m.p,marks:[m]});continue}
+    const e=entries.find(x=>x.kind==="text"&&sameSpot(x.marks[0],m));
+    if(e){e.marks.push(m);continue}
+    entries.push({kind:"text",p:m.p,marks:[m]})}
+  const key=e=>(e.p||0)*10+(e.kind==="pen"?5:e.kind==="penold"?6:0)+(e.kind==="text"&&e.marks[0].r&&e.marks[0].r[0]?e.marks[0].r[0][1]*4:0);
+  return entries.sort((a,b)=>key(a)-key(b))}
+function entryBox(e){let x0=1,y0=1,x1=0,y1=0;
+  for(const m of (e.geo||e.marks)){if(m.pts)for(const q of m.pts){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+    if(m.r)for(const r of m.r){x0=Math.min(x0,r[0]);y0=Math.min(y0,r[1]);x1=Math.max(x1,r[2]);y1=Math.max(y1,r[3])}}
+  return x1>x0||y1>y0?{x0,y0,x1,y1}:null}
+async function makeThumb(e){const box=entryBox(e);if(!box||!cur||!cur.doc)return null;
+  const sig=e.marks.map(m=>m.id+":"+(m.pts?m.pts.length:0)).join("|")+"|"+e.p+"|"+tone;const key=cur.key+"|"+sig;if(thumbCache.has(key))return thumbCache.get(key);
+  const cb=cropBox(),pg=await cur.doc.getPage(e.p),v1=pg.getViewport({scale:1}),pw=v1.width*(cb.x1-cb.x0),ph=v1.height*(cb.y1-cb.y0);
+  // bölge: çizimin çevresi + biraz boşluk, en az sayfanın yarısı genişliğinde ve yaklaşık 4:3 oranında
+  let w=box.x1-box.x0,h=box.y1-box.y0;const mx=Math.max(.04,w*.15),my=Math.max(.03,h*.15);w+=2*mx;h+=2*my;
+  const asp=(pw/ph);let rw=Math.max(w,.5),rh=rw*asp*.75;if(h>rh){rh=h;rw=Math.min(1,rh/(asp*.75))}rh=Math.min(1,rh);
+  const cx=(box.x0+box.x1)/2,cy=(box.y0+box.y1)/2;let rx0=cx-rw/2,ry0=cy-rh/2;
+  rx0=Math.max(cb.x0,Math.min(cb.x1-rw,rx0));ry0=Math.max(cb.y0,Math.min(cb.y1-rh,ry0));
+  const W=Math.round(Math.min(2400,Math.max(900,640/Math.max(.05,rw/(cb.x1-cb.x0))))),H=Math.round(W*ph/pw);
+  const c=await renderPage(e.p,W,H,cb,1);paintMarks(c.getContext("2d"),e.p,c.width,c.height,cb,1);
+  const sx=c.width/(cb.x1-cb.x0),sy=c.height/(cb.y1-cb.y0),sw=rw*sx,sh=rh*sy,out=document.createElement("canvas"),k=Math.min(1,560/sw);
+  out.width=Math.round(sw*k);out.height=Math.round(sh*k);out.getContext("2d").drawImage(c,(rx0-cb.x0)*sx,(ry0-cb.y0)*sy,sw,sh,0,0,out.width,out.height);
+  const url=out.toDataURL("image/jpeg",.82);thumbCache.set(key,url);if(thumbCache.size>40)thumbCache.delete(thumbCache.keys().next().value);return url}
+function styleQuote(span,m){const t=m.t;span.style.setProperty("--mc",m.c);if(t==="hl")span.style.setProperty("--mcb",hexA(m.c,.55))}
+function renderMarkList(){const box=$("nMarks");box.textContent="";const token=++markListToken;const entries=buildMarkEntries();
+  $("nMarksHead").textContent="Çizgilerim"+(entries.length?" · "+entries.length:"");
+  if(!entries.length){box.append(el("div","nempty","Kitapta kalemlerle çizdiğin yerler burada toplanır. Dokununca o sayfaya gider."));return}
+  const thumbs=[];let lastP=null;
+  for(const e of entries){
+    if(e.p!==lastP){lastP=e.p;box.append(el("div","mpage","Sayfa "+e.p))}
+    const m=e.marks[0],r=document.createElement("div");r.className="mrow mrow2";
+    r.innerHTML='<div class="mbody" style="min-width:0"></div><button class="icon-btn del" aria-label="Sil"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>';
+    const body=r.querySelector(".mbody");
+    const needsPic=e.kind==="pen"||(e.kind==="text"&&!m.s&&m.v==="pdf");
+    if(e.kind==="text"&&m.s){const q=document.createElement("div");q.className="qt";const sp=document.createElement("span");styleQuote(sp,m);sp.className="qs-"+m.t;sp.textContent=m.s;q.append(sp);body.append(q);
+      r.setAttribute("aria-label",({hl:"Fosforlu",st:"Üstü çizili",ul:"Altı çizili"}[m.t]||"Çizgi")+": "+m.s)}
+    else if(needsPic){const ph=document.createElement("div");ph.className="mthumb";const cap=document.createElement("div");cap.className="mcap";
+      cap.textContent=e.kind==="pen"?(e.marks.length>1?e.marks.length+" kalem çizimi":"Kalemle çizim"):"Metinsiz işaret";body.append(ph,cap);thumbs.push([e,ph])}
+    else{const q=document.createElement("div");q.className="qt";q.textContent=e.kind==="penold"?"Kalemle çizim":"Metinsiz işaret";body.append(q)}
+    for(const x of e.marks)if(x.note){const n=document.createElement("div");n.className="qn";n.textContent="Not: "+x.note;body.append(n);n.addEventListener("click",ev=>{ev.stopPropagation();editMarkNote(x)})}
+    r.querySelector(".del").addEventListener("click",ev=>{ev.stopPropagation();removeMarks(e.marks,e.kind==="pen"?"Sayfadaki kalem çizimleri silindi.":"Çizgi silindi.")});
     r.addEventListener("click",()=>jumpTo({v:m.v,p:m.p,para:m.para!=null?m.para:(m.segs?m.segs[0][0]:null)}));
-    box.append(r)}}
+    box.append(r)}
+  (async()=>{for(const [e,ph] of thumbs){if(token!==markListToken)return;
+    try{const url=await makeThumb(e);if(token!==markListToken)return;if(url){const im=new Image();im.src=url;im.alt="Çizimin bulunduğu bölge";ph.append(im)}else ph.remove()}catch{ph.remove()}}})()}
 function closeNotes(){if(notesEl.hidden)return;nText.blur();notesEl.hidden=true;flushEk()}
 $("nClose").addEventListener("click",closeNotes);
 $("nShare").addEventListener("click",openShare);
@@ -2608,6 +2946,13 @@ document.addEventListener("keydown",e=>{if(!eng||reader.hidden||!notesEl.hidden|
   else if(e.key==="Escape"){if(tool)setTool(null);else setUI(!app.classList.contains("ui"))}});
 
 /* settings panel */
+// PROTOTİP: üst çubukta A− / A+ (yalnız fareli bilgisayar). Orijinal sayfa görünümlerinde kitabı büyütür/küçültür (Ctrl +/− ile aynı),
+// diğer görünümlerde (Yazı, yeniden dizilmiş orijinal) o görünümün kendi yazı boyutunu bir basamak değiştirir.
+function syncSizeBtns(){const on=!coarse&&!reader.hidden&&!!eng;$("btnAm").hidden=!on;$("btnAp").hidden=!on}
+function sizeBtn(d){if(!eng||busy)return;hidePop();
+  if(eng.zoomBy){const r=wrap.getBoundingClientRect();eng.zoomBy(d>0?1.25:1/1.25,r.left+r.width/2,r.top+r.height/2);return}
+  setSize((face==="orijinal"?sizeOrig:sizeIdx)+d)}
+$("btnAm").addEventListener("click",()=>sizeBtn(-1));$("btnAp").addEventListener("click",()=>sizeBtn(1));
 const panel=$("panel"),btnAa=$("btnAa");
 function openPanel(){panel.hidden=false;btnAa.setAttribute("aria-expanded","true");clearTimeout(uiTimer);syncPanel()}
 function closePanel(){panel.hidden=true;btnAa.setAttribute("aria-expanded","false")}
@@ -2624,6 +2969,8 @@ function syncPanel(){
   $("sizeRow").hidden=pic||(cift&&faceNow()==="orijinal");
   for(const b of document.querySelectorAll("[data-land]"))b.setAttribute("aria-pressed",String(b.dataset.land===landNow()));
   $("landRow").hidden=!(landOn()&&reading==="kitap");
+  $("widthRow").hidden=coarse||faceNow()!=="orijinal"||modeFor()!=="sayfa";
+  for(const b of document.querySelectorAll("[data-wid]"))b.setAttribute("aria-pressed",String((b.dataset.wid==="genis")===genis));
 }
 async function setMode(m){if(m===mode||!cur){mode=m;return}if(eng)eng.track&&eng.track();mode=m;LS.set("mod",mode);await startEngine();savePos()}
 // any change in the Aa menu: switch view if needed, otherwise re-set the text
@@ -2638,6 +2985,7 @@ for(const b of document.querySelectorAll("[data-size]"))b.addEventListener("clic
 for(const b of document.querySelectorAll("[data-theme]"))b.addEventListener("click",()=>setTone(b.dataset.theme));
 for(const b of document.querySelectorAll("[data-kenar]"))b.addEventListener("click",()=>{kenar=b.dataset.kenar;LS.set("kenar",kenar);applyKenar();syncPanel()});
 for(const b of document.querySelectorAll("[data-land]"))b.addEventListener("click",()=>{if(picBook()){landPic=b.dataset.land;LS.set("yatayresim",landPic)}else{land=b.dataset.land;LS.set("yatay",land)}applyLook()});
+for(const b of document.querySelectorAll("[data-wid]"))b.addEventListener("click",async()=>{const g=b.dataset.wid==="genis";if(g===genis)return;genis=g;LS.set("sayfagenis",g?"genis":"tum");syncPanel();if(busy||!eng||!eng.applyBase)return;busy=true;try{hidePop();await eng.applyBase()}finally{busy=false}updateUI()});
 function setSize(i){i=Math.min(SIZES.length-1,Math.max(0,i));
   if(face==="orijinal"){if(i===sizeOrig)return;sizeOrig=i;LS.set("boyorj",i);syncPanel();clearTimeout(lookTimer);lookTimer=setTimeout(async()=>{const m=modeFor();
     if(busy){setTimeout(()=>{sizeOrig=-1;setSize(i)},250);return}if(m!==mode)await setMode(m);else if(eng&&eng.relayout){busy=true;try{if(eng.track)eng.track();await eng.relayout()}finally{busy=false}updateUI()}},120);return}

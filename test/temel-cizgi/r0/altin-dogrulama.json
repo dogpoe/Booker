@@ -1,0 +1,71 @@
+{
+ "tarih": "2026-12-02T01:59:42.234Z",
+ "sonuc": [
+  {
+   "ad": "roman-pdf",
+   "yazi": 3,
+   "yaziDogru": 3,
+   "pdf": 2,
+   "pdfAyni": 2,
+   "not": 1,
+   "notAyni": 1,
+   "metinSurumu": 8,
+   "yanlis": []
+  },
+  {
+   "ad": "makale-pdf",
+   "yazi": 3,
+   "yaziDogru": 3,
+   "pdf": 2,
+   "pdfAyni": 2,
+   "not": 1,
+   "notAyni": 1,
+   "metinSurumu": 8,
+   "yanlis": []
+  },
+  {
+   "ad": "siir-pdf",
+   "yazi": 3,
+   "yaziDogru": 3,
+   "pdf": 2,
+   "pdfAyni": 2,
+   "not": 1,
+   "notAyni": 1,
+   "metinSurumu": 8,
+   "yanlis": []
+  },
+  {
+   "ad": "makale-iki-sutun-a4-pdf",
+   "yazi": 3,
+   "yaziDogru": 3,
+   "pdf": 2,
+   "pdfAyni": 2,
+   "not": 1,
+   "notAyni": 1,
+   "metinSurumu": 8,
+   "yanlis": []
+  },
+  {
+   "ad": "roman-epub",
+   "yazi": 3,
+   "yaziDogru": 3,
+   "pdf": 0,
+   "pdfAyni": 0,
+   "not": 1,
+   "notAyni": 1,
+   "metinSurumu": 1,
+   "yanlis": []
+  },
+  {
+   "ad": "roman-docx",
+   "yazi": 3,
+   "yaziDogru": 3,
+   "pdf": 0,
+   "pdfAyni": 0,
+   "not": 1,
+   "notAyni": 1,
+   "metinSurumu": 1,
+   "yanlis": []
+  }
+ ]
+}

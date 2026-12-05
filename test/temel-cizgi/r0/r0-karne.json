@@ -1,0 +1,3442 @@
+{
+ "tarih": "2026-12-02T02:24:07.529Z",
+ "sureDk": 15,
+ "cikarma": [
+  {
+   "ad": "b1-bolumler-yeni-sayfada",
+   "aile": "bolum",
+   "tur": "duzyazi",
+   "sureSn": 3,
+   "paragraf": 35,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 164,
+    "cumleButun": 164,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 30,
+    "paragrafButun": 30,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "b2-bolumler-akiyor",
+   "aile": "bolum",
+   "tur": "duzyazi",
+   "sureSn": 3,
+   "paragraf": 35,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 177,
+    "cumleButun": 177,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 30,
+    "paragrafButun": 30,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "d1-yerimli-belirgin-hiyerarsi",
+   "aile": "dizin",
+   "tur": "duzyazi",
+   "sureSn": 2.8,
+   "paragraf": 27,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 105,
+    "cumleButun": 105,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 15,
+    "paragrafButun": 15,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 12,
+    "baslikBulunan": 9,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "icindekiler": {
+    "icindekilerGirdi": 12,
+    "tocParagraf": 0,
+    "tocOran": 0
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "d2-noktali-icindekiler-yerimsiz",
+   "aile": "dizin",
+   "tur": "duzyazi",
+   "sureSn": 2.8,
+   "paragraf": 40,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 83,
+    "cumleButun": 83,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 15,
+    "paragrafButun": 15,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 13,
+    "baslikBulunan": 10,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "icindekiler": {
+    "icindekilerGirdi": 12,
+    "tocParagraf": 12,
+    "tocOran": 1
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "d3-duz-basliklar-hiyerarsi-yok",
+   "aile": "dizin",
+   "tur": "duzyazi",
+   "sureSn": 2.9,
+   "paragraf": 27,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 84,
+    "cumleButun": 84,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 15,
+    "paragrafButun": 15,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 12,
+    "baslikBulunan": 0,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "icindekiler": {
+    "icindekilerGirdi": 12,
+    "tocParagraf": 0,
+    "tocOran": 0
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "d4-numarali-ama-ayni-boyut",
+   "aile": "dizin",
+   "tur": "duzyazi",
+   "sureSn": 2.8,
+   "paragraf": 27,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 95,
+    "cumleButun": 95,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 15,
+    "paragrafButun": 15,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 12,
+    "baslikBulunan": 0,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "icindekiler": {
+    "icindekilerGirdi": 12,
+    "tocParagraf": 0,
+    "tocOran": 0
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "d5-hicbiri-yok-roman",
+   "aile": "dizin",
+   "tur": "duzyazi",
+   "sureSn": 2.9,
+   "paragraf": 27,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 92,
+    "cumleButun": 92,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 15,
+    "paragrafButun": 15,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 12,
+    "baslikBulunan": 9,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "icindekiler": {
+    "icindekilerGirdi": 12,
+    "tocParagraf": 0,
+    "tocOran": 0
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "d6-kanit-yok-liste-gosterme",
+   "aile": "dizin",
+   "tur": "duzyazi",
+   "sureSn": 2.8,
+   "paragraf": 14,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 70,
+    "cumleButun": 70,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 14,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 0,
+    "baslikBulunan": 0,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "icindekiler": {
+    "icindekilerGirdi": 0,
+    "tocParagraf": 0,
+    "tocOran": null
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "g1-uc-sutun-kutu-cikarma",
+   "aile": "dergi",
+   "tur": "dergi",
+   "sureSn": 3,
+   "paragraf": 34,
+   "duzyazi": {
+    "kelimeEksik": 163,
+    "kelimeFazla": 0,
+    "cumleToplam": 117,
+    "cumleButun": 19,
+    "cumleOran": 0.1623931623931624,
+    "siraOran": 1,
+    "paragrafToplam": 21,
+    "paragrafButun": 0,
+    "serbestToplam": 2,
+    "serbestButun": 1,
+    "img": 4,
+    "ornekEksik": [
+     "düşünce×5",
+     "muhtar",
+     "değişim×9",
+     "toprak×5",
+     "mektup×6",
+     "vadi×5"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 1,
+    "baslikYanlis": 6,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 4,
+   "dogru": false
+  },
+  {
+   "ad": "g2-iki-makale-bir-sayfada",
+   "aile": "dergi",
+   "tur": "dergi",
+   "sureSn": 2.8,
+   "paragraf": 14,
+   "duzyazi": {
+    "kelimeEksik": 148,
+    "kelimeFazla": 0,
+    "cumleToplam": 62,
+    "cumleButun": 28,
+    "cumleOran": 0.45161290322580644,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 6,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "sabır×2",
+     "çocuk×2",
+     "meyve×4",
+     "kış×3",
+     "fırın×2",
+     "tohum"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 2,
+    "baslikBulunan": 1,
+    "baslikYanlis": 1,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "g3-yan-kutular-ve-baslik-sarma",
+   "aile": "dergi",
+   "tur": "dergi",
+   "sureSn": 2.8,
+   "paragraf": 64,
+   "duzyazi": {
+    "kelimeEksik": 158,
+    "kelimeFazla": 0,
+    "cumleToplam": 96,
+    "cumleButun": 17,
+    "cumleOran": 0.17708333333333334,
+    "siraOran": 1,
+    "paragrafToplam": 18,
+    "paragrafButun": 0,
+    "serbestToplam": 2,
+    "serbestButun": 0,
+    "img": 4,
+    "ornekEksik": [
+     "yağmur×6",
+     "bazen×5",
+     "kuş×2",
+     "ova",
+     "meyve",
+     "duman×3"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 2,
+    "baslikYanlis": 4,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 4,
+   "dogru": false
+  },
+  {
+   "ad": "p1-ortali-kitali",
+   "aile": "siir",
+   "tur": "siir",
+   "sureSn": 2.7,
+   "paragraf": 11,
+   "siir": {
+    "dizeToplam": 12,
+    "dizeAyri": 8,
+    "dizeOran": 0.6666666666666666,
+    "birlesenParagraf": 2,
+    "kitaKarisan": 0,
+    "paragrafSayisi": 11,
+    "kelimeEksik": 0
+   },
+   "duzyazi": null,
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 6,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "p2-girintili",
+   "aile": "siir",
+   "tur": "siir",
+   "sureSn": 2.7,
+   "paragraf": 10,
+   "siir": {
+    "dizeToplam": 12,
+    "dizeAyri": 6,
+    "dizeOran": 0.5,
+    "birlesenParagraf": 3,
+    "kitaKarisan": 0,
+    "paragrafSayisi": 10,
+    "kelimeEksik": 0
+   },
+   "duzyazi": null,
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "p3-uzun-dizeli",
+   "aile": "siir",
+   "tur": "siir",
+   "sureSn": 2.7,
+   "paragraf": 5,
+   "siir": {
+    "dizeToplam": 8,
+    "dizeAyri": 2,
+    "dizeOran": 0.25,
+    "birlesenParagraf": 2,
+    "kitaKarisan": 0,
+    "paragrafSayisi": 5,
+    "kelimeEksik": 0
+   },
+   "duzyazi": null,
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "p4-numarali",
+   "aile": "siir",
+   "tur": "siir",
+   "sureSn": 2.7,
+   "paragraf": 3,
+   "siir": {
+    "dizeToplam": 10,
+    "dizeAyri": 0,
+    "dizeOran": 0,
+    "birlesenParagraf": 2,
+    "kitaKarisan": 0,
+    "paragrafSayisi": 3,
+    "kelimeEksik": 0
+   },
+   "duzyazi": null,
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "p5-italik",
+   "aile": "siir",
+   "tur": "siir",
+   "sureSn": 2.7,
+   "paragraf": 4,
+   "siir": {
+    "dizeToplam": 9,
+    "dizeAyri": 0,
+    "dizeOran": 0,
+    "birlesenParagraf": 3,
+    "kitaKarisan": 0,
+    "paragrafSayisi": 4,
+    "kelimeEksik": 0
+   },
+   "duzyazi": null,
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "p6-siir-kitabi-10-siir",
+   "aile": "siir",
+   "tur": "siir",
+   "sureSn": 2.7,
+   "paragraf": 60,
+   "siir": {
+    "dizeToplam": 100,
+    "dizeAyri": 30,
+    "dizeOran": 0.3,
+    "birlesenParagraf": 20,
+    "kitaKarisan": 0,
+    "paragrafSayisi": 60,
+    "kelimeEksik": 0
+   },
+   "duzyazi": null,
+   "baslik": {
+    "baslikToplam": 10,
+    "baslikBulunan": 10,
+    "baslikYanlis": 9,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "p7-beyit-iki-yarim",
+   "aile": "siir",
+   "tur": "siir",
+   "sureSn": 2.7,
+   "paragraf": 2,
+   "siir": {
+    "dizeToplam": 8,
+    "dizeAyri": 0,
+    "dizeOran": 0,
+    "birlesenParagraf": 1,
+    "kitaKarisan": 0,
+    "paragrafSayisi": 2,
+    "kelimeEksik": 0
+   },
+   "duzyazi": null,
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "pz1-mektup",
+   "aile": "siir",
+   "tur": "duzyazi",
+   "sureSn": 2.6,
+   "paragraf": 8,
+   "siir": {
+    "dizeToplam": 0,
+    "dizeAyri": 0,
+    "dizeOran": 1,
+    "birlesenParagraf": 0,
+    "kitaKarisan": 0,
+    "paragrafSayisi": 8,
+    "kelimeEksik": 0
+   },
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 15,
+    "cumleButun": 15,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 8,
+    "paragrafButun": 7,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 0,
+    "baslikBulunan": 0,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "pz2-adres-ve-kunye",
+   "aile": "siir",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 9,
+   "siir": {
+    "dizeToplam": 0,
+    "dizeAyri": 0,
+    "dizeOran": 1,
+    "birlesenParagraf": 0,
+    "kitaKarisan": 0,
+    "paragrafSayisi": 9,
+    "kelimeEksik": 0
+   },
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 34,
+    "cumleButun": 34,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 6,
+    "paragrafButun": 6,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 2,
+    "baslikBulunan": 2,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-01",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.8,
+   "paragraf": 21,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 78,
+    "cumleButun": 78,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 16,
+    "paragrafButun": 16,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-02",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 19,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 70,
+    "cumleButun": 70,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 14,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-03",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 22,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 76,
+    "cumleButun": 71,
+    "cumleOran": 0.9342105263157895,
+    "siraOran": 1,
+    "paragrafToplam": 15,
+    "paragrafButun": 13,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 3,
+    "baslikYanlis": 4,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-04",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 20,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 80,
+    "cumleButun": 80,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 15,
+    "paragrafButun": 15,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-05",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 22,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 92,
+    "cumleButun": 92,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 16,
+    "paragrafButun": 16,
+    "serbestToplam": 1,
+    "serbestButun": 1,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-06",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 30,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 95,
+    "cumleButun": 89,
+    "cumleOran": 0.9368421052631579,
+    "siraOran": 1,
+    "paragrafToplam": 18,
+    "paragrafButun": 17,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 1,
+    "baslikYanlis": 10,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-07",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 17,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 46,
+    "cumleButun": 46,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 11,
+    "serbestToplam": 1,
+    "serbestButun": 1,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 3,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-08",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 27,
+   "duzyazi": {
+    "kelimeEksik": 111,
+    "kelimeFazla": 0,
+    "cumleToplam": 77,
+    "cumleButun": 18,
+    "cumleOran": 0.23376623376623376,
+    "siraOran": 0.9444444444444444,
+    "paragrafToplam": 14,
+    "paragrafButun": 0,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 4,
+    "ornekEksik": [
+     "sabah×2",
+     "tepe",
+     "sokak",
+     "derin",
+     "usta×2",
+     "rüya"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 1,
+    "baslikYanlis": 5,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 4,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-09",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 21,
+   "duzyazi": {
+    "kelimeEksik": 164,
+    "kelimeFazla": 0,
+    "cumleToplam": 92,
+    "cumleButun": 11,
+    "cumleOran": 0.11956521739130435,
+    "siraOran": 0.8888888888888888,
+    "paragrafToplam": 17,
+    "paragrafButun": 0,
+    "serbestToplam": 1,
+    "serbestButun": 1,
+    "img": 2,
+    "ornekEksik": [
+     "mevsim×5",
+     "meyve×4",
+     "akşam×3",
+     "sepet×3",
+     "misafir×3",
+     "ayrı×6"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 1,
+    "baslikYanlis": 5,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 2,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-10",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 17,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 70,
+    "cumleButun": 57,
+    "cumleOran": 0.8142857142857143,
+    "siraOran": 1,
+    "paragrafToplam": 12,
+    "paragrafButun": 9,
+    "serbestToplam": 1,
+    "serbestButun": 1,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 4,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-11",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 22,
+   "duzyazi": {
+    "kelimeEksik": 153,
+    "kelimeFazla": 0,
+    "cumleToplam": 72,
+    "cumleButun": 10,
+    "cumleOran": 0.1388888888888889,
+    "siraOran": 1,
+    "paragrafToplam": 12,
+    "paragrafButun": 1,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 2,
+    "ornekEksik": [
+     "rüzgâr×2",
+     "sıcak×2",
+     "toprak×3",
+     "duvar×6",
+     "değirmen×4",
+     "su×2"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 0,
+    "baslikYanlis": 4,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 2,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-12",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 24,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 94,
+    "cumleButun": 94,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 18,
+    "paragrafButun": 18,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 6,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-13",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 15,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 52,
+    "cumleButun": 52,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 11,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 4,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-14",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 21,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 75,
+    "cumleButun": 75,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 16,
+    "paragrafButun": 16,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-15",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 16,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 62,
+    "cumleButun": 62,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 12,
+    "paragrafButun": 12,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 4,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-16",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 14,
+   "duzyazi": {
+    "kelimeEksik": 155,
+    "kelimeFazla": 0,
+    "cumleToplam": 50,
+    "cumleButun": 5,
+    "cumleOran": 0.1,
+    "siraOran": 1,
+    "paragrafToplam": 12,
+    "paragrafButun": 0,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "nehir",
+     "karanlık",
+     "yapı",
+     "kitap×3",
+     "ortak",
+     "sepet×2"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 2,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-17",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.8,
+   "paragraf": 19,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 68,
+    "cumleButun": 68,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 14,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-18",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.8,
+   "paragraf": 69,
+   "duzyazi": {
+    "kelimeEksik": 108,
+    "kelimeFazla": 0,
+    "cumleToplam": 98,
+    "cumleButun": 33,
+    "cumleOran": 0.336734693877551,
+    "siraOran": 0.9696969696969697,
+    "paragrafToplam": 18,
+    "paragrafButun": 3,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "ağaç",
+     "emek",
+     "yaprak",
+     "yağmur",
+     "yine×2",
+     "merak"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 1,
+    "baslikYanlis": 6,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-19",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.8,
+   "paragraf": 15,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 55,
+    "cumleButun": 55,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 11,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 4,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-20",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 15,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 65,
+    "cumleButun": 65,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 11,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 4,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-21",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 112,
+   "duzyazi": {
+    "kelimeEksik": 115,
+    "kelimeFazla": 0,
+    "cumleToplam": 98,
+    "cumleButun": 30,
+    "cumleOran": 0.30612244897959184,
+    "siraOran": 0.9666666666666667,
+    "paragrafToplam": 18,
+    "paragrafButun": 0,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "nehir×2",
+     "sokak×2",
+     "halı×2",
+     "inek",
+     "hasat",
+     "armağan"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 2,
+    "baslikYanlis": 4,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-22",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 26,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 82,
+    "cumleButun": 82,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 17,
+    "paragrafButun": 17,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 3,
+    "baslikYanlis": 6,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-23",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 21,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 79,
+    "cumleButun": 79,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 16,
+    "paragrafButun": 16,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-24",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 24,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 95,
+    "cumleButun": 95,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 17,
+    "paragrafButun": 17,
+    "serbestToplam": 1,
+    "serbestButun": 1,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 6,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-25",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 24,
+   "duzyazi": {
+    "kelimeEksik": 143,
+    "kelimeFazla": 0,
+    "cumleToplam": 51,
+    "cumleButun": 5,
+    "cumleOran": 0.09803921568627451,
+    "siraOran": 1,
+    "paragrafToplam": 10,
+    "paragrafButun": 0,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "testi×3",
+     "pay×2",
+     "tohum×3",
+     "ağır",
+     "onarım",
+     "yüksek×2"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 2,
+    "baslikYanlis": 1,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-26",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 14,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 50,
+    "cumleButun": 50,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 10,
+    "paragrafButun": 10,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 4,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-27",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 25,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 96,
+    "cumleButun": 90,
+    "cumleOran": 0.9375,
+    "siraOran": 0.9886363636363636,
+    "paragrafToplam": 17,
+    "paragrafButun": 14,
+    "serbestToplam": 1,
+    "serbestButun": 1,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 5,
+    "baslikYanlis": 1,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-28",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 16,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 70,
+    "cumleButun": 70,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 12,
+    "paragrafButun": 12,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 4,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-29",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.8,
+   "paragraf": 25,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 102,
+    "cumleButun": 102,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 19,
+    "paragrafButun": 19,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 6,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-30",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 27,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 92,
+    "cumleButun": 92,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 19,
+    "paragrafButun": 19,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 4,
+    "baslikYanlis": 4,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-31",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 15,
+   "duzyazi": {
+    "kelimeEksik": 24,
+    "kelimeFazla": 0,
+    "cumleToplam": 59,
+    "cumleButun": 20,
+    "cumleOran": 0.3389830508474576,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 3,
+    "serbestToplam": 1,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "sevinç",
+     "soba×2",
+     "uzun",
+     "yalnız",
+     "karanlık",
+     "misafir"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 1,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-32",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 26,
+   "duzyazi": {
+    "kelimeEksik": 155,
+    "kelimeFazla": 0,
+    "cumleToplam": 71,
+    "cumleButun": 6,
+    "cumleOran": 0.08450704225352113,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 1,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 2,
+    "ornekEksik": [
+     "aydınlık×2",
+     "çocuk×4",
+     "düşünce×2",
+     "tohum×2",
+     "sepet",
+     "yol×3"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 1,
+    "baslikYanlis": 6,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 2,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-33",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 38,
+   "duzyazi": {
+    "kelimeEksik": 85,
+    "kelimeFazla": 0,
+    "cumleToplam": 65,
+    "cumleButun": 18,
+    "cumleOran": 0.27692307692307694,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 2,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "fırın×2",
+     "eski",
+     "kalem",
+     "sepet",
+     "tezgâh",
+     "sıcak×3"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 0,
+    "baslikYanlis": 8,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-34",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 29,
+   "duzyazi": {
+    "kelimeEksik": 116,
+    "kelimeFazla": 0,
+    "cumleToplam": 75,
+    "cumleButun": 18,
+    "cumleOran": 0.24,
+    "siraOran": 0.9444444444444444,
+    "paragrafToplam": 16,
+    "paragrafButun": 1,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 2,
+    "ornekEksik": [
+     "koyun",
+     "dua×2",
+     "çatı×2",
+     "soba×2",
+     "kalem",
+     "misafir"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 0,
+    "baslikYanlis": 5,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 2,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-35",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 20,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 79,
+    "cumleButun": 77,
+    "cumleOran": 0.9746835443037974,
+    "siraOran": 1,
+    "paragrafToplam": 15,
+    "paragrafButun": 14,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-36",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 20,
+   "duzyazi": {
+    "kelimeEksik": 165,
+    "kelimeFazla": 0,
+    "cumleToplam": 86,
+    "cumleButun": 8,
+    "cumleOran": 0.09302325581395349,
+    "siraOran": 1,
+    "paragrafToplam": 15,
+    "paragrafButun": 0,
+    "serbestToplam": 1,
+    "serbestButun": 0,
+    "img": 3,
+    "ornekEksik": [
+     "çömlek×4",
+     "yapı×4",
+     "dua×3",
+     "yolcu×6",
+     "tepe×4",
+     "kapı×5"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 1,
+    "baslikYanlis": 4,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 3,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-37",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 20,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 72,
+    "cumleButun": 72,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 13,
+    "paragrafButun": 13,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 3,
+    "baslikYanlis": 4,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-38",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 16,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 58,
+    "cumleButun": 58,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 12,
+    "paragrafButun": 12,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 4,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-39",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 26,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 96,
+    "cumleButun": 96,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 19,
+    "paragrafButun": 19,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 5,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-40",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 25,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 100,
+    "cumleButun": 100,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 19,
+    "paragrafButun": 19,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 6,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-41",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 16,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 56,
+    "cumleButun": 56,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 11,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 3,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-42",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 24,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 97,
+    "cumleButun": 97,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 18,
+    "paragrafButun": 18,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 6,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-43",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 26,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 101,
+    "cumleButun": 101,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 19,
+    "paragrafButun": 19,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 5,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-44",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 21,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 89,
+    "cumleButun": 89,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 16,
+    "paragrafButun": 16,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-45",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 17,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 63,
+    "cumleButun": 63,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 11,
+    "serbestToplam": 1,
+    "serbestButun": 1,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 3,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-46",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 24,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 91,
+    "cumleButun": 91,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 18,
+    "paragrafButun": 18,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 6,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-47",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 25,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 101,
+    "cumleButun": 101,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 18,
+    "paragrafButun": 18,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 5,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-48",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 23,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 85,
+    "cumleButun": 85,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 17,
+    "paragrafButun": 17,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 6,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "r-rastgele-49",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 14,
+   "duzyazi": {
+    "kelimeEksik": 34,
+    "kelimeFazla": 0,
+    "cumleToplam": 50,
+    "cumleButun": 17,
+    "cumleOran": 0.34,
+    "siraOran": 1,
+    "paragrafToplam": 10,
+    "paragrafButun": 2,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "buğday",
+     "avlu",
+     "yağmur",
+     "pay",
+     "karanlık",
+     "duvar"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 0,
+    "baslikYanlis": 3,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "r-rastgele-50",
+   "aile": "rastgele",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 10,
+   "duzyazi": {
+    "kelimeEksik": 158,
+    "kelimeFazla": 0,
+    "cumleToplam": 61,
+    "cumleButun": 5,
+    "cumleOran": 0.08196721311475409,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 0,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "kar×2",
+     "güz×3",
+     "tohum×4",
+     "dua×2",
+     "soba",
+     "düşünce×6"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 4,
+    "baslikBulunan": 2,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "s1-tek-sutun",
+   "aile": "sutun",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 19,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 83,
+    "cumleButun": 83,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 14,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "s2-iki-sutun-dar-1",
+   "aile": "sutun",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 19,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 71,
+    "cumleButun": 64,
+    "cumleOran": 0.9014084507042254,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 12,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 5,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "s2-iki-sutun-dar-2",
+   "aile": "sutun",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 21,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 74,
+    "cumleButun": 66,
+    "cumleOran": 0.8918918918918919,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 12,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 3,
+    "baslikYanlis": 4,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": false
+  },
+  {
+   "ad": "s2-iki-sutun-dar-3",
+   "aile": "sutun",
+   "tur": "duzyazi",
+   "sureSn": 2.6,
+   "paragraf": 20,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 79,
+    "cumleButun": 79,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 14,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 4,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "s3-iki-sutun-a4",
+   "aile": "sutun",
+   "tur": "duzyazi",
+   "sureSn": 2.6,
+   "paragraf": 29,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 106,
+    "cumleButun": 106,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 22,
+    "paragrafButun": 22,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 7,
+    "baslikBulunan": 7,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "s4-uc-sutun",
+   "aile": "sutun",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 58,
+   "duzyazi": {
+    "kelimeEksik": 158,
+    "kelimeFazla": 0,
+    "cumleToplam": 145,
+    "cumleButun": 31,
+    "cumleOran": 0.21379310344827587,
+    "siraOran": 0.9032258064516129,
+    "paragrafToplam": 30,
+    "paragrafButun": 5,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 4,
+    "ornekEksik": [
+     "keçi×2",
+     "testi×2",
+     "dere×3",
+     "alışkanlık×3",
+     "inek",
+     "ağaç×7"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 9,
+    "baslikBulunan": 0,
+    "baslikYanlis": 7,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 4,
+   "dogru": false
+  },
+  {
+   "ad": "s5-baslik-yayilan-iki-sutun",
+   "aile": "sutun",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 25,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 97,
+    "cumleButun": 97,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 19,
+    "paragrafButun": 19,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 6,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "s6-iki-sutun-kenar-kutu",
+   "aile": "sutun",
+   "tur": "duzyazi",
+   "sureSn": 2.6,
+   "paragraf": 28,
+   "duzyazi": {
+    "kelimeEksik": 44,
+    "kelimeFazla": 0,
+    "cumleToplam": 91,
+    "cumleButun": 80,
+    "cumleOran": 0.8791208791208791,
+    "siraOran": 0.8875,
+    "paragrafToplam": 16,
+    "paragrafButun": 11,
+    "serbestToplam": 1,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "tezgâh",
+     "buğday",
+     "balık×3",
+     "ayrı",
+     "ağır×2",
+     "dağ"
+    ],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 4,
+    "baslikYanlis": 1,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "s7-iki-sutun-cikarma-soz",
+   "aile": "sutun",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 22,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 86,
+    "cumleButun": 86,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 16,
+    "paragrafButun": 16,
+    "serbestToplam": 1,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 4,
+    "baslikYanlis": 2,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "t1-cizgili-sayisal",
+   "aile": "tablo",
+   "tur": "tablo",
+   "sureSn": 2.6,
+   "paragraf": 10,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 30,
+    "cumleButun": 30,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 6,
+    "paragrafButun": 6,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 1,
+    "tabloBulunan": 1,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 15,
+    "baslikliTablo": 1,
+    "baslikMetinAkisinda": 1
+   },
+   "baslik": {
+    "baslikToplam": 2,
+    "baslikBulunan": 2,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": true
+  },
+  {
+   "ad": "t2-cizgisiz-hizali",
+   "aile": "tablo",
+   "tur": "tablo",
+   "sureSn": 2.6,
+   "paragraf": 5,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 12,
+    "cumleButun": 12,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 2,
+    "paragrafButun": 2,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 1,
+    "tabloBulunan": 1,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 20,
+    "baslikliTablo": 1,
+    "baslikMetinAkisinda": 1
+   },
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": true
+  },
+  {
+   "ad": "t3-genis-yedi-sutun",
+   "aile": "tablo",
+   "tur": "tablo",
+   "sureSn": 2.7,
+   "paragraf": 4,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 8,
+    "cumleButun": 8,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 1,
+    "paragrafButun": 1,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 1,
+    "tabloBulunan": 1,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 48,
+    "baslikliTablo": 1,
+    "baslikMetinAkisinda": 1
+   },
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": true
+  },
+  {
+   "ad": "t4-baslik-ustte",
+   "aile": "tablo",
+   "tur": "tablo",
+   "sureSn": 2.6,
+   "paragraf": 4,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 13,
+    "cumleButun": 13,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 2,
+    "paragrafButun": 2,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 1,
+    "tabloBulunan": 1,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 15,
+    "baslikliTablo": 1,
+    "baslikMetinAkisinda": 1
+   },
+   "baslik": {
+    "baslikToplam": 0,
+    "baslikBulunan": 0,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": true
+  },
+  {
+   "ad": "t5-baslik-altta",
+   "aile": "tablo",
+   "tur": "tablo",
+   "sureSn": 2.6,
+   "paragraf": 4,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 9,
+    "cumleButun": 9,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 2,
+    "paragrafButun": 2,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 1,
+    "tabloBulunan": 1,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 15,
+    "baslikliTablo": 1,
+    "baslikMetinAkisinda": 1
+   },
+   "baslik": {
+    "baslikToplam": 0,
+    "baslikBulunan": 0,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": true
+  },
+  {
+   "ad": "t6-baslik-yok",
+   "aile": "tablo",
+   "tur": "tablo",
+   "sureSn": 2.6,
+   "paragraf": 3,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 9,
+    "cumleButun": 9,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 2,
+    "paragrafButun": 2,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 1,
+    "tabloBulunan": 1,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 15,
+    "baslikliTablo": 0,
+    "baslikMetinAkisinda": 0
+   },
+   "baslik": {
+    "baslikToplam": 0,
+    "baslikBulunan": 0,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": true
+  },
+  {
+   "ad": "t7-iki-sutunda-dar-tablo",
+   "aile": "tablo",
+   "tur": "tablo",
+   "sureSn": 2.7,
+   "paragraf": 18,
+   "duzyazi": {
+    "kelimeEksik": 27,
+    "kelimeFazla": 3,
+    "cumleToplam": 56,
+    "cumleButun": 52,
+    "cumleOran": 0.9285714285714286,
+    "siraOran": 1,
+    "paragrafToplam": 11,
+    "paragrafButun": 10,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "yağmur×2",
+     "ortak",
+     "umut",
+     "şarkı",
+     "ve",
+     "ayrılık"
+    ],
+    "ornekFazla": [
+     "değişim",
+     "57140",
+     "44853"
+    ]
+   },
+   "tablo": {
+    "tabloToplam": 1,
+    "tabloBulunan": 1,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 2,
+    "anahtarToplam": 8,
+    "baslikliTablo": 1,
+    "baslikMetinAkisinda": 1
+   },
+   "baslik": {
+    "baslikToplam": 5,
+    "baslikBulunan": 3,
+    "baslikYanlis": 1,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "t8-birden-cok-tablo",
+   "aile": "tablo",
+   "tur": "tablo",
+   "sureSn": 2.6,
+   "paragraf": 10,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 29,
+    "cumleButun": 29,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 4,
+    "paragrafButun": 4,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 3,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 3,
+    "tabloBulunan": 3,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 45,
+    "baslikliTablo": 2,
+    "baslikMetinAkisinda": 2
+   },
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 3,
+   "dogru": true
+  },
+  {
+   "ad": "tz1-diyalog-senaryo",
+   "aile": "tablo",
+   "tur": "duzyazi",
+   "sureSn": 2.6,
+   "paragraf": 13,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 22,
+    "cumleButun": 22,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 14,
+    "paragrafButun": 14,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 0,
+    "tabloBulunan": 0,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 0,
+    "baslikliTablo": 0,
+    "baslikMetinAkisinda": 0
+   },
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "tz2-uc-sutunlu-duzyazi",
+   "aile": "tablo",
+   "tur": "duzyazi",
+   "sureSn": 2.6,
+   "paragraf": 62,
+   "duzyazi": {
+    "kelimeEksik": 100,
+    "kelimeFazla": 0,
+    "cumleToplam": 140,
+    "cumleButun": 51,
+    "cumleOran": 0.36428571428571427,
+    "siraOran": 0.9411764705882353,
+    "paragrafToplam": 26,
+    "paragrafButun": 8,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 1,
+    "ornekEksik": [
+     "öfke",
+     "gece",
+     "hâlâ",
+     "borç",
+     "kuş×4",
+     "tohum"
+    ],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 0,
+    "tabloBulunan": 0,
+    "yanlisResim": 1,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 0,
+    "baslikliTablo": 0,
+    "baslikMetinAkisinda": 0
+   },
+   "baslik": {
+    "baslikToplam": 8,
+    "baslikBulunan": 3,
+    "baslikYanlis": 6,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 1,
+   "dogru": false
+  },
+  {
+   "ad": "tz3-madde-listesi",
+   "aile": "tablo",
+   "tur": "duzyazi",
+   "sureSn": 2.6,
+   "paragraf": 14,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 20,
+    "cumleButun": 20,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 1,
+    "paragrafButun": 1,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 0,
+    "tabloBulunan": 0,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 0,
+    "baslikliTablo": 0,
+    "baslikMetinAkisinda": 0
+   },
+   "baslik": {
+    "baslikToplam": 1,
+    "baslikBulunan": 1,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  },
+  {
+   "ad": "tz4-dar-iki-sutun-yogun",
+   "aile": "tablo",
+   "tur": "duzyazi",
+   "sureSn": 2.7,
+   "paragraf": 28,
+   "duzyazi": {
+    "kelimeEksik": 0,
+    "kelimeFazla": 0,
+    "cumleToplam": 116,
+    "cumleButun": 116,
+    "cumleOran": 1,
+    "siraOran": 1,
+    "paragrafToplam": 22,
+    "paragrafButun": 22,
+    "serbestToplam": 0,
+    "serbestButun": 0,
+    "img": 0,
+    "ornekEksik": [],
+    "ornekFazla": []
+   },
+   "tablo": {
+    "tabloToplam": 0,
+    "tabloBulunan": 0,
+    "yanlisResim": 0,
+    "akanaKarisanAnahtar": 0,
+    "anahtarToplam": 0,
+    "baslikliTablo": 0,
+    "baslikMetinAkisinda": 0
+   },
+   "baslik": {
+    "baslikToplam": 6,
+    "baslikBulunan": 6,
+    "baslikYanlis": 0,
+    "duzeyAlaniVar": false
+   },
+   "imgToplam": 0,
+   "dogru": true
+  }
+ ],
+ "gorunum": [
+  {
+   "ad": "b1-bolumler-yeni-sayfada",
+   "cihaz": "telefon",
+   "boyut": 0,
+   "metinSayfasi": 12,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 2,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b1-bolumler-yeni-sayfada",
+   "cihaz": "telefon",
+   "boyut": 1,
+   "metinSayfasi": 16,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 3,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b1-bolumler-yeni-sayfada",
+   "cihaz": "telefon",
+   "boyut": 2,
+   "metinSayfasi": 24,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b1-bolumler-yeni-sayfada",
+   "cihaz": "telefon",
+   "boyut": 3,
+   "metinSayfasi": 35,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 2,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b1-bolumler-yeni-sayfada",
+   "cihaz": "masaüstü",
+   "boyut": 0,
+   "metinSayfasi": 4,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 30
+  },
+  {
+   "ad": "b1-bolumler-yeni-sayfada",
+   "cihaz": "masaüstü",
+   "boyut": 1,
+   "metinSayfasi": 6,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 30
+  },
+  {
+   "ad": "b1-bolumler-yeni-sayfada",
+   "cihaz": "masaüstü",
+   "boyut": 2,
+   "metinSayfasi": 8,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b1-bolumler-yeni-sayfada",
+   "cihaz": "masaüstü",
+   "boyut": 3,
+   "metinSayfasi": 12,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 2,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b2-bolumler-akiyor",
+   "cihaz": "telefon",
+   "boyut": 0,
+   "metinSayfasi": 12,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b2-bolumler-akiyor",
+   "cihaz": "telefon",
+   "boyut": 1,
+   "metinSayfasi": 17,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b2-bolumler-akiyor",
+   "cihaz": "telefon",
+   "boyut": 2,
+   "metinSayfasi": 25,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b2-bolumler-akiyor",
+   "cihaz": "telefon",
+   "boyut": 3,
+   "metinSayfasi": 37,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 4,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b2-bolumler-akiyor",
+   "cihaz": "masaüstü",
+   "boyut": 0,
+   "metinSayfasi": 5,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 30
+  },
+  {
+   "ad": "b2-bolumler-akiyor",
+   "cihaz": "masaüstü",
+   "boyut": 1,
+   "metinSayfasi": 6,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 30
+  },
+  {
+   "ad": "b2-bolumler-akiyor",
+   "cihaz": "masaüstü",
+   "boyut": 2,
+   "metinSayfasi": 9,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "b2-bolumler-akiyor",
+   "cihaz": "masaüstü",
+   "boyut": 3,
+   "metinSayfasi": 13,
+   "bolumToplam": 5,
+   "bolumSayfaBasinda": 2,
+   "uzunParagraf": 30,
+   "yasli": 0
+  },
+  {
+   "ad": "p1-ortali-kitali",
+   "cihaz": "telefon",
+   "boyut": 0,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 4,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p1-ortali-kitali",
+   "cihaz": "telefon",
+   "boyut": 1,
+   "metinSayfasi": 2,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 4,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p1-ortali-kitali",
+   "cihaz": "telefon",
+   "boyut": 2,
+   "metinSayfasi": 2,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 4,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p1-ortali-kitali",
+   "cihaz": "telefon",
+   "boyut": 3,
+   "metinSayfasi": 3,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 4,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p1-ortali-kitali",
+   "cihaz": "masaüstü",
+   "boyut": 0,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 4,
+   "siirYasli": 4
+  },
+  {
+   "ad": "p1-ortali-kitali",
+   "cihaz": "masaüstü",
+   "boyut": 1,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 4,
+   "siirYasli": 4
+  },
+  {
+   "ad": "p1-ortali-kitali",
+   "cihaz": "masaüstü",
+   "boyut": 2,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 4,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p1-ortali-kitali",
+   "cihaz": "masaüstü",
+   "boyut": 3,
+   "metinSayfasi": 2,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 4,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p2-girintili",
+   "cihaz": "telefon",
+   "boyut": 0,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 9,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p2-girintili",
+   "cihaz": "telefon",
+   "boyut": 1,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 9,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p2-girintili",
+   "cihaz": "telefon",
+   "boyut": 2,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 9,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p2-girintili",
+   "cihaz": "telefon",
+   "boyut": 3,
+   "metinSayfasi": 2,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 9,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p2-girintili",
+   "cihaz": "masaüstü",
+   "boyut": 0,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 9,
+   "siirYasli": 9
+  },
+  {
+   "ad": "p2-girintili",
+   "cihaz": "masaüstü",
+   "boyut": 1,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 9,
+   "siirYasli": 9
+  },
+  {
+   "ad": "p2-girintili",
+   "cihaz": "masaüstü",
+   "boyut": 2,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 9,
+   "siirYasli": 0
+  },
+  {
+   "ad": "p2-girintili",
+   "cihaz": "masaüstü",
+   "boyut": 3,
+   "metinSayfasi": 1,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 0,
+   "yasli": 0,
+   "siirParagraf": 9,
+   "siirYasli": 0
+  },
+  {
+   "ad": "s3-iki-sutun-a4",
+   "cihaz": "telefon",
+   "boyut": 0,
+   "metinSayfasi": 8,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 22,
+   "yasli": 0
+  },
+  {
+   "ad": "s3-iki-sutun-a4",
+   "cihaz": "telefon",
+   "boyut": 1,
+   "metinSayfasi": 11,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 22,
+   "yasli": 0
+  },
+  {
+   "ad": "s3-iki-sutun-a4",
+   "cihaz": "telefon",
+   "boyut": 2,
+   "metinSayfasi": 16,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 22,
+   "yasli": 0
+  },
+  {
+   "ad": "s3-iki-sutun-a4",
+   "cihaz": "telefon",
+   "boyut": 3,
+   "metinSayfasi": 23,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 22,
+   "yasli": 0
+  },
+  {
+   "ad": "s3-iki-sutun-a4",
+   "cihaz": "masaüstü",
+   "boyut": 0,
+   "metinSayfasi": 3,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 22,
+   "yasli": 22
+  },
+  {
+   "ad": "s3-iki-sutun-a4",
+   "cihaz": "masaüstü",
+   "boyut": 1,
+   "metinSayfasi": 4,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 22,
+   "yasli": 22
+  },
+  {
+   "ad": "s3-iki-sutun-a4",
+   "cihaz": "masaüstü",
+   "boyut": 2,
+   "metinSayfasi": 6,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 22,
+   "yasli": 0
+  },
+  {
+   "ad": "s3-iki-sutun-a4",
+   "cihaz": "masaüstü",
+   "boyut": 3,
+   "metinSayfasi": 8,
+   "bolumToplam": 1,
+   "bolumSayfaBasinda": 1,
+   "uzunParagraf": 22,
+   "yasli": 0
+  }
+ ]
+}
